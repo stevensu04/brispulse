@@ -2,7 +2,7 @@
 
 The single record of actual progress. The product vision lives in the [Master Plan](BRISPULSE-MASTER-PLAN.md); the technical design in the [Architecture](BRISPULSE-ARCHITECTURE.md); notable changes in the [Changelog](BRISPULSE-CHANGELOG.md). Any model or developer working on BrisPulse updates **this** file rather than keeping a separate roadmap.
 
-**Last updated:** 2026-11-17
+**Last updated:** 2026-11-29
 
 ## Status at a glance
 
@@ -15,7 +15,9 @@ The single record of actual progress. The product vision lives in the [Master Pl
 | M4 Mobility Analytics | **Done, reduced** (2026-11-17) | Live analytics endpoint and "where the delays are now" on the overview. Trends and daily route statistics stay out: they need stored history (Amendment 1) |
 | M5 Production Readiness and Deployment | **Done** (2026-11-17) | Security headers, dependency audit, frontend linter, accessibility audit, daily smoke check, operations notes. Limits listed under M5 |
 
-**What exists in code:** the backend skeleton, the static GTFS importer and the real-time collector (fetch, validation, freshness rules, fetch log), with tests. It also serves the live data through a JSON API (`/api/v1`) and records history (per-trip delay summaries, five-minute network samples with real-time coverage, alert history, daily per-route rollups). It now has a web app (overview, live map, routes, trips, alerts, about) served by the same container. **What does not exist yet:** any public deployment.
+**What exists in code:** the backend skeleton, the static GTFS importer and the real-time collector (fetch, validation, freshness rules, fetch log), with tests. It also serves the live data through a JSON API (`/api/v1`) and records history (per-trip delay summaries, five-minute network samples with real-time coverage, alert history, daily per-route rollups). It now has a web app (overview, live map, routes, trips, alerts, about) served by the same container, and live analytics for the present moment (`/api/v1/analytics/now`). **Deployed:** live-only at https://brispulse.onrender.com from `main`, which includes M4 and M5 (PR #2, merged 2026-11-17). The history code is in the repository but switched off in that deployment.
+
+**Status check (2026-11-29):** the live site answered after waking (API endpoints return `503 schedule_not_loaded` for the first few seconds while the schedule loads, then 200), served the M4 analytics endpoint and the M5 security headers. The daily `Smoke check (live site)` workflow passed every day from 2026-11-22 to 2026-11-28, and the weekly `Dependency audit` passed on 2026-11-23.
 
 **Scope change (owner's decision, 2026-11-16):** the first release is a live-only dashboard on free hosting, with no stored history. The service runs without a database in that mode. The history code stays in the repository, tested and switched off. See Architecture §19 and Amendment 1 in the Master Plan.
 
@@ -35,7 +37,7 @@ The single record of actual progress. The product vision lives in the [Master Pl
 - [x] A5 Hosting and budget — decided 2026-11-16: no paid hosting; live-only release on a free host
 - [ ] A6 Contact TransLink — **open, owner action** (needed before public launch)
 
-## M2 — Data Pipeline and Backend (in progress; detail in Architecture §14)
+## M2 — Data Pipeline and Backend (done for the first release; detail in Architecture §14)
 - [x] M2.1 Project skeleton, CI, container, migrations (2026-11-16)
 - [x] M2.2 Static importer (2026-11-16). Verified against the live TransLink file: 553 routes, 13,125 stops, 173,183 trips, no rejected rows; version switch, rollback retention and failure cases covered by tests
 - [x] M2.3 Collector with validation and freshness — code and tests (2026-11-16). Verified on real data: the three saved morning snapshots and a short live run
@@ -129,6 +131,4 @@ Reduced by Amendment 1: only figures that need no stored history.
 
 ## Open owner actions
 - **TransLink's reply** to the approval request sent on 2026-11-17. If they ask for different attribution wording or conditions, the text is in `backend/brispulse/api/views.py` and on the About page.
-- **Merge `m4-m5-finish` into `main`** to deploy M4 and M5: Render redeploys every commit to `main`.
-- **iCloud copies**: files such as `frontend/src/App 2.tsx` and `backend/uv 2.lock` are duplicates created by iCloud Drive. They are now ignored by git and can be deleted.
 - **GitHub commit email**: the merge commit `9925d34` (UQ address) is still reachable by its hash; left as is by the owner's decision of 2026-11-17.
