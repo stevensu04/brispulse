@@ -309,7 +309,7 @@ All changes follow the existing rules: `null` never `0`, freshness in `meta`, `C
 ### 4.6 Privacy and device behaviour
 - **Location stays on the device (M7).** "Near me" reads the position once, finds stops in the downloaded stop list, and sends only the chosen stop ID.
 - **Screen stays on** during a ride through the Screen Wake Lock API. In M6 the Ride view runs in a Safari tab, where Wake Lock has worked since Safari 16.4. In home-screen web apps it did not work until Safari 18.4 fixed that (WebKit bug 254545) [V: Safari 18.4 release notes], which matters from M7, when the app becomes installable; both test iPhones must run iOS 18.4 or later by then. The lock is released whenever the page is hidden (screen locked, app switched), so the app requests it again on every `visibilitychange` to visible; a related WebKit report says re-acquiring after returning from the home screen failed, which M7's home-screen test checks.
-- **Alerts work only while the app is in the foreground.** iOS suspends a web page when the screen locks, and Safari has no vibration API [A]. Web Push could wake the phone, but it would need the server awake and sending, which conflicts with the free plan. So background alerts are **not promised**, and the app says so when the rider sets a destination. M6 shows banners only; a sound comes in M7.
+- **Alerts work only while the app is in the foreground.** iOS suspends a web page when the screen locks, and Safari has no vibration API [A]. Web Push could wake the phone, but it would need the server awake and sending, which conflicts with the free plan. So background alerts are **not promised** (owner decision, §8), and the app says so when the rider sets a destination. M6 shows banners only; a sound comes in M7.
 
 ### 4.7 Window-side guide rules (M6)
 - **Point landmarks** (the Wheel of Brisbane): the relative bearing is computed from the direction of travel, `tangent(s + 40 m)` (which the camera rig already computes), and the bearing from the vehicle to the landmark. The card appears when the landmark is within 400 m and its relative bearing is 30°-150° (right) or 210°-330° (left); the sign of the cross product decides the side. **The card stays for 8 seconds with its side locked**, so it does not flip on a bend.
@@ -536,9 +536,10 @@ The signal-loss section has to be cut: a vehicle becomes ESTIMATED only after 90
 | Brisbane City Council data (V1) | CC BY 4.0 | About page |
 | Landmark models | Owner's own work | Repository licence |
 
-## 8. Open questions for the owner
-1. **The "near me" stop list (now M7)** sends nothing to the server, but it means downloading every stop in South East Queensland: 12,863 boardable stops (13,133 rows minus 270 parent stations) as ID, name and coordinates take 812 kB, or **217 kB gzipped** [V: 2026-11-28 schedule]. Is that acceptable, or should "near me" be limited to the MVP zone at first?
-2. **Destination alerts only in the foreground** (§4.6). Acceptable? M6 is written assuming yes.
-3. **Gamification** (asked earlier, not answered): leave it out of M6-M8?
-
-Answered by the M6 revision (2026-11-29): the test ride that decides M6 is a downstream CityCat ride (buses join the done criteria in M7), and the data pipeline and Pages output stay in this repository for M6, to be reconsidered in M8.
+## 8. Decisions on the former open questions (2026-11-29)
+No questions remain open. The owner decided:
+1. **"Near me" downloads every stop in South East Queensland (M7).** 12,863 boardable stops (13,133 rows minus 270 parent stations) as ID, name and coordinates take 812 kB, or **217 kB gzipped** [V: 2026-11-28 schedule], small enough to cache once, and it keeps the location on the phone.
+2. **Destination alerts work only in the foreground.** Background alerts would need Web Push from a server that stays awake, which the free plan does not allow (§4.6). The app tells the rider so when a destination is set.
+3. **No gamification in M6-M8.** The three differentiating features (§1.5) carry the demo; gamification can be reconsidered after M8.
+4. **The test ride that decides M6 is a downstream CityCat ride**; buses join the done criteria in M7 (decided with the M6 revision).
+5. **The data pipeline and the GitHub Pages output stay in this repository** for M6, to be reconsidered in M8 if large files arrive (decided with the M6 revision).
