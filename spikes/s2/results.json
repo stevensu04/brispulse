@@ -1,0 +1,5998 @@
+{
+  "generated": "2026-11-29T11:26:25.227Z",
+  "dir": "spikes/s2/recordings",
+  "position": {
+    "plan": {
+      "overall": {
+        "error": {
+          "n": 1362,
+          "median": 44.2,
+          "p90": 157.2,
+          "mean": 67.6,
+          "max": 921.5
+        },
+        "alongAbs": {
+          "n": 1362,
+          "median": 38.4,
+          "p90": 169.1,
+          "mean": 68.3,
+          "max": 1011.2
+        },
+        "alongSigned": {
+          "median": 18.4
+        },
+        "offsetFromShape": {
+          "n": 1362,
+          "median": 5.1,
+          "p90": 27.9,
+          "mean": 11,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1362,
+          "median": 30,
+          "p90": 36,
+          "mean": 26.6,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 1065,
+          "median": 53.6,
+          "p90": 157.3,
+          "mean": 74.1,
+          "max": 921.5
+        },
+        "whileEstimated": {
+          "n": 2,
+          "median": 134.5,
+          "p90": 183.7,
+          "mean": 134.5,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 120,
+          "median": 36.5,
+          "p90": 120.7,
+          "mean": 60.9,
+          "max": 217.8
+        },
+        "moving": {
+          "n": 1242,
+          "median": 44.4,
+          "p90": 158.5,
+          "mean": 68.3,
+          "max": 921.5
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20462,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 921.5,
+            "along": -1011.2,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "61_39802094.json",
+            "at": "17:16:57",
+            "sEst": 7461,
+            "phase": "moving to 9",
+            "mode": "bus",
+            "err": 513.5,
+            "along": 727.2,
+            "offset": 30.0840557932083,
+            "horizon": 22,
+            "moved": 451.82249332567665,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 328,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 390.2,
+            "along": 401.7,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:55:15",
+            "sEst": 2598,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 384.6,
+            "along": -404,
+            "offset": 3.2418990547516886,
+            "horizon": 30,
+            "moved": 1.4795731477752279,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "17:09:56",
+            "sEst": 9088,
+            "phase": "moving to 11",
+            "mode": "bus",
+            "err": 374.7,
+            "along": -376.7,
+            "offset": 3.7231979324905304,
+            "horizon": 30,
+            "moved": 6.838585158404959,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:31",
+            "sEst": 15018,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 368,
+            "along": 367.8,
+            "offset": 7.736857715150057,
+            "horizon": 31,
+            "moved": 367.97344956264817,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:13",
+            "sEst": 15253,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 346.2,
+            "along": 346.1,
+            "offset": 9.299558945343938,
+            "horizon": 30,
+            "moved": 621.3864681413337,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 775,
+          "median": 58,
+          "p90": 181.1,
+          "mean": 78.2,
+          "max": 513.5
+        },
+        "alongAbs": {
+          "n": 775,
+          "median": 58.3,
+          "p90": 197.3,
+          "mean": 83.6,
+          "max": 727.2
+        },
+        "alongSigned": {
+          "median": 26.9
+        },
+        "offsetFromShape": {
+          "n": 775,
+          "median": 3.2,
+          "p90": 9.7,
+          "mean": 5.3,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 775,
+          "median": 30,
+          "p90": 37,
+          "mean": 25.3,
+          "max": 96
+        },
+        "movingOnly": {
+          "n": 667,
+          "median": 55.4,
+          "p90": 168.8,
+          "mean": 76.7,
+          "max": 513.5
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 73.1,
+          "p90": 73.1,
+          "mean": 73.1,
+          "max": 73.1
+        },
+        "heldAtStop": {
+          "n": 112,
+          "median": 40.4,
+          "p90": 124.2,
+          "mean": 62.5,
+          "max": 217.8
+        },
+        "moving": {
+          "n": 663,
+          "median": 60.1,
+          "p90": 183,
+          "mean": 80.8,
+          "max": 513.5
+        },
+        "worst": [
+          {
+            "trip": "61_39802094.json",
+            "at": "17:16:57",
+            "sEst": 7461,
+            "phase": "moving to 9",
+            "mode": "bus",
+            "err": 513.5,
+            "along": 727.2,
+            "offset": 30.0840557932083,
+            "horizon": 22,
+            "moved": 451.82249332567665,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 328,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 390.2,
+            "along": 401.7,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "17:09:56",
+            "sEst": 9088,
+            "phase": "moving to 11",
+            "mode": "bus",
+            "err": 374.7,
+            "along": -376.7,
+            "offset": 3.7231979324905304,
+            "horizon": 30,
+            "moved": 6.838585158404959,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:31",
+            "sEst": 15018,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 368,
+            "along": 367.8,
+            "offset": 7.736857715150057,
+            "horizon": 31,
+            "moved": 367.97344956264817,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:13",
+            "sEst": 15253,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 346.2,
+            "along": 346.1,
+            "offset": 9.299558945343938,
+            "horizon": 30,
+            "moved": 621.3864681413337,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:56:08",
+            "sEst": 8497,
+            "phase": "moving to 10",
+            "mode": "bus",
+            "err": 333.3,
+            "along": -333.4,
+            "offset": 4.027948277726958,
+            "horizon": 31,
+            "moved": 33.53824251947094,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:00:12",
+            "sEst": 9586,
+            "phase": "moving to 27",
+            "mode": "bus",
+            "err": 311.9,
+            "along": 313.4,
+            "offset": 0.27527684562596416,
+            "horizon": 21,
+            "moved": 311.57566794525377,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 30.5,
+          "p90": 131,
+          "mean": 53.7,
+          "max": 921.5
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 22,
+          "p90": 131.3,
+          "mean": 48.1,
+          "max": 1011.2
+        },
+        "alongSigned": {
+          "median": 7.7
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 30,
+          "p90": 34,
+          "mean": 28.3,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 398,
+          "median": 52.2,
+          "p90": 142.9,
+          "mean": 69.7,
+          "max": 921.5
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 196,
+          "p90": 196,
+          "mean": 196,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 8,
+          "median": 30.2,
+          "p90": 51.8,
+          "mean": 38.2,
+          "max": 94.7
+        },
+        "moving": {
+          "n": 579,
+          "median": 30.6,
+          "p90": 133.6,
+          "mean": 54,
+          "max": 921.5
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20462,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 921.5,
+            "along": -1011.2,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:55:15",
+            "sEst": 2598,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 384.6,
+            "along": -404,
+            "offset": 3.2418990547516886,
+            "horizon": 30,
+            "moved": 1.4795731477752279,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405788.json",
+            "at": "17:24:26",
+            "sEst": 16927,
+            "phase": "moving to 16",
+            "mode": "ferry",
+            "err": 306.7,
+            "along": -344.7,
+            "offset": 1.9600493676815676,
+            "horizon": 10,
+            "moved": 31.252616923818184,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:43:02",
+            "sEst": 4092,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 295.1,
+            "along": -303,
+            "offset": 17.40955983957615,
+            "horizon": 25,
+            "moved": 134.31815728224078,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 1272,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 261.1,
+            "along": 260,
+            "offset": 23.062223054938233,
+            "horizon": 30,
+            "moved": 375.18543271718244,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405788.json",
+            "at": "17:24:16",
+            "sEst": 16851,
+            "phase": "moving to 16",
+            "mode": "ferry",
+            "err": 244.8,
+            "along": -298.9,
+            "offset": 7.573957431282793,
+            "horizon": 14,
+            "moved": 64.94026322429666,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405864.json",
+            "at": "17:16:04",
+            "sEst": 14086,
+            "phase": "moving to 12",
+            "mode": "ferry",
+            "err": 229,
+            "along": -270.3,
+            "offset": 11.627053154321219,
+            "horizon": 30,
+            "moved": 6.8377596203958735,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:02:13",
+            "sEst": 4283,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 225.3,
+            "along": 221.1,
+            "offset": 43.34834557533731,
+            "horizon": 30,
+            "moved": 372.90585012138126,
+            "state": "live"
+          }
+        ]
+      },
+      "riderViewAlongTrack": {
+        "bus": {
+          "n": 1292,
+          "median": 90.5,
+          "p90": 271.3,
+          "mean": 118.9,
+          "max": 764.8
+        },
+        "ferry": {
+          "n": 1086,
+          "median": 36.6,
+          "p90": 206.1,
+          "mean": 74.5,
+          "max": 839.4
+        },
+        "worst": [
+          {
+            "mode": "ferry",
+            "err": 839.4,
+            "trip": "F1_39405778.json",
+            "at": "17:18:45",
+            "shown": 20540,
+            "truth": 19700
+          },
+          {
+            "mode": "bus",
+            "err": 764.8,
+            "trip": "61_39802094.json",
+            "at": "17:17:15",
+            "shown": 7550,
+            "truth": 8315
+          },
+          {
+            "mode": "bus",
+            "err": 708.1,
+            "trip": "61_39802094.json",
+            "at": "17:17:00",
+            "shown": 7505,
+            "truth": 8213
+          },
+          {
+            "mode": "ferry",
+            "err": 695.3,
+            "trip": "F1_39405778.json",
+            "at": "17:18:30",
+            "shown": 20406,
+            "truth": 19710
+          },
+          {
+            "mode": "bus",
+            "err": 666.9,
+            "trip": "100_39802045.json",
+            "at": "17:00:45",
+            "shown": 11044,
+            "truth": 10377
+          },
+          {
+            "mode": "bus",
+            "err": 612.4,
+            "trip": "204_39802058.json",
+            "at": "16:47:14",
+            "shown": 4783,
+            "truth": 4171
+          }
+        ]
+      },
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 63.4,
+          "p90": 198.6,
+          "mean": 89.1,
+          "max": 498.4,
+          "horizonMedian": 30
+        },
+        "199_39802102.json": {
+          "n": 94,
+          "median": 46.7,
+          "p90": 140.4,
+          "mean": 66.7,
+          "max": 268.6,
+          "horizonMedian": 30
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 53.5,
+          "p90": 154.1,
+          "mean": 76.9,
+          "max": 346.2,
+          "horizonMedian": 28.5
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 60.6,
+          "p90": 172.6,
+          "mean": 76.2,
+          "max": 368,
+          "horizonMedian": 25
+        },
+        "345_39802112.json": {
+          "n": 80,
+          "median": 97.7,
+          "p90": 223.8,
+          "mean": 111.9,
+          "max": 390.2,
+          "horizonMedian": 30
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 46.5,
+          "p90": 164.1,
+          "mean": 68.8,
+          "max": 260.2,
+          "horizonMedian": 30
+        },
+        "61_39802094.json": {
+          "n": 94,
+          "median": 34.3,
+          "p90": 155.6,
+          "mean": 63.5,
+          "max": 513.5,
+          "horizonMedian": 30
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 30.6,
+          "p90": 100.3,
+          "mean": 47.2,
+          "max": 295.1,
+          "horizonMedian": 30
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 28.5,
+          "p90": 104.6,
+          "mean": 46.3,
+          "max": 165.4,
+          "horizonMedian": 30
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 42.3,
+          "p90": 143.8,
+          "mean": 66.6,
+          "max": 921.5,
+          "horizonMedian": 30
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 28,
+          "p90": 101.7,
+          "mean": 44.3,
+          "max": 306.7,
+          "horizonMedian": 30
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 34.4,
+          "p90": 176.1,
+          "mean": 70,
+          "max": 384.6,
+          "horizonMedian": 30
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 29.7,
+          "p90": 126.8,
+          "mean": 49.3,
+          "max": 229,
+          "horizonMedian": 30
+        }
+      }
+    },
+    "floor=report": {
+      "overall": {
+        "error": {
+          "n": 1362,
+          "median": 42.5,
+          "p90": 143.1,
+          "mean": 64,
+          "max": 921.5
+        },
+        "alongAbs": {
+          "n": 1362,
+          "median": 38.1,
+          "p90": 149.7,
+          "mean": 63.5,
+          "max": 1011.2
+        },
+        "alongSigned": {
+          "median": 23.1
+        },
+        "offsetFromShape": {
+          "n": 1362,
+          "median": 5.1,
+          "p90": 27.9,
+          "mean": 11,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1362,
+          "median": 30,
+          "p90": 36,
+          "mean": 26.6,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 1065,
+          "median": 53.6,
+          "p90": 148.7,
+          "mean": 72.6,
+          "max": 921.5
+        },
+        "whileEstimated": {
+          "n": 2,
+          "median": 134.5,
+          "p90": 183.7,
+          "mean": 134.5,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 123,
+          "median": 37.6,
+          "p90": 112.1,
+          "mean": 59.3,
+          "max": 217.8
+        },
+        "moving": {
+          "n": 1239,
+          "median": 43.4,
+          "p90": 143.4,
+          "mean": 64.5,
+          "max": 921.5
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20462,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 921.5,
+            "along": -1011.2,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 19974,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 461.8,
+            "along": -540.2,
+            "offset": 12.901109655655556,
+            "horizon": 34,
+            "moved": 22.879860458559516,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 258,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 459.3,
+            "along": 471.5,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:31",
+            "sEst": 15018,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 368,
+            "along": 367.8,
+            "offset": 7.736857715150057,
+            "horizon": 31,
+            "moved": 367.97344956264817,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:13",
+            "sEst": 15253,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 346.2,
+            "along": 346.1,
+            "offset": 9.299558945343938,
+            "horizon": 30,
+            "moved": 621.3864681413337,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:00:12",
+            "sEst": 9586,
+            "phase": "moving to 27",
+            "mode": "bus",
+            "err": 311.9,
+            "along": 313.4,
+            "offset": 0.27527684562596416,
+            "horizon": 21,
+            "moved": 311.57566794525377,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "16:57:10",
+            "sEst": 8026,
+            "phase": "moving to 23",
+            "mode": "bus",
+            "err": 305.6,
+            "along": 307.8,
+            "offset": 0.8658639505882252,
+            "horizon": 22,
+            "moved": 304.3928243815084,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 775,
+          "median": 58.2,
+          "p90": 159.5,
+          "mean": 74.1,
+          "max": 498.4
+        },
+        "alongAbs": {
+          "n": 775,
+          "median": 57.3,
+          "p90": 176.5,
+          "mean": 77.8,
+          "max": 637.8
+        },
+        "alongSigned": {
+          "median": 33.1
+        },
+        "offsetFromShape": {
+          "n": 775,
+          "median": 3.2,
+          "p90": 9.7,
+          "mean": 5.3,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 775,
+          "median": 30,
+          "p90": 37,
+          "mean": 25.3,
+          "max": 96
+        },
+        "movingOnly": {
+          "n": 667,
+          "median": 57.5,
+          "p90": 159.4,
+          "mean": 74.7,
+          "max": 498.4
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 73.1,
+          "p90": 73.1,
+          "mean": 73.1,
+          "max": 73.1
+        },
+        "heldAtStop": {
+          "n": 114,
+          "median": 40.4,
+          "p90": 112.9,
+          "mean": 61.2,
+          "max": 217.8
+        },
+        "moving": {
+          "n": 661,
+          "median": 60.1,
+          "p90": 160,
+          "mean": 76.3,
+          "max": 498.4
+        },
+        "worst": [
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 258,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 459.3,
+            "along": 471.5,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:31",
+            "sEst": 15018,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 368,
+            "along": 367.8,
+            "offset": 7.736857715150057,
+            "horizon": 31,
+            "moved": 367.97344956264817,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:13",
+            "sEst": 15253,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 346.2,
+            "along": 346.1,
+            "offset": 9.299558945343938,
+            "horizon": 30,
+            "moved": 621.3864681413337,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:00:12",
+            "sEst": 9586,
+            "phase": "moving to 27",
+            "mode": "bus",
+            "err": 311.9,
+            "along": 313.4,
+            "offset": 0.27527684562596416,
+            "horizon": 21,
+            "moved": 311.57566794525377,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "16:57:10",
+            "sEst": 8026,
+            "phase": "moving to 23",
+            "mode": "bus",
+            "err": 305.6,
+            "along": 307.8,
+            "offset": 0.8658639505882252,
+            "horizon": 22,
+            "moved": 304.3928243815084,
+            "state": "live"
+          },
+          {
+            "trip": "61_39802094.json",
+            "at": "17:16:57",
+            "sEst": 7866,
+            "phase": "moving to 10",
+            "mode": "bus",
+            "err": 298.9,
+            "along": 321.3,
+            "offset": 30.0840557932083,
+            "horizon": 22,
+            "moved": 451.82249332567665,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 10761,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 295.4,
+            "along": -296.3,
+            "offset": 0.682775863169806,
+            "horizon": 30,
+            "moved": 245.43131850991995,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 30.5,
+          "p90": 121.4,
+          "mean": 50.7,
+          "max": 921.5
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 19,
+          "p90": 122.7,
+          "mean": 44.6,
+          "max": 1011.2
+        },
+        "alongSigned": {
+          "median": 12.4
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 30,
+          "p90": 34,
+          "mean": 28.3,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 398,
+          "median": 51.5,
+          "p90": 138.1,
+          "mean": 68.9,
+          "max": 921.5
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 196,
+          "p90": 196,
+          "mean": 196,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 9,
+          "median": 33.4,
+          "p90": 51.4,
+          "mean": 35.9,
+          "max": 51.4
+        },
+        "moving": {
+          "n": 578,
+          "median": 30.3,
+          "p90": 121.6,
+          "mean": 50.9,
+          "max": 921.5
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20462,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 921.5,
+            "along": -1011.2,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 19974,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 461.8,
+            "along": -540.2,
+            "offset": 12.901109655655556,
+            "horizon": 34,
+            "moved": 22.879860458559516,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 1272,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 261.1,
+            "along": 260,
+            "offset": 23.062223054938233,
+            "horizon": 30,
+            "moved": 375.18543271718244,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:02:13",
+            "sEst": 4283,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 225.3,
+            "along": 221.1,
+            "offset": 43.34834557533731,
+            "horizon": 30,
+            "moved": 372.90585012138126,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:17:16",
+            "sEst": 19281,
+            "phase": "moving to 16",
+            "mode": "ferry",
+            "err": 221.3,
+            "along": 456.7,
+            "offset": 27.941255823684156,
+            "horizon": 52,
+            "moved": 309.15659344357823,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:55:15",
+            "sEst": 2433,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 221,
+            "along": -239.1,
+            "offset": 3.2418990547516886,
+            "horizon": 30,
+            "moved": 1.4795731477752279,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405788.json",
+            "at": "17:04:32",
+            "sEst": 11339,
+            "phase": "moving to 11",
+            "mode": "ferry",
+            "err": 212.1,
+            "along": 213.2,
+            "offset": 23.508539588411594,
+            "horizon": 30,
+            "moved": 322.4308824157143,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:47:53",
+            "sEst": 950,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 210,
+            "along": 206.8,
+            "offset": 25.113588543451364,
+            "horizon": 30,
+            "moved": 362.6851537249684,
+            "state": "live"
+          }
+        ]
+      },
+      "riderViewAlongTrack": {
+        "bus": {
+          "n": 1292,
+          "median": 89.1,
+          "p90": 258.7,
+          "mean": 114.7,
+          "max": 755
+        },
+        "ferry": {
+          "n": 1086,
+          "median": 36.3,
+          "p90": 203,
+          "mean": 73.4,
+          "max": 986.8
+        },
+        "worst": [
+          {
+            "mode": "ferry",
+            "err": 986.8,
+            "trip": "F1_39405778.json",
+            "at": "17:19:00",
+            "shown": 20674,
+            "truth": 19687
+          },
+          {
+            "mode": "ferry",
+            "err": 839.4,
+            "trip": "F1_39405778.json",
+            "at": "17:18:45",
+            "shown": 20540,
+            "truth": 19700
+          },
+          {
+            "mode": "bus",
+            "err": 755,
+            "trip": "100_39802045.json",
+            "at": "17:01:00",
+            "shown": 11297,
+            "truth": 10542
+          },
+          {
+            "mode": "ferry",
+            "err": 695.3,
+            "trip": "F1_39405778.json",
+            "at": "17:18:30",
+            "shown": 20406,
+            "truth": 19710
+          },
+          {
+            "mode": "bus",
+            "err": 666.9,
+            "trip": "100_39802045.json",
+            "at": "17:00:45",
+            "shown": 11044,
+            "truth": 10377
+          },
+          {
+            "mode": "ferry",
+            "err": 555.7,
+            "trip": "F1_39405778.json",
+            "at": "17:18:15",
+            "shown": 20272,
+            "truth": 19716
+          }
+        ]
+      },
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 66,
+          "p90": 167.7,
+          "mean": 84.4,
+          "max": 498.4,
+          "horizonMedian": 30
+        },
+        "199_39802102.json": {
+          "n": 94,
+          "median": 47.3,
+          "p90": 136.8,
+          "mean": 63.9,
+          "max": 264.3,
+          "horizonMedian": 30
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 55.5,
+          "p90": 153.4,
+          "mean": 74.9,
+          "max": 346.2,
+          "horizonMedian": 28.5
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 60.6,
+          "p90": 176.9,
+          "mean": 75.8,
+          "max": 368,
+          "horizonMedian": 25
+        },
+        "345_39802112.json": {
+          "n": 80,
+          "median": 92.6,
+          "p90": 166.5,
+          "mean": 98.2,
+          "max": 459.3,
+          "horizonMedian": 30
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 47.3,
+          "p90": 152.6,
+          "mean": 67.1,
+          "max": 260.2,
+          "horizonMedian": 30
+        },
+        "61_39802094.json": {
+          "n": 94,
+          "median": 34.3,
+          "p90": 123.1,
+          "mean": 55.5,
+          "max": 298.9,
+          "horizonMedian": 30
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 31.2,
+          "p90": 100.3,
+          "mean": 45.6,
+          "max": 166.5,
+          "horizonMedian": 30
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 30.9,
+          "p90": 104.6,
+          "mean": 46.1,
+          "max": 165.4,
+          "horizonMedian": 30
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 42.3,
+          "p90": 147.7,
+          "mean": 70.8,
+          "max": 921.5,
+          "horizonMedian": 30
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 21.1,
+          "p90": 97.2,
+          "mean": 39.3,
+          "max": 212.1,
+          "horizonMedian": 30
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 30.9,
+          "p90": 165.8,
+          "mean": 59.5,
+          "max": 261.1,
+          "horizonMedian": 30
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 29.3,
+          "p90": 105.1,
+          "mean": 44.2,
+          "max": 190.2,
+          "horizonMedian": 30
+        }
+      }
+    },
+    "floor=report, blend speed": {
+      "overall": {
+        "error": {
+          "n": 1362,
+          "median": 39.6,
+          "p90": 135.3,
+          "mean": 61.6,
+          "max": 1040.6
+        },
+        "alongAbs": {
+          "n": 1362,
+          "median": 33.6,
+          "p90": 139.9,
+          "mean": 60.7,
+          "max": 1132.1
+        },
+        "alongSigned": {
+          "median": 18.3
+        },
+        "offsetFromShape": {
+          "n": 1362,
+          "median": 5.1,
+          "p90": 27.9,
+          "mean": 11,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1362,
+          "median": 30,
+          "p90": 36,
+          "mean": 26.6,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 1065,
+          "median": 50.5,
+          "p90": 141.2,
+          "mean": 70.2,
+          "max": 1040.6
+        },
+        "whileEstimated": {
+          "n": 2,
+          "median": 106,
+          "p90": 178,
+          "mean": 106,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 148,
+          "median": 35.8,
+          "p90": 110.3,
+          "mean": 55.1,
+          "max": 217.8
+        },
+        "moving": {
+          "n": 1214,
+          "median": 40.1,
+          "p90": 136.8,
+          "mean": 62.3,
+          "max": 1040.6
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20583,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 1040.6,
+            "along": -1132.1,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 182,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 520,
+            "along": 547.2,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "61_39802094.json",
+            "at": "17:16:57",
+            "sEst": 7766,
+            "phase": "moving to 10",
+            "mode": "bus",
+            "err": 397.9,
+            "along": 421.8,
+            "offset": 30.0840557932083,
+            "horizon": 22,
+            "moved": 451.82249332567665,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:31",
+            "sEst": 15018,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 368,
+            "along": 367.8,
+            "offset": 7.736857715150057,
+            "horizon": 31,
+            "moved": 367.97344956264817,
+            "state": "live"
+          },
+          {
+            "trip": "199_39802102.json",
+            "at": "17:14:30",
+            "sEst": 5391,
+            "phase": "moving to 17",
+            "mode": "bus",
+            "err": 363.5,
+            "along": 363.6,
+            "offset": 1.0949735516184933,
+            "horizon": 41,
+            "moved": 456.5712986753995,
+            "state": "live"
+          },
+          {
+            "trip": "61_39802094.json",
+            "at": "17:10:39",
+            "sEst": 6119,
+            "phase": "moving to 8",
+            "mode": "bus",
+            "err": 358.2,
+            "along": 362.9,
+            "offset": 6.50999602408001,
+            "horizon": 60,
+            "moved": 716.0098617804714,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "16:46:30",
+            "sEst": 4948,
+            "phase": "moving to 14",
+            "mode": "bus",
+            "err": 355.1,
+            "along": 366.4,
+            "offset": 0.8382582739424808,
+            "horizon": 54,
+            "moved": 495.9859196106851,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 775,
+          "median": 56.5,
+          "p90": 169.4,
+          "mean": 75.9,
+          "max": 520
+        },
+        "alongAbs": {
+          "n": 775,
+          "median": 58.1,
+          "p90": 179.9,
+          "mean": 79.7,
+          "max": 746.4
+        },
+        "alongSigned": {
+          "median": 30.7
+        },
+        "offsetFromShape": {
+          "n": 775,
+          "median": 3.2,
+          "p90": 9.7,
+          "mean": 5.3,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 775,
+          "median": 30,
+          "p90": 37,
+          "mean": 25.3,
+          "max": 96
+        },
+        "movingOnly": {
+          "n": 667,
+          "median": 58.6,
+          "p90": 171.2,
+          "mean": 78.1,
+          "max": 520
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 16.1,
+          "p90": 16.1,
+          "mean": 16.1,
+          "max": 16.1
+        },
+        "heldAtStop": {
+          "n": 130,
+          "median": 39.2,
+          "p90": 112,
+          "mean": 56.6,
+          "max": 217.8
+        },
+        "moving": {
+          "n": 645,
+          "median": 59.8,
+          "p90": 172,
+          "mean": 79.8,
+          "max": 520
+        },
+        "worst": [
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 182,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 520,
+            "along": 547.2,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "61_39802094.json",
+            "at": "17:16:57",
+            "sEst": 7766,
+            "phase": "moving to 10",
+            "mode": "bus",
+            "err": 397.9,
+            "along": 421.8,
+            "offset": 30.0840557932083,
+            "horizon": 22,
+            "moved": 451.82249332567665,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:31",
+            "sEst": 15018,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 368,
+            "along": 367.8,
+            "offset": 7.736857715150057,
+            "horizon": 31,
+            "moved": 367.97344956264817,
+            "state": "live"
+          },
+          {
+            "trip": "199_39802102.json",
+            "at": "17:14:30",
+            "sEst": 5391,
+            "phase": "moving to 17",
+            "mode": "bus",
+            "err": 363.5,
+            "along": 363.6,
+            "offset": 1.0949735516184933,
+            "horizon": 41,
+            "moved": 456.5712986753995,
+            "state": "live"
+          },
+          {
+            "trip": "61_39802094.json",
+            "at": "17:10:39",
+            "sEst": 6119,
+            "phase": "moving to 8",
+            "mode": "bus",
+            "err": 358.2,
+            "along": 362.9,
+            "offset": 6.50999602408001,
+            "horizon": 60,
+            "moved": 716.0098617804714,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "16:46:30",
+            "sEst": 4948,
+            "phase": "moving to 14",
+            "mode": "bus",
+            "err": 355.1,
+            "along": 366.4,
+            "offset": 0.8382582739424808,
+            "horizon": 54,
+            "moved": 495.9859196106851,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:13",
+            "sEst": 15263,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 335.7,
+            "along": 335.6,
+            "offset": 9.299558945343938,
+            "horizon": 30,
+            "moved": 621.3864681413337,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 28.5,
+          "p90": 90.4,
+          "mean": 42.6,
+          "max": 1040.6
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 17.9,
+          "p90": 87.7,
+          "mean": 35.6,
+          "max": 1132.1
+        },
+        "alongSigned": {
+          "median": 3.8
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 30,
+          "p90": 34,
+          "mean": 28.3,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 398,
+          "median": 44.3,
+          "p90": 101.4,
+          "mean": 57.1,
+          "max": 1040.6
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 196,
+          "p90": 196,
+          "mean": 196,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 18,
+          "median": 33.4,
+          "p90": 88.5,
+          "mean": 44.6,
+          "max": 122.1
+        },
+        "moving": {
+          "n": 569,
+          "median": 27.5,
+          "p90": 90.9,
+          "mean": 42.6,
+          "max": 1040.6
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20583,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 1040.6,
+            "along": -1132.1,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 19856,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 352.6,
+            "along": -422.3,
+            "offset": 12.901109655655556,
+            "horizon": 34,
+            "moved": 22.879860458559516,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:17:16",
+            "sEst": 19281,
+            "phase": "moving to 16",
+            "mode": "ferry",
+            "err": 221.3,
+            "along": 456.7,
+            "offset": 27.941255823684156,
+            "horizon": 52,
+            "moved": 309.15659344357823,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:55:15",
+            "sEst": 2433,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 221,
+            "along": -239.1,
+            "offset": 3.2418990547516886,
+            "horizon": 30,
+            "moved": 1.4795731477752279,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405788.json",
+            "at": "17:13:17",
+            "sEst": 13114,
+            "phase": "moving to 13",
+            "mode": "ferry",
+            "err": 220.4,
+            "along": 215,
+            "offset": 30.488462861101382,
+            "horizon": 30,
+            "moved": 360.37647188812235,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:01:43",
+            "sEst": 3927,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 208.1,
+            "along": 204.1,
+            "offset": 31.499060803567286,
+            "horizon": 30,
+            "moved": 348.4382580489862,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405864.json",
+            "at": "17:25:23",
+            "sEst": 16512,
+            "phase": "moving to 14",
+            "mode": "ferry",
+            "err": 199.5,
+            "along": 194.3,
+            "offset": 35.23122642136827,
+            "horizon": 30,
+            "moved": 303.6451699228547,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:39:17",
+            "sEst": 2447,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 197,
+            "along": 197.9,
+            "offset": 21.80926841090572,
+            "horizon": 30,
+            "moved": 332.68122246745725,
+            "state": "live"
+          }
+        ]
+      },
+      "riderViewAlongTrack": {
+        "bus": {
+          "n": 1292,
+          "median": 101.2,
+          "p90": 277.5,
+          "mean": 126.3,
+          "max": 755
+        },
+        "ferry": {
+          "n": 1086,
+          "median": 31.6,
+          "p90": 168.8,
+          "mean": 62.4,
+          "max": 1143
+        },
+        "worst": [
+          {
+            "mode": "ferry",
+            "err": 1143,
+            "trip": "F1_39405778.json",
+            "at": "17:19:00",
+            "shown": 20830,
+            "truth": 19687
+          },
+          {
+            "mode": "ferry",
+            "err": 973.3,
+            "trip": "F1_39405778.json",
+            "at": "17:18:45",
+            "shown": 20674,
+            "truth": 19700
+          },
+          {
+            "mode": "ferry",
+            "err": 806.8,
+            "trip": "F1_39405778.json",
+            "at": "17:18:30",
+            "shown": 20517,
+            "truth": 19710
+          },
+          {
+            "mode": "bus",
+            "err": 755,
+            "trip": "100_39802045.json",
+            "at": "17:01:00",
+            "shown": 11297,
+            "truth": 10542
+          },
+          {
+            "mode": "bus",
+            "err": 678.5,
+            "trip": "100_39802045.json",
+            "at": "16:43:44",
+            "shown": 4028,
+            "truth": 3349
+          },
+          {
+            "mode": "bus",
+            "err": 666.9,
+            "trip": "100_39802045.json",
+            "at": "17:00:45",
+            "shown": 11044,
+            "truth": 10377
+          }
+        ]
+      },
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 63.8,
+          "p90": 212.7,
+          "mean": 86.2,
+          "max": 498.4,
+          "horizonMedian": 30
+        },
+        "199_39802102.json": {
+          "n": 94,
+          "median": 48.7,
+          "p90": 114.2,
+          "mean": 62.1,
+          "max": 363.5,
+          "horizonMedian": 30
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 56.5,
+          "p90": 148.6,
+          "mean": 77.3,
+          "max": 335.7,
+          "horizonMedian": 28.5
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 53.9,
+          "p90": 176.6,
+          "mean": 75.3,
+          "max": 368,
+          "horizonMedian": 25
+        },
+        "345_39802112.json": {
+          "n": 80,
+          "median": 73.8,
+          "p90": 187.2,
+          "mean": 91.3,
+          "max": 520,
+          "horizonMedian": 30
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 56,
+          "p90": 196.6,
+          "mean": 80.5,
+          "max": 310.5,
+          "horizonMedian": 30
+        },
+        "61_39802094.json": {
+          "n": 94,
+          "median": 33,
+          "p90": 121.1,
+          "mean": 56.7,
+          "max": 397.9,
+          "horizonMedian": 30
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 31,
+          "p90": 77.2,
+          "mean": 38.6,
+          "max": 197,
+          "horizonMedian": 30
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 31.7,
+          "p90": 83.6,
+          "mean": 38.1,
+          "max": 136.8,
+          "horizonMedian": 30
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 33.3,
+          "p90": 97.3,
+          "mean": 59.4,
+          "max": 1040.6,
+          "horizonMedian": 30
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 21.1,
+          "p90": 90.6,
+          "mean": 33.9,
+          "max": 220.4,
+          "horizonMedian": 30
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 26.5,
+          "p90": 120.6,
+          "mean": 49.8,
+          "max": 221,
+          "horizonMedian": 30
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 28.7,
+          "p90": 77.5,
+          "mean": 36.8,
+          "max": 199.5,
+          "horizonMedian": 30
+        }
+      }
+    },
+    "floor=report, observed speed": {
+      "overall": {
+        "error": {
+          "n": 1362,
+          "median": 39.6,
+          "p90": 155.2,
+          "mean": 67.4,
+          "max": 1160.2
+        },
+        "alongAbs": {
+          "n": 1362,
+          "median": 34.1,
+          "p90": 167.7,
+          "mean": 66.9,
+          "max": 1253
+        },
+        "alongSigned": {
+          "median": 7.8
+        },
+        "offsetFromShape": {
+          "n": 1362,
+          "median": 5.1,
+          "p90": 27.9,
+          "mean": 11,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1362,
+          "median": 30,
+          "p90": 36,
+          "mean": 26.6,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 1065,
+          "median": 51.6,
+          "p90": 171.8,
+          "mean": 78.5,
+          "max": 1160.2
+        },
+        "whileEstimated": {
+          "n": 2,
+          "median": 106,
+          "p90": 178,
+          "mean": 106,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 181,
+          "median": 38.9,
+          "p90": 112.2,
+          "mean": 59.8,
+          "max": 438.4
+        },
+        "moving": {
+          "n": 1181,
+          "median": 39.6,
+          "p90": 159.7,
+          "mean": 68.6,
+          "max": 1160.2
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20704,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 1160.2,
+            "along": -1253,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 120,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 521.5,
+            "along": 609.3,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "444_39802020.json",
+            "at": "17:18:00",
+            "sEst": 21946,
+            "phase": "moving to 25",
+            "mode": "bus",
+            "err": 469.9,
+            "along": 470.1,
+            "offset": 2.9975931708208825,
+            "horizon": 44,
+            "moved": 633.5987027224296,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "16:46:30",
+            "sEst": 4787,
+            "phase": "moving to 14",
+            "mode": "bus",
+            "err": 465.4,
+            "along": 526.7,
+            "offset": 0.8382582739424808,
+            "horizon": 54,
+            "moved": 495.9859196106851,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "17:10:41",
+            "sEst": 8733,
+            "phase": "moving to 11",
+            "mode": "bus",
+            "err": 464.4,
+            "along": 466.9,
+            "offset": 4.139525071819422,
+            "horizon": 45,
+            "moved": 486.9170344657721,
+            "state": "live"
+          },
+          {
+            "trip": "199_39802102.json",
+            "at": "17:14:30",
+            "sEst": 5294,
+            "phase": "moving to 17",
+            "mode": "bus",
+            "err": 458.8,
+            "along": 460.1,
+            "offset": 1.0949735516184933,
+            "horizon": 41,
+            "moved": 456.5712986753995,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:43:16",
+            "sEst": 3926,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 454.3,
+            "along": -844.9,
+            "offset": 6.006597634871572,
+            "horizon": 44,
+            "moved": 30.820588826755536,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 775,
+          "median": 54.4,
+          "p90": 205.6,
+          "mean": 85.3,
+          "max": 521.5
+        },
+        "alongAbs": {
+          "n": 775,
+          "median": 55.5,
+          "p90": 225.2,
+          "mean": 90,
+          "max": 892.8
+        },
+        "alongSigned": {
+          "median": 31.8
+        },
+        "offsetFromShape": {
+          "n": 775,
+          "median": 3.2,
+          "p90": 9.7,
+          "mean": 5.3,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 775,
+          "median": 30,
+          "p90": 37,
+          "mean": 25.3,
+          "max": 96
+        },
+        "movingOnly": {
+          "n": 667,
+          "median": 60.5,
+          "p90": 217.1,
+          "mean": 90.2,
+          "max": 521.5
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 16.1,
+          "p90": 16.1,
+          "mean": 16.1,
+          "max": 16.1
+        },
+        "heldAtStop": {
+          "n": 152,
+          "median": 39.9,
+          "p90": 119.6,
+          "mean": 61.4,
+          "max": 438.4
+        },
+        "moving": {
+          "n": 623,
+          "median": 60.1,
+          "p90": 225.4,
+          "mean": 91.2,
+          "max": 521.5
+        },
+        "worst": [
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 120,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 521.5,
+            "along": 609.3,
+            "offset": 34.867226571600334,
+            "horizon": 27,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "444_39802020.json",
+            "at": "17:18:00",
+            "sEst": 21946,
+            "phase": "moving to 25",
+            "mode": "bus",
+            "err": 469.9,
+            "along": 470.1,
+            "offset": 2.9975931708208825,
+            "horizon": 44,
+            "moved": 633.5987027224296,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "16:46:30",
+            "sEst": 4787,
+            "phase": "moving to 14",
+            "mode": "bus",
+            "err": 465.4,
+            "along": 526.7,
+            "offset": 0.8382582739424808,
+            "horizon": 54,
+            "moved": 495.9859196106851,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "17:10:41",
+            "sEst": 8733,
+            "phase": "moving to 11",
+            "mode": "bus",
+            "err": 464.4,
+            "along": 466.9,
+            "offset": 4.139525071819422,
+            "horizon": 45,
+            "moved": 486.9170344657721,
+            "state": "live"
+          },
+          {
+            "trip": "199_39802102.json",
+            "at": "17:14:30",
+            "sEst": 5294,
+            "phase": "moving to 17",
+            "mode": "bus",
+            "err": 458.8,
+            "along": 460.1,
+            "offset": 1.0949735516184933,
+            "horizon": 41,
+            "moved": 456.5712986753995,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:43:16",
+            "sEst": 3926,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 454.3,
+            "along": -844.9,
+            "offset": 6.006597634871572,
+            "horizon": 44,
+            "moved": 30.820588826755536,
+            "state": "live"
+          },
+          {
+            "trip": "61_39802094.json",
+            "at": "17:16:57",
+            "sEst": 7677,
+            "phase": "moving to 10",
+            "mode": "bus",
+            "err": 453.1,
+            "along": 511.2,
+            "offset": 30.0840557932083,
+            "horizon": 22,
+            "moved": 451.82249332567665,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 27.2,
+          "p90": 93.1,
+          "mean": 43.8,
+          "max": 1160.2
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 17.3,
+          "p90": 95.1,
+          "mean": 36.4,
+          "max": 1253
+        },
+        "alongSigned": {
+          "median": 0
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 30,
+          "p90": 34,
+          "mean": 28.3,
+          "max": 265
+        },
+        "movingOnly": {
+          "n": 398,
+          "median": 42.6,
+          "p90": 106.7,
+          "mean": 58.8,
+          "max": 1160.2
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 196,
+          "p90": 196,
+          "mean": 196,
+          "max": 196
+        },
+        "heldAtStop": {
+          "n": 29,
+          "median": 33.9,
+          "p90": 87.6,
+          "mean": 51.5,
+          "max": 122.1
+        },
+        "moving": {
+          "n": 558,
+          "median": 25.7,
+          "p90": 94.4,
+          "mean": 43.4,
+          "max": 1160.2
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20704,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 1160.2,
+            "along": -1253,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405788.json",
+            "at": "17:13:17",
+            "sEst": 13023,
+            "phase": "moving to 13",
+            "mode": "ferry",
+            "err": 307,
+            "along": 305.9,
+            "offset": 30.488462861101382,
+            "horizon": 30,
+            "moved": 360.37647188812235,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405864.json",
+            "at": "17:25:23",
+            "sEst": 16407,
+            "phase": "moving to 14",
+            "mode": "ferry",
+            "err": 303.8,
+            "along": 299.6,
+            "offset": 35.23122642136827,
+            "horizon": 30,
+            "moved": 303.6451699228547,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:39:17",
+            "sEst": 2371,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 270.9,
+            "along": 273.1,
+            "offset": 21.80926841090572,
+            "horizon": 30,
+            "moved": 332.68122246745725,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 19755,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 265.3,
+            "along": -321.5,
+            "offset": 12.901109655655556,
+            "horizon": 34,
+            "moved": 22.879860458559516,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:01:43",
+            "sEst": 3884,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 251.2,
+            "along": 247.6,
+            "offset": 31.499060803567286,
+            "horizon": 30,
+            "moved": 348.4382580489862,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:05:39",
+            "sEst": 5371,
+            "phase": "moving to 6",
+            "mode": "ferry",
+            "err": 243.6,
+            "along": 243.6,
+            "offset": 6.40820831640278,
+            "horizon": 30,
+            "moved": 367.1068524377254,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:46:53",
+            "sEst": 225,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 222.7,
+            "along": 217.9,
+            "offset": 32.22628519491364,
+            "horizon": 30,
+            "moved": 352.5643314027502,
+            "state": "live"
+          }
+        ]
+      },
+      "riderViewAlongTrack": {
+        "bus": {
+          "n": 1292,
+          "median": 111.6,
+          "p90": 362.5,
+          "mean": 155.4,
+          "max": 1016.1
+        },
+        "ferry": {
+          "n": 1086,
+          "median": 30.3,
+          "p90": 179.2,
+          "mean": 66.4,
+          "max": 1299.2
+        },
+        "worst": [
+          {
+            "mode": "ferry",
+            "err": 1299.2,
+            "trip": "F1_39405778.json",
+            "at": "17:19:00",
+            "shown": 20986,
+            "truth": 19687
+          },
+          {
+            "mode": "ferry",
+            "err": 1107.1,
+            "trip": "F1_39405778.json",
+            "at": "17:18:45",
+            "shown": 20807,
+            "truth": 19700
+          },
+          {
+            "mode": "bus",
+            "err": 1016.1,
+            "trip": "100_39802045.json",
+            "at": "16:43:44",
+            "shown": 4365,
+            "truth": 3349
+          },
+          {
+            "mode": "bus",
+            "err": 940.3,
+            "trip": "204_39802058.json",
+            "at": "17:16:15",
+            "shown": 14704,
+            "truth": 15644
+          },
+          {
+            "mode": "ferry",
+            "err": 918.2,
+            "trip": "F1_39405778.json",
+            "at": "17:18:30",
+            "shown": 20629,
+            "truth": 19710
+          },
+          {
+            "mode": "bus",
+            "err": 855.6,
+            "trip": "100_39802045.json",
+            "at": "16:43:29",
+            "shown": 4132,
+            "truth": 3277
+          }
+        ]
+      },
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 63.4,
+          "p90": 246.5,
+          "mean": 99.1,
+          "max": 498.4,
+          "horizonMedian": 30
+        },
+        "199_39802102.json": {
+          "n": 94,
+          "median": 51.3,
+          "p90": 129.1,
+          "mean": 66.2,
+          "max": 458.8,
+          "horizonMedian": 30
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 61.5,
+          "p90": 202.7,
+          "mean": 86.8,
+          "max": 325.2,
+          "horizonMedian": 28.5
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 61.8,
+          "p90": 178.4,
+          "mean": 79.4,
+          "max": 465.4,
+          "horizonMedian": 25
+        },
+        "345_39802112.json": {
+          "n": 80,
+          "median": 54.8,
+          "p90": 253.4,
+          "mean": 99.1,
+          "max": 521.5,
+          "horizonMedian": 30
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 54.7,
+          "p90": 263,
+          "mean": 98.9,
+          "max": 469.9,
+          "horizonMedian": 30
+        },
+        "61_39802094.json": {
+          "n": 94,
+          "median": 34.7,
+          "p90": 140.5,
+          "mean": 64.8,
+          "max": 453.1,
+          "horizonMedian": 30
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 25.2,
+          "p90": 87.7,
+          "mean": 39.9,
+          "max": 270.9,
+          "horizonMedian": 30
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 25.3,
+          "p90": 91.9,
+          "mean": 38.1,
+          "max": 174,
+          "horizonMedian": 30
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 35.3,
+          "p90": 120.7,
+          "mean": 61.2,
+          "max": 1160.2,
+          "horizonMedian": 30
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 19.7,
+          "p90": 90.9,
+          "mean": 35.7,
+          "max": 307,
+          "horizonMedian": 30
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 28.6,
+          "p90": 114.5,
+          "mean": 50.1,
+          "max": 251.2,
+          "horizonMedian": 30
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 29.1,
+          "p90": 75.1,
+          "mean": 38.1,
+          "max": 303.8,
+          "horizonMedian": 30
+        }
+      }
+    },
+    "plan, every 2nd report": {
+      "overall": {
+        "error": {
+          "n": 1361,
+          "median": 50.9,
+          "p90": 184.9,
+          "mean": 78,
+          "max": 935.3
+        },
+        "alongAbs": {
+          "n": 1361,
+          "median": 46.3,
+          "p90": 196,
+          "mean": 80,
+          "max": 1025.3
+        },
+        "alongSigned": {
+          "median": 25.5
+        },
+        "offsetFromShape": {
+          "n": 1361,
+          "median": 5.1,
+          "p90": 27.9,
+          "mean": 11,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1361,
+          "median": 34,
+          "p90": 60,
+          "mean": 39.6,
+          "max": 279
+        },
+        "movingOnly": {
+          "n": 1113,
+          "median": 64.2,
+          "p90": 190.9,
+          "mean": 86.7,
+          "max": 935.3
+        },
+        "whileEstimated": {
+          "n": 6,
+          "median": 125.4,
+          "p90": 540,
+          "mean": 227.4,
+          "max": 841.3
+        },
+        "heldAtStop": {
+          "n": 219,
+          "median": 46,
+          "p90": 116.8,
+          "mean": 67,
+          "max": 372.3
+        },
+        "moving": {
+          "n": 1142,
+          "median": 51.4,
+          "p90": 190.2,
+          "mean": 80.1,
+          "max": 935.3
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20476,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 935.3,
+            "along": -1025.3,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 20365,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 841.3,
+            "along": -931.5,
+            "offset": 12.901109655655556,
+            "horizon": 115,
+            "moved": 235.64959495203698,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11194,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 720.4,
+            "along": -729.2,
+            "offset": 0.682775863169806,
+            "horizon": 67,
+            "moved": 371.180579439448,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:44:56",
+            "sEst": 3368,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 676.7,
+            "along": 831.8,
+            "offset": 2.5573979368467907,
+            "horizon": 60,
+            "moved": 693.1886761380061,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 1095,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 437.2,
+            "along": 436.6,
+            "offset": 23.062223054938233,
+            "horizon": 60,
+            "moved": 734.9893159822825,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:01:43",
+            "sEst": 3680,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 432,
+            "along": 451,
+            "offset": 31.499060803567286,
+            "horizon": 67,
+            "moved": 454.2198323994497,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:39:17",
+            "sEst": 2190,
+            "phase": "moving to 3",
+            "mode": "ferry",
+            "err": 430.6,
+            "along": 454.6,
+            "offset": 21.80926841090572,
+            "horizon": 80,
+            "moved": 444.7952826275277,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 774,
+          "median": 66.1,
+          "p90": 197.5,
+          "mean": 86.5,
+          "max": 720.4
+        },
+        "alongAbs": {
+          "n": 774,
+          "median": 67.5,
+          "p90": 218.3,
+          "mean": 93.1,
+          "max": 875.8
+        },
+        "alongSigned": {
+          "median": 36
+        },
+        "offsetFromShape": {
+          "n": 774,
+          "median": 3.2,
+          "p90": 9.7,
+          "mean": 5.3,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 774,
+          "median": 34,
+          "p90": 60,
+          "mean": 37.4,
+          "max": 140
+        },
+        "movingOnly": {
+          "n": 691,
+          "median": 66.4,
+          "p90": 192.9,
+          "mean": 86.7,
+          "max": 720.4
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 54.7,
+          "p90": 54.7,
+          "mean": 54.7,
+          "max": 54.7
+        },
+        "heldAtStop": {
+          "n": 192,
+          "median": 65,
+          "p90": 152.2,
+          "mean": 71.9,
+          "max": 372.3
+        },
+        "moving": {
+          "n": 582,
+          "median": 66.9,
+          "p90": 202.5,
+          "mean": 91.3,
+          "max": 720.4
+        },
+        "worst": [
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11194,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 720.4,
+            "along": -729.2,
+            "offset": 0.682775863169806,
+            "horizon": 67,
+            "moved": 371.180579439448,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:44:56",
+            "sEst": 3368,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 676.7,
+            "along": 831.8,
+            "offset": 2.5573979368467907,
+            "horizon": 60,
+            "moved": 693.1886761380061,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:53:22",
+            "sEst": 6836,
+            "phase": "moving to 9",
+            "mode": "bus",
+            "err": 419.6,
+            "along": 419.6,
+            "offset": 4.043428163752076,
+            "horizon": 55,
+            "moved": 454.83166328689396,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:15:48",
+            "sEst": 15926,
+            "phase": "moving to 50",
+            "mode": "bus",
+            "err": 406.1,
+            "along": 405.8,
+            "offset": 5.2791436528605225,
+            "horizon": 57,
+            "moved": 699.8602713838327,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:31",
+            "sEst": 15013,
+            "phase": "held at stop 46",
+            "mode": "bus",
+            "err": 372.3,
+            "along": 372,
+            "offset": 7.736857715150057,
+            "horizon": 50,
+            "moved": 448.6956180966642,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:43",
+            "sEst": 15738,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 356.6,
+            "along": 370.5,
+            "offset": 7.558513715678006,
+            "horizon": 60,
+            "moved": 1117.1586061885248,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "16:37:07",
+            "sEst": 4,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 351.7,
+            "along": 351.7,
+            "offset": 4.771732165924984,
+            "horizon": 50,
+            "moved": 351.71498025143774,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 37.5,
+          "p90": 157.8,
+          "mean": 66.9,
+          "max": 935.3
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 29.5,
+          "p90": 151.8,
+          "mean": 62.7,
+          "max": 1025.3
+        },
+        "alongSigned": {
+          "median": 12.8
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 35,
+          "p90": 60,
+          "mean": 42.4,
+          "max": 279
+        },
+        "movingOnly": {
+          "n": 422,
+          "median": 59.7,
+          "p90": 187.8,
+          "mean": 86.7,
+          "max": 935.3
+        },
+        "whileEstimated": {
+          "n": 5,
+          "median": 196,
+          "p90": 600.3,
+          "mean": 262,
+          "max": 841.3
+        },
+        "heldAtStop": {
+          "n": 27,
+          "median": 29.4,
+          "p90": 37.2,
+          "mean": 31.8,
+          "max": 96
+        },
+        "moving": {
+          "n": 560,
+          "median": 39.3,
+          "p90": 161.2,
+          "mean": 68.6,
+          "max": 935.3
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20476,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 935.3,
+            "along": -1025.3,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 20365,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 841.3,
+            "along": -931.5,
+            "offset": 12.901109655655556,
+            "horizon": 115,
+            "moved": 235.64959495203698,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 1095,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 437.2,
+            "along": 436.6,
+            "offset": 23.062223054938233,
+            "horizon": 60,
+            "moved": 734.9893159822825,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:01:43",
+            "sEst": 3680,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 432,
+            "along": 451,
+            "offset": 31.499060803567286,
+            "horizon": 67,
+            "moved": 454.2198323994497,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:39:17",
+            "sEst": 2190,
+            "phase": "moving to 3",
+            "mode": "ferry",
+            "err": 430.6,
+            "along": 454.6,
+            "offset": 21.80926841090572,
+            "horizon": 80,
+            "moved": 444.7952826275277,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405864.json",
+            "at": "17:25:23",
+            "sEst": 16256,
+            "phase": "moving to 14",
+            "mode": "ferry",
+            "err": 408.6,
+            "along": 451,
+            "offset": 35.23122642136827,
+            "horizon": 71,
+            "moved": 413.2220960622832,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405864.json",
+            "at": "16:44:26",
+            "sEst": 7294,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 390.5,
+            "along": 425.3,
+            "offset": 7.316645282337873,
+            "horizon": 61,
+            "moved": 401.90663062019087,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:02:30",
+            "sEst": 4372,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 340.1,
+            "along": 338,
+            "offset": 23.57900741684301,
+            "horizon": 47,
+            "moved": 580.802316820607,
+            "state": "live"
+          }
+        ]
+      },
+      "riderViewAlongTrack": null,
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 83.9,
+          "p90": 227.4,
+          "mean": 109.6,
+          "max": 720.4,
+          "horizonMedian": 35
+        },
+        "199_39802102.json": {
+          "n": 94,
+          "median": 42,
+          "p90": 151.4,
+          "mean": 63.1,
+          "max": 222.5,
+          "horizonMedian": 32.5
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 66.9,
+          "p90": 190.2,
+          "mean": 86.5,
+          "max": 356.6,
+          "horizonMedian": 32
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 65.2,
+          "p90": 186.1,
+          "mean": 83.4,
+          "max": 406.1,
+          "horizonMedian": 31
+        },
+        "345_39802112.json": {
+          "n": 80,
+          "median": 109.7,
+          "p90": 235,
+          "mean": 117.3,
+          "max": 345.4,
+          "horizonMedian": 39
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 65.1,
+          "p90": 184.3,
+          "mean": 78,
+          "max": 268.3,
+          "horizonMedian": 35
+        },
+        "61_39802094.json": {
+          "n": 93,
+          "median": 36.1,
+          "p90": 182.3,
+          "mean": 68.8,
+          "max": 293.7,
+          "horizonMedian": 39
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 44.5,
+          "p90": 145.3,
+          "mean": 65.5,
+          "max": 430.6,
+          "horizonMedian": 37
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 38.9,
+          "p90": 138.7,
+          "mean": 59.6,
+          "max": 249.2,
+          "horizonMedian": 30
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 50.3,
+          "p90": 195.3,
+          "mean": 88.8,
+          "max": 935.3,
+          "horizonMedian": 31
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 27.9,
+          "p90": 111.1,
+          "mean": 48.4,
+          "max": 305,
+          "horizonMedian": 31
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 33.5,
+          "p90": 217.6,
+          "mean": 80.7,
+          "max": 437.2,
+          "horizonMedian": 40
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 33.7,
+          "p90": 134.7,
+          "mean": 59.2,
+          "max": 408.6,
+          "horizonMedian": 36
+        }
+      }
+    },
+    "floor=report, blend speed, every 2nd report": {
+      "overall": {
+        "error": {
+          "n": 1361,
+          "median": 52.7,
+          "p90": 192.2,
+          "mean": 81.3,
+          "max": 953.3
+        },
+        "alongAbs": {
+          "n": 1361,
+          "median": 47.4,
+          "p90": 201.2,
+          "mean": 82.5,
+          "max": 1135.3
+        },
+        "alongSigned": {
+          "median": 27.2
+        },
+        "offsetFromShape": {
+          "n": 1361,
+          "median": 5.1,
+          "p90": 27.9,
+          "mean": 11,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1361,
+          "median": 34,
+          "p90": 60,
+          "mean": 39.6,
+          "max": 279
+        },
+        "movingOnly": {
+          "n": 1113,
+          "median": 64.5,
+          "p90": 201.5,
+          "mean": 92.6,
+          "max": 953.3
+        },
+        "whileEstimated": {
+          "n": 6,
+          "median": 152.9,
+          "p90": 648.8,
+          "mean": 273.1,
+          "max": 953.3
+        },
+        "heldAtStop": {
+          "n": 253,
+          "median": 41.3,
+          "p90": 119.4,
+          "mean": 63.6,
+          "max": 372.3
+        },
+        "moving": {
+          "n": 1108,
+          "median": 55.2,
+          "p90": 199.5,
+          "mean": 85.4,
+          "max": 953.3
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 20478,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 953.3,
+            "along": -1045,
+            "offset": 12.901109655655556,
+            "horizon": 115,
+            "moved": 235.64959495203698,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20406,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 866.6,
+            "along": -955.4,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11194,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 720.4,
+            "along": -729.2,
+            "offset": 0.682775863169806,
+            "horizon": 67,
+            "moved": 371.180579439448,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:43",
+            "sEst": 15436,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 658,
+            "along": 672.5,
+            "offset": 7.558513715678006,
+            "horizon": 60,
+            "moved": 1117.1586061885248,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:39:22",
+            "sEst": 1001,
+            "phase": "moving to 3",
+            "mode": "bus",
+            "err": 573.3,
+            "along": 574.1,
+            "offset": 3.022712067980952,
+            "horizon": 79,
+            "moved": 845.874725893609,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:43:56",
+            "sEst": 4022,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 530.9,
+            "along": -1135.3,
+            "offset": 4.118841130567196,
+            "horizon": 84,
+            "moved": 162.82682982488245,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:44:56",
+            "sEst": 3712,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 479.8,
+            "along": 487.8,
+            "offset": 2.5573979368467907,
+            "horizon": 60,
+            "moved": 693.1886761380061,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 774,
+          "median": 71.8,
+          "p90": 208.1,
+          "mean": 95.1,
+          "max": 720.4
+        },
+        "alongAbs": {
+          "n": 774,
+          "median": 71.9,
+          "p90": 224.9,
+          "mean": 100.5,
+          "max": 1135.3
+        },
+        "alongSigned": {
+          "median": 42.6
+        },
+        "offsetFromShape": {
+          "n": 774,
+          "median": 3.2,
+          "p90": 9.7,
+          "mean": 5.3,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 774,
+          "median": 34,
+          "p90": 60,
+          "mean": 37.4,
+          "max": 140
+        },
+        "movingOnly": {
+          "n": 691,
+          "median": 72.5,
+          "p90": 211,
+          "mean": 98.3,
+          "max": 720.4
+        },
+        "whileEstimated": {
+          "n": 1,
+          "median": 109.8,
+          "p90": 109.8,
+          "mean": 109.8,
+          "max": 109.8
+        },
+        "heldAtStop": {
+          "n": 203,
+          "median": 59.4,
+          "p90": 153.4,
+          "mean": 70.1,
+          "max": 372.3
+        },
+        "moving": {
+          "n": 571,
+          "median": 79,
+          "p90": 221.7,
+          "mean": 103.9,
+          "max": 720.4
+        },
+        "worst": [
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11194,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 720.4,
+            "along": -729.2,
+            "offset": 0.682775863169806,
+            "horizon": 67,
+            "moved": 371.180579439448,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:43",
+            "sEst": 15436,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 658,
+            "along": 672.5,
+            "offset": 7.558513715678006,
+            "horizon": 60,
+            "moved": 1117.1586061885248,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:39:22",
+            "sEst": 1001,
+            "phase": "moving to 3",
+            "mode": "bus",
+            "err": 573.3,
+            "along": 574.1,
+            "offset": 3.022712067980952,
+            "horizon": 79,
+            "moved": 845.874725893609,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:43:56",
+            "sEst": 4022,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 530.9,
+            "along": -1135.3,
+            "offset": 4.118841130567196,
+            "horizon": 84,
+            "moved": 162.82682982488245,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 10718,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 498.4,
+            "along": -498.9,
+            "offset": 1.8992605430177991,
+            "horizon": 37,
+            "moved": 125.74933407706355,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:44:56",
+            "sEst": 3712,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 479.8,
+            "along": 487.8,
+            "offset": 2.5573979368467907,
+            "horizon": 60,
+            "moved": 693.1886761380061,
+            "state": "live"
+          },
+          {
+            "trip": "345_39802112.json",
+            "at": "16:51:03",
+            "sEst": 240,
+            "phase": "moving to 2",
+            "mode": "bus",
+            "err": 477.7,
+            "along": 489.8,
+            "offset": 34.867226571600334,
+            "horizon": 57,
+            "moved": 559.9643968582242,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:01:56",
+            "sEst": 11204,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 439.4,
+            "along": 439.9,
+            "offset": 0.9796200584865704,
+            "horizon": 60,
+            "moved": 1160.940339404455,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 33.9,
+          "p90": 140.6,
+          "mean": 63.3,
+          "max": 953.3
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 27.9,
+          "p90": 140.1,
+          "mean": 58.7,
+          "max": 1045
+        },
+        "alongSigned": {
+          "median": 6.5
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 35,
+          "p90": 60,
+          "mean": 42.4,
+          "max": 279
+        },
+        "movingOnly": {
+          "n": 422,
+          "median": 55,
+          "p90": 168.7,
+          "mean": 83.3,
+          "max": 953.3
+        },
+        "whileEstimated": {
+          "n": 5,
+          "median": 196,
+          "p90": 709.7,
+          "mean": 305.8,
+          "max": 953.3
+        },
+        "heldAtStop": {
+          "n": 50,
+          "median": 31.2,
+          "p90": 57.1,
+          "mean": 37.1,
+          "max": 122.1
+        },
+        "moving": {
+          "n": 537,
+          "median": 38,
+          "p90": 148.5,
+          "mean": 65.7,
+          "max": 953.3
+        },
+        "worst": [
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:19:11",
+            "sEst": 20478,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 953.3,
+            "along": -1045,
+            "offset": 12.901109655655556,
+            "horizon": 115,
+            "moved": 235.64959495203698,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:18:37",
+            "sEst": 20406,
+            "phase": "moving to 17",
+            "mode": "ferry",
+            "err": 866.6,
+            "along": -955.4,
+            "offset": 2.0029671463374967,
+            "horizon": 81,
+            "moved": 228.45764428723334,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:47:23",
+            "sEst": 341,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 469.5,
+            "along": 463.2,
+            "offset": 34.74809772437594,
+            "horizon": 60,
+            "moved": 711.8941284914058,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:01:43",
+            "sEst": 3658,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 443.1,
+            "along": 473.3,
+            "offset": 31.499060803567286,
+            "horizon": 67,
+            "moved": 454.2198323994497,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:39:17",
+            "sEst": 2190,
+            "phase": "moving to 3",
+            "mode": "ferry",
+            "err": 430.6,
+            "along": 454.6,
+            "offset": 21.80926841090572,
+            "horizon": 80,
+            "moved": 444.7952826275277,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405788.json",
+            "at": "17:13:47",
+            "sEst": 13260,
+            "phase": "moving to 13",
+            "mode": "ferry",
+            "err": 429.7,
+            "along": 422.6,
+            "offset": 32.76071220006511,
+            "horizon": 60,
+            "moved": 719.9187615004348,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405864.json",
+            "at": "17:25:23",
+            "sEst": 16256,
+            "phase": "moving to 14",
+            "mode": "ferry",
+            "err": 408.6,
+            "along": 451,
+            "offset": 35.23122642136827,
+            "horizon": 71,
+            "moved": 413.2220960622832,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405864.json",
+            "at": "16:44:26",
+            "sEst": 7294,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 390.5,
+            "along": 425.4,
+            "offset": 7.316645282337873,
+            "horizon": 61,
+            "moved": 401.90663062019087,
+            "state": "live"
+          }
+        ]
+      },
+      "riderViewAlongTrack": null,
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 95.9,
+          "p90": 253.9,
+          "mean": 127,
+          "max": 720.4,
+          "horizonMedian": 35
+        },
+        "199_39802102.json": {
+          "n": 94,
+          "median": 53,
+          "p90": 151,
+          "mean": 66.6,
+          "max": 306.6,
+          "horizonMedian": 32.5
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 62.1,
+          "p90": 199.2,
+          "mean": 90.2,
+          "max": 658,
+          "horizonMedian": 32
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 65.2,
+          "p90": 201.6,
+          "mean": 88.4,
+          "max": 396.1,
+          "horizonMedian": 31
+        },
+        "345_39802112.json": {
+          "n": 80,
+          "median": 114.7,
+          "p90": 266.2,
+          "mean": 127.9,
+          "max": 477.7,
+          "horizonMedian": 39
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 75,
+          "p90": 191.4,
+          "mean": 87.9,
+          "max": 340,
+          "horizonMedian": 35
+        },
+        "61_39802094.json": {
+          "n": 93,
+          "median": 51.6,
+          "p90": 210.2,
+          "mean": 80.2,
+          "max": 350.6,
+          "horizonMedian": 39
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 36.6,
+          "p90": 125.1,
+          "mean": 60.4,
+          "max": 430.6,
+          "horizonMedian": 37
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 34.7,
+          "p90": 118.7,
+          "mean": 51.7,
+          "max": 263.4,
+          "horizonMedian": 30
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 44.6,
+          "p90": 171.9,
+          "mean": 82.6,
+          "max": 953.3,
+          "horizonMedian": 31
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 29.1,
+          "p90": 115.3,
+          "mean": 52.3,
+          "max": 429.7,
+          "horizonMedian": 31
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 33.5,
+          "p90": 222.3,
+          "mean": 75.3,
+          "max": 469.5,
+          "horizonMedian": 40
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 37.2,
+          "p90": 115.8,
+          "mean": 56.9,
+          "max": 408.6,
+          "horizonMedian": 36
+        }
+      }
+    },
+    "plan, every 4th report": {
+      "overall": {
+        "error": {
+          "n": 1355,
+          "median": 64.8,
+          "p90": 223.3,
+          "mean": 93.8,
+          "max": 1072.5
+        },
+        "alongAbs": {
+          "n": 1355,
+          "median": 63.5,
+          "p90": 241,
+          "mean": 96.7,
+          "max": 1088.7
+        },
+        "alongSigned": {
+          "median": 37.7
+        },
+        "offsetFromShape": {
+          "n": 1355,
+          "median": 5.1,
+          "p90": 27.2,
+          "mean": 10.8,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1355,
+          "median": 60,
+          "p90": 115.6,
+          "mean": 65.4,
+          "max": 333
+        },
+        "movingOnly": {
+          "n": 1186,
+          "median": 74.1,
+          "p90": 231.4,
+          "mean": 101.8,
+          "max": 1072.5
+        },
+        "whileEstimated": {
+          "n": 297,
+          "median": 74.4,
+          "p90": 272,
+          "mean": 115.5,
+          "max": 1072.5
+        },
+        "heldAtStop": {
+          "n": 334,
+          "median": 40.9,
+          "p90": 115.2,
+          "mean": 67.8,
+          "max": 372.3
+        },
+        "moving": {
+          "n": 1021,
+          "median": 69.8,
+          "p90": 241.4,
+          "mean": 102.3,
+          "max": 1072.5
+        },
+        "worst": [
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11554,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 1072.5,
+            "along": -1088.7,
+            "offset": 0.682775863169806,
+            "horizon": 130,
+            "moved": 861.4081033959023,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 11237,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 1003.2,
+            "along": -1017.8,
+            "offset": 1.8992605430177991,
+            "horizon": 100,
+            "moved": 621.4170003722819,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:45:26",
+            "sEst": 3728,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 916.7,
+            "along": 944.1,
+            "offset": 2.9309156552480125,
+            "horizon": 90,
+            "moved": 1124.459303246098,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 849,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 680.6,
+            "along": 682.6,
+            "offset": 23.062223054938233,
+            "horizon": 120,
+            "moved": 1340.231415282534,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:44:56",
+            "sEst": 3368,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 676.7,
+            "along": 831.8,
+            "offset": 2.5573979368467907,
+            "horizon": 60,
+            "moved": 693.1886761380061,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:43:02",
+            "sEst": 4426,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 628.6,
+            "along": -636.5,
+            "offset": 17.40955983957615,
+            "horizon": 115,
+            "moved": 146.12052955543038,
+            "state": "estimated"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:51",
+            "sEst": 15094,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 538.2,
+            "along": 537.9,
+            "offset": 5.4886717939466,
+            "horizon": 70,
+            "moved": 691.210033818268,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:20:52",
+            "sEst": 18102,
+            "phase": "moving to 58",
+            "mode": "bus",
+            "err": 518,
+            "along": 584,
+            "offset": 7.956568919705123,
+            "horizon": 75,
+            "moved": 567.6153462307254,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 768,
+          "median": 76.7,
+          "p90": 222.7,
+          "mean": 99.7,
+          "max": 1072.5
+        },
+        "alongAbs": {
+          "n": 768,
+          "median": 80,
+          "p90": 245.4,
+          "mean": 106.5,
+          "max": 1088.7
+        },
+        "alongSigned": {
+          "median": 52.9
+        },
+        "offsetFromShape": {
+          "n": 768,
+          "median": 3.1,
+          "p90": 9.7,
+          "mean": 4.9,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 768,
+          "median": 60,
+          "p90": 110,
+          "mean": 62.1,
+          "max": 200
+        },
+        "movingOnly": {
+          "n": 715,
+          "median": 78.8,
+          "p90": 219.4,
+          "mean": 101.2,
+          "max": 1072.5
+        },
+        "whileEstimated": {
+          "n": 152,
+          "median": 71.8,
+          "p90": 242.7,
+          "mean": 112.5,
+          "max": 1072.5
+        },
+        "heldAtStop": {
+          "n": 239,
+          "median": 68.5,
+          "p90": 155,
+          "mean": 76.3,
+          "max": 372.3
+        },
+        "moving": {
+          "n": 529,
+          "median": 79.4,
+          "p90": 243.7,
+          "mean": 110.3,
+          "max": 1072.5
+        },
+        "worst": [
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11554,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 1072.5,
+            "along": -1088.7,
+            "offset": 0.682775863169806,
+            "horizon": 130,
+            "moved": 861.4081033959023,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 11237,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 1003.2,
+            "along": -1017.8,
+            "offset": 1.8992605430177991,
+            "horizon": 100,
+            "moved": 621.4170003722819,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:45:26",
+            "sEst": 3728,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 916.7,
+            "along": 944.1,
+            "offset": 2.9309156552480125,
+            "horizon": 90,
+            "moved": 1124.459303246098,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:44:56",
+            "sEst": 3368,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 676.7,
+            "along": 831.8,
+            "offset": 2.5573979368467907,
+            "horizon": 60,
+            "moved": 693.1886761380061,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:51",
+            "sEst": 15094,
+            "phase": "moving to 46",
+            "mode": "bus",
+            "err": 538.2,
+            "along": 537.9,
+            "offset": 5.4886717939466,
+            "horizon": 70,
+            "moved": 691.210033818268,
+            "state": "live"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:20:52",
+            "sEst": 18102,
+            "phase": "moving to 58",
+            "mode": "bus",
+            "err": 518,
+            "along": 584,
+            "offset": 7.956568919705123,
+            "horizon": 75,
+            "moved": 567.6153462307254,
+            "state": "live"
+          },
+          {
+            "trip": "444_39802020.json",
+            "at": "16:46:08",
+            "sEst": 5189,
+            "phase": "moving to 8",
+            "mode": "bus",
+            "err": 516.7,
+            "along": 533.3,
+            "offset": 7.999007465217547,
+            "horizon": 104,
+            "moved": 1164.3035466510116,
+            "state": "estimated"
+          },
+          {
+            "trip": "306_39802008.json",
+            "at": "17:14:40",
+            "sEst": 14996,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 502.5,
+            "along": 502.2,
+            "offset": 6.739362320214042,
+            "horizon": 59,
+            "moved": 559.2245139100833,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 47.4,
+          "p90": 224.2,
+          "mean": 86,
+          "max": 680.6
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 39.5,
+          "p90": 229.2,
+          "mean": 83.9,
+          "max": 682.6
+        },
+        "alongSigned": {
+          "median": 19
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 60,
+          "p90": 120,
+          "mean": 69.7,
+          "max": 333
+        },
+        "movingOnly": {
+          "n": 471,
+          "median": 69.9,
+          "p90": 249.2,
+          "mean": 102.8,
+          "max": 680.6
+        },
+        "whileEstimated": {
+          "n": 145,
+          "median": 75.3,
+          "p90": 313,
+          "mean": 118.7,
+          "max": 680.6
+        },
+        "heldAtStop": {
+          "n": 95,
+          "median": 29.4,
+          "p90": 96.2,
+          "mean": 46.4,
+          "max": 337.1
+        },
+        "moving": {
+          "n": 492,
+          "median": 59.6,
+          "p90": 232.8,
+          "mean": 93.7,
+          "max": 680.6
+        },
+        "worst": [
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 849,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 680.6,
+            "along": 682.6,
+            "offset": 23.062223054938233,
+            "horizon": 120,
+            "moved": 1340.231415282534,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:43:02",
+            "sEst": 4426,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 628.6,
+            "along": -636.5,
+            "offset": 17.40955983957615,
+            "horizon": 115,
+            "moved": 146.12052955543038,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:55:15",
+            "sEst": 2720,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 505.5,
+            "along": -526.1,
+            "offset": 3.2418990547516886,
+            "horizon": 112,
+            "moved": 154.32069184203698,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:47:53",
+            "sEst": 662,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 492.4,
+            "along": 495,
+            "offset": 25.113588543451364,
+            "horizon": 90,
+            "moved": 1019.2737653990987,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "16:56:08",
+            "sEst": 12781,
+            "phase": "moving to 12",
+            "mode": "ferry",
+            "err": 452.7,
+            "along": 463.1,
+            "offset": 22.410996671361897,
+            "horizon": 123,
+            "moved": 469.4817983673158,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:56:46",
+            "sEst": 2212,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 442.9,
+            "along": 446.8,
+            "offset": 6.215048998479743,
+            "horizon": 61,
+            "moved": 444.023220551245,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "17:01:43",
+            "sEst": 3664,
+            "phase": "moving to 4",
+            "mode": "ferry",
+            "err": 440.2,
+            "along": 467.5,
+            "offset": 31.499060803567286,
+            "horizon": 127,
+            "moved": 454.2198323994497,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:39:17",
+            "sEst": 2182,
+            "phase": "moving to 3",
+            "mode": "ferry",
+            "err": 430,
+            "along": 462,
+            "offset": 21.80926841090572,
+            "horizon": 140,
+            "moved": 448.60947913995386,
+            "state": "estimated"
+          }
+        ]
+      },
+      "riderViewAlongTrack": null,
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 94.4,
+          "p90": 238.3,
+          "mean": 128.7,
+          "max": 1072.5,
+          "horizonMedian": 60.5
+        },
+        "199_39802102.json": {
+          "n": 92,
+          "median": 50.3,
+          "p90": 151.2,
+          "mean": 67.6,
+          "max": 222.5,
+          "horizonMedian": 57
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 78.4,
+          "p90": 240.9,
+          "mean": 98.7,
+          "max": 379.5,
+          "horizonMedian": 60
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 86.9,
+          "p90": 255.5,
+          "mean": 114.3,
+          "max": 538.2,
+          "horizonMedian": 52
+        },
+        "345_39802112.json": {
+          "n": 78,
+          "median": 100.8,
+          "p90": 238.3,
+          "mean": 118.2,
+          "max": 397.5,
+          "horizonMedian": 60
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 65.3,
+          "p90": 221.3,
+          "mean": 85.3,
+          "max": 516.7,
+          "horizonMedian": 60.5
+        },
+        "61_39802094.json": {
+          "n": 91,
+          "median": 51.2,
+          "p90": 200.1,
+          "mean": 76.1,
+          "max": 311.3,
+          "horizonMedian": 67
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 51.4,
+          "p90": 194.4,
+          "mean": 85.5,
+          "max": 628.6,
+          "horizonMedian": 62
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 39.3,
+          "p90": 244.7,
+          "mean": 85.7,
+          "max": 345,
+          "horizonMedian": 60
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 61.2,
+          "p90": 211.5,
+          "mean": 92.5,
+          "max": 452.7,
+          "horizonMedian": 67
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 37.7,
+          "p90": 148.5,
+          "mean": 68,
+          "max": 346.1,
+          "horizonMedian": 60
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 46.6,
+          "p90": 284.2,
+          "mean": 105.4,
+          "max": 680.6,
+          "horizonMedian": 60
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 51.4,
+          "p90": 204.5,
+          "mean": 82.1,
+          "max": 408.6,
+          "horizonMedian": 61
+        }
+      }
+    },
+    "floor=report, blend speed, every 4th report": {
+      "overall": {
+        "error": {
+          "n": 1355,
+          "median": 67.6,
+          "p90": 259.2,
+          "mean": 107.4,
+          "max": 1089
+        },
+        "alongAbs": {
+          "n": 1355,
+          "median": 67.6,
+          "p90": 272.4,
+          "mean": 111.1,
+          "max": 1122.8
+        },
+        "alongSigned": {
+          "median": 42.3
+        },
+        "offsetFromShape": {
+          "n": 1355,
+          "median": 5.1,
+          "p90": 27.2,
+          "mean": 10.8,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 1355,
+          "median": 60,
+          "p90": 115.6,
+          "mean": 65.4,
+          "max": 333
+        },
+        "movingOnly": {
+          "n": 1186,
+          "median": 80.1,
+          "p90": 281.5,
+          "mean": 118.8,
+          "max": 1089
+        },
+        "whileEstimated": {
+          "n": 297,
+          "median": 87.2,
+          "p90": 409,
+          "mean": 146.7,
+          "max": 979.7
+        },
+        "heldAtStop": {
+          "n": 353,
+          "median": 39.5,
+          "p90": 119.4,
+          "mean": 64.9,
+          "max": 506
+        },
+        "moving": {
+          "n": 1002,
+          "median": 79.6,
+          "p90": 312.3,
+          "mean": 122.3,
+          "max": 1089
+        },
+        "worst": [
+          {
+            "trip": "100_39802045.json",
+            "at": "16:45:26",
+            "sEst": 3549,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 1089,
+            "along": 1122.8,
+            "offset": 2.9309156552480125,
+            "horizon": 90,
+            "moved": 1124.459303246098,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11459,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 979.7,
+            "along": -993.9,
+            "offset": 0.682775863169806,
+            "horizon": 130,
+            "moved": 861.4081033959023,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 526,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 971.8,
+            "along": 1006.4,
+            "offset": 23.062223054938233,
+            "horizon": 120,
+            "moved": 1340.231415282534,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 11118,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 884.1,
+            "along": -898.5,
+            "offset": 1.8992605430177991,
+            "horizon": 100,
+            "moved": 621.4170003722819,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:45:02",
+            "sEst": 4414,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 838.9,
+            "along": 840,
+            "offset": 17.089359823708815,
+            "horizon": 120,
+            "moved": 1455.2988966229002,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:02:56",
+            "sEst": 12015,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 812.6,
+            "along": 882.9,
+            "offset": 2.677278846525418,
+            "horizon": 120,
+            "moved": 2283.196794677738,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:47:53",
+            "sEst": 419,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 720.3,
+            "along": 737.8,
+            "offset": 25.113588543451364,
+            "horizon": 90,
+            "moved": 1019.2737653990987,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:02:26",
+            "sEst": 11624,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 668.7,
+            "along": 671.4,
+            "offset": 0.6906438856119754,
+            "horizon": 90,
+            "moved": 1797.0758344657845,
+            "state": "live"
+          }
+        ]
+      },
+      "bus": {
+        "error": {
+          "n": 768,
+          "median": 81.7,
+          "p90": 250.2,
+          "mean": 111,
+          "max": 1089
+        },
+        "alongAbs": {
+          "n": 768,
+          "median": 87,
+          "p90": 260.9,
+          "mean": 118.3,
+          "max": 1122.8
+        },
+        "alongSigned": {
+          "median": 61.9
+        },
+        "offsetFromShape": {
+          "n": 768,
+          "median": 3.1,
+          "p90": 9.7,
+          "mean": 4.9,
+          "max": 111.1
+        },
+        "horizon": {
+          "n": 768,
+          "median": 60,
+          "p90": 110,
+          "mean": 62.1,
+          "max": 200
+        },
+        "movingOnly": {
+          "n": 715,
+          "median": 83.2,
+          "p90": 256.3,
+          "mean": 114.6,
+          "max": 1089
+        },
+        "whileEstimated": {
+          "n": 152,
+          "median": 79.8,
+          "p90": 303.6,
+          "mean": 132.4,
+          "max": 979.7
+        },
+        "heldAtStop": {
+          "n": 270,
+          "median": 65.6,
+          "p90": 160.2,
+          "mean": 75.6,
+          "max": 506
+        },
+        "moving": {
+          "n": 498,
+          "median": 93.9,
+          "p90": 282.6,
+          "mean": 130.2,
+          "max": 1089
+        },
+        "worst": [
+          {
+            "trip": "100_39802045.json",
+            "at": "16:45:26",
+            "sEst": 3549,
+            "phase": "moving to 6",
+            "mode": "bus",
+            "err": 1089,
+            "along": 1122.8,
+            "offset": 2.9309156552480125,
+            "horizon": 90,
+            "moved": 1124.459303246098,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:56",
+            "sEst": 11459,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 979.7,
+            "along": -993.9,
+            "offset": 0.682775863169806,
+            "horizon": 130,
+            "moved": 861.4081033959023,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:00:26",
+            "sEst": 11118,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 884.1,
+            "along": -898.5,
+            "offset": 1.8992605430177991,
+            "horizon": 100,
+            "moved": 621.4170003722819,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:02:56",
+            "sEst": 12015,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 812.6,
+            "along": 882.9,
+            "offset": 2.677278846525418,
+            "horizon": 120,
+            "moved": 2283.196794677738,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "17:02:26",
+            "sEst": 11624,
+            "phase": "moving to 13",
+            "mode": "bus",
+            "err": 668.7,
+            "along": 671.4,
+            "offset": 0.6906438856119754,
+            "horizon": 90,
+            "moved": 1797.0758344657845,
+            "state": "live"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:51:52",
+            "sEst": 6024,
+            "phase": "moving to 7",
+            "mode": "bus",
+            "err": 663.1,
+            "along": 681.9,
+            "offset": 1.768870777469775,
+            "horizon": 116,
+            "moved": 1102.7843230821757,
+            "state": "estimated"
+          },
+          {
+            "trip": "100_39802045.json",
+            "at": "16:44:56",
+            "sEst": 3197,
+            "phase": "moving to 5",
+            "mode": "bus",
+            "err": 659.4,
+            "along": 1002.7,
+            "offset": 2.5573979368467907,
+            "horizon": 60,
+            "moved": 693.1886761380061,
+            "state": "live"
+          },
+          {
+            "trip": "204_39802058.json",
+            "at": "17:16:43",
+            "sEst": 15469,
+            "phase": "moving to 45",
+            "mode": "bus",
+            "err": 625.1,
+            "along": 639.6,
+            "offset": 7.558513715678006,
+            "horizon": 60,
+            "moved": 1117.1586061885248,
+            "state": "live"
+          }
+        ]
+      },
+      "ferry": {
+        "error": {
+          "n": 587,
+          "median": 48.2,
+          "p90": 293,
+          "mean": 102.6,
+          "max": 971.8
+        },
+        "alongAbs": {
+          "n": 587,
+          "median": 41.3,
+          "p90": 314.9,
+          "mean": 101.7,
+          "max": 1006.4
+        },
+        "alongSigned": {
+          "median": 18.8
+        },
+        "offsetFromShape": {
+          "n": 587,
+          "median": 13.8,
+          "p90": 42.2,
+          "mean": 18.5,
+          "max": 134.8
+        },
+        "horizon": {
+          "n": 587,
+          "median": 60,
+          "p90": 120,
+          "mean": 69.7,
+          "max": 333
+        },
+        "movingOnly": {
+          "n": 471,
+          "median": 73.5,
+          "p90": 331,
+          "mean": 125.2,
+          "max": 971.8
+        },
+        "whileEstimated": {
+          "n": 145,
+          "median": 91,
+          "p90": 419.1,
+          "mean": 161.7,
+          "max": 971.8
+        },
+        "heldAtStop": {
+          "n": 83,
+          "median": 27.5,
+          "p90": 48.2,
+          "mean": 30.2,
+          "max": 101.5
+        },
+        "moving": {
+          "n": 504,
+          "median": 64.8,
+          "p90": 323.2,
+          "mean": 114.6,
+          "max": 971.8
+        },
+        "worst": [
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:48:23",
+            "sEst": 526,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 971.8,
+            "along": 1006.4,
+            "offset": 23.062223054938233,
+            "horizon": 120,
+            "moved": 1340.231415282534,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:45:02",
+            "sEst": 4414,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 838.9,
+            "along": 840,
+            "offset": 17.089359823708815,
+            "horizon": 120,
+            "moved": 1455.2988966229002,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405804.json",
+            "at": "16:47:53",
+            "sEst": 419,
+            "phase": "moving to 2",
+            "mode": "ferry",
+            "err": 720.3,
+            "along": 737.8,
+            "offset": 25.113588543451364,
+            "horizon": 90,
+            "moved": 1019.2737653990987,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:43:02",
+            "sEst": 4436,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 638.8,
+            "along": -646.7,
+            "offset": 17.40955983957615,
+            "horizon": 115,
+            "moved": 146.12052955543038,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405762.json",
+            "at": "16:44:32",
+            "sEst": 4253,
+            "phase": "moving to 5",
+            "mode": "ferry",
+            "err": 628.1,
+            "along": 628.5,
+            "offset": 4.460782364582666,
+            "horizon": 90,
+            "moved": 1084.4876088519022,
+            "state": "live"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:01:23",
+            "sEst": 14513,
+            "phase": "moving to 13",
+            "mode": "ferry",
+            "err": 617.3,
+            "along": 619,
+            "offset": 32.20699533903534,
+            "horizon": 117,
+            "moved": 920.4925485147493,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405778.json",
+            "at": "17:12:24",
+            "sEst": 17190,
+            "phase": "moving to 15",
+            "mode": "ferry",
+            "err": 574,
+            "along": 604.2,
+            "offset": 50.90198899187762,
+            "horizon": 122,
+            "moved": 1095.0812328404231,
+            "state": "estimated"
+          },
+          {
+            "trip": "F1_39405788.json",
+            "at": "17:06:02",
+            "sEst": 11564,
+            "phase": "moving to 11",
+            "mode": "ferry",
+            "err": 525.7,
+            "along": 525.6,
+            "offset": 6.6485826924385085,
+            "horizon": 120,
+            "moved": 860.8090365881123,
+            "state": "estimated"
+          }
+        ]
+      },
+      "riderViewAlongTrack": null,
+      "byTrip": {
+        "100_39802045.json": {
+          "n": 120,
+          "median": 95.9,
+          "p90": 298.9,
+          "mean": 150.9,
+          "max": 1089,
+          "horizonMedian": 60.5
+        },
+        "199_39802102.json": {
+          "n": 92,
+          "median": 57.1,
+          "p90": 167.6,
+          "mean": 77.3,
+          "max": 419.4,
+          "horizonMedian": 57
+        },
+        "204_39802058.json": {
+          "n": 130,
+          "median": 76.9,
+          "p90": 240.9,
+          "mean": 100.8,
+          "max": 625.1,
+          "horizonMedian": 60
+        },
+        "306_39802008.json": {
+          "n": 139,
+          "median": 87.2,
+          "p90": 300.4,
+          "mean": 122.4,
+          "max": 539,
+          "horizonMedian": 52
+        },
+        "345_39802112.json": {
+          "n": 78,
+          "median": 104.1,
+          "p90": 241.9,
+          "mean": 118.4,
+          "max": 489.2,
+          "horizonMedian": 60
+        },
+        "444_39802020.json": {
+          "n": 118,
+          "median": 90.2,
+          "p90": 244.2,
+          "mean": 107.2,
+          "max": 506,
+          "horizonMedian": 60.5
+        },
+        "61_39802094.json": {
+          "n": 91,
+          "median": 59.5,
+          "p90": 205.6,
+          "mean": 88.5,
+          "max": 461.3,
+          "horizonMedian": 67
+        },
+        "F1_39405762.json": {
+          "n": 111,
+          "median": 57.9,
+          "p90": 307.8,
+          "mean": 110.5,
+          "max": 838.9,
+          "horizonMedian": 62
+        },
+        "F1_39405765.json": {
+          "n": 74,
+          "median": 42.7,
+          "p90": 295.3,
+          "mean": 95.6,
+          "max": 517.7,
+          "horizonMedian": 60
+        },
+        "F1_39405778.json": {
+          "n": 100,
+          "median": 62.5,
+          "p90": 253.9,
+          "mean": 110.5,
+          "max": 617.3,
+          "horizonMedian": 67
+        },
+        "F1_39405788.json": {
+          "n": 103,
+          "median": 42.3,
+          "p90": 265.6,
+          "mean": 94,
+          "max": 525.7,
+          "horizonMedian": 60
+        },
+        "F1_39405804.json": {
+          "n": 89,
+          "median": 47.5,
+          "p90": 378.8,
+          "mean": 120.1,
+          "max": 971.8,
+          "horizonMedian": 60
+        },
+        "F1_39405864.json": {
+          "n": 110,
+          "median": 48.1,
+          "p90": 211.1,
+          "mean": 86.2,
+          "max": 426,
+          "horizonMedian": 61
+        }
+      }
+    }
+  },
+  "riderViewNote": "riderViewAlongTrack: the displayed position at each poll against the true position interpolated between the reports either side (along the route)",
+  "baselineHoldLastReport": {
+    "overall": {
+      "n": 1373,
+      "median": 87.3,
+      "p90": 332.5,
+      "mean": 136.8,
+      "max": 2133.2
+    },
+    "bus": {
+      "n": 778,
+      "median": 104,
+      "p90": 373.6,
+      "mean": 150.5,
+      "max": 1615.9
+    },
+    "ferry": {
+      "n": 595,
+      "median": 60,
+      "p90": 303.9,
+      "mean": 118.9,
+      "max": 2133.2
+    }
+  },
+  "trips": [
+    {
+      "file": "100_39802045.json",
+      "route": "100",
+      "headsign": "Forest Lake Village",
+      "direction": 1,
+      "mode": "bus",
+      "firstReport": "16:35:42",
+      "lastReport": "17:27:18",
+      "newReports": 121,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 3,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [],
+      "errorRowsSkippedForRecorderPause": 0,
+      "lagMedian": 26.6,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 266,
+        "min": -18,
+        "max": 414
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "forward": 91,
+        "held": 26,
+        "reset": 3
+      },
+      "dataStatesAtPolls": {
+        "live": 208,
+        "estimated": 3,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 8.37,
+      "shapeLengthM": 28252,
+      "shapePoints": 697
+    },
+    {
+      "file": "199_39802102.json",
+      "route": "199",
+      "headsign": "West End Ferry",
+      "direction": 1,
+      "mode": "bus",
+      "firstReport": "16:48:16",
+      "lastReport": "17:34:54",
+      "newReports": 122,
+      "reportsOffRoute": 26,
+      "pollsWithoutVehicle": 2,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [
+        {
+          "from": "17:27:19",
+          "to": "17:34:54",
+          "seconds": 455
+        }
+      ],
+      "errorRowsSkippedForRecorderPause": 1,
+      "lagMedian": 28.2,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 149,
+        "min": 16,
+        "max": 339
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "held": 46,
+        "forward": 49
+      },
+      "dataStatesAtPolls": {
+        "live": 157,
+        "estimated": 51,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 3.08,
+      "shapeLengthM": 8749,
+      "shapePoints": 225
+    },
+    {
+      "file": "204_39802058.json",
+      "route": "204",
+      "headsign": "Fortitude Valley, Warner St",
+      "direction": 0,
+      "mode": "bus",
+      "firstReport": "16:35:17",
+      "lastReport": "17:27:01",
+      "newReports": 131,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 4,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [],
+      "errorRowsSkippedForRecorderPause": 0,
+      "lagMedian": 26.3,
+      "spacingMedian": 28.5,
+      "delay": {
+        "median": 1,
+        "min": -1007,
+        "max": 77
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "forward": 91,
+        "held": 37,
+        "reset": 2
+      },
+      "dataStatesAtPolls": {
+        "live": 208,
+        "estimated": 3,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 6.01,
+      "shapeLengthM": 18706,
+      "shapePoints": 589
+    },
+    {
+      "file": "306_39802008.json",
+      "route": "306",
+      "headsign": "Nudgee, Queens Rd",
+      "direction": 1,
+      "mode": "bus",
+      "firstReport": "16:35:40",
+      "lastReport": "17:27:15",
+      "newReports": 140,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 3,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [],
+      "errorRowsSkippedForRecorderPause": 0,
+      "lagMedian": 24.2,
+      "spacingMedian": 25,
+      "delay": {
+        "median": -57,
+        "min": -389,
+        "max": 201
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "forward": 91,
+        "held": 47,
+        "reset": 1
+      },
+      "dataStatesAtPolls": {
+        "live": 208,
+        "estimated": 3,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 6.36,
+      "shapeLengthM": 21592,
+      "shapePoints": 583
+    },
+    {
+      "file": "345_39802112.json",
+      "route": "345",
+      "headsign": "Aspley Hypermarket",
+      "direction": 1,
+      "mode": "bus",
+      "firstReport": "16:44:07",
+      "lastReport": "17:19:55",
+      "newReports": 99,
+      "reportsOffRoute": 18,
+      "pollsWithoutVehicle": 31,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [],
+      "errorRowsSkippedForRecorderPause": 0,
+      "lagMedian": 26.4,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 85,
+        "min": -78,
+        "max": 192
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "held": 32,
+        "reset": 4,
+        "forward": 44
+      },
+      "dataStatesAtPolls": {
+        "live": 147,
+        "estimated": 61,
+        "stale": 3
+      },
+      "avgSpeedInclDwell": 6.42,
+      "shapeLengthM": 14272,
+      "shapePoints": 353
+    },
+    {
+      "file": "444_39802020.json",
+      "route": "444",
+      "headsign": "Moggill, Moggill Rd",
+      "direction": 1,
+      "mode": "bus",
+      "firstReport": "16:35:19",
+      "lastReport": "17:26:20",
+      "newReports": 119,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 6,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [],
+      "errorRowsSkippedForRecorderPause": 0,
+      "lagMedian": 25.4,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 399.5,
+        "min": 183,
+        "max": 645
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "forward": 81,
+        "held": 37
+      },
+      "dataStatesAtPolls": {
+        "live": 208,
+        "estimated": 3,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 8.11,
+      "shapeLengthM": 27531,
+      "shapePoints": 671
+    },
+    {
+      "file": "61_39802094.json",
+      "route": "61",
+      "headsign": "Ashgrove Village",
+      "direction": 1,
+      "mode": "bus",
+      "firstReport": "16:41:44",
+      "lastReport": "17:35:09",
+      "newReports": 110,
+      "reportsOffRoute": 13,
+      "pollsWithoutVehicle": 0,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [
+        {
+          "from": "17:27:13",
+          "to": "17:34:39",
+          "seconds": 446
+        }
+      ],
+      "errorRowsSkippedForRecorderPause": 2,
+      "lagMedian": 28.8,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 126,
+        "min": 0,
+        "max": 547
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "held": 50,
+        "forward": 43,
+        "reset": 3
+      },
+      "dataStatesAtPolls": {
+        "live": 182,
+        "estimated": 29,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 4.25,
+      "shapeLengthM": 14420,
+      "shapePoints": 454
+    },
+    {
+      "file": "F1_39405762.json",
+      "route": "F1",
+      "headsign": "Northshore Hamilton",
+      "direction": 1,
+      "mode": "ferry",
+      "firstReport": "16:35:40",
+      "lastReport": "17:34:59",
+      "newReports": 113,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 2,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [
+        {
+          "from": "17:27:06",
+          "to": "17:34:59",
+          "seconds": 473
+        }
+      ],
+      "errorRowsSkippedForRecorderPause": 1,
+      "lagMedian": 25.7,
+      "spacingMedian": 30,
+      "delay": {
+        "median": -112,
+        "min": -284,
+        "max": -3
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "held": 41,
+        "forward": 69,
+        "reset": 2
+      },
+      "dataStatesAtPolls": {
+        "live": 211,
+        "estimated": 0,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 3.81,
+      "shapeLengthM": 21589,
+      "shapePoints": 209
+    },
+    {
+      "file": "F1_39405765.json",
+      "route": "F1",
+      "headsign": "Northshore Hamilton",
+      "direction": 1,
+      "mode": "ferry",
+      "firstReport": "16:54:11",
+      "lastReport": "17:35:24",
+      "newReports": 77,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 76,
+      "feedErrors": 2,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [
+        {
+          "from": "17:27:04",
+          "to": "17:34:54",
+          "seconds": 470
+        }
+      ],
+      "errorRowsSkippedForRecorderPause": 2,
+      "lagMedian": 25.4,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 0,
+        "min": -180,
+        "max": 79
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "held": 35,
+        "forward": 41
+      },
+      "dataStatesAtPolls": {
+        "live": 138,
+        "estimated": 74,
+        "stale": 2
+      },
+      "avgSpeedInclDwell": 3.93,
+      "shapeLengthM": 21589,
+      "shapePoints": 209
+    },
+    {
+      "file": "F1_39405778.json",
+      "route": "F1",
+      "headsign": "Northshore Hamilton",
+      "direction": 1,
+      "mode": "ferry",
+      "firstReport": "16:35:32",
+      "lastReport": "17:23:02",
+      "newReports": 102,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 25,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [],
+      "errorRowsSkippedForRecorderPause": 0,
+      "lagMedian": 26.7,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 4,
+        "min": -202,
+        "max": 172
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "forward": 66,
+        "held": 33,
+        "reset": 1
+      },
+      "dataStatesAtPolls": {
+        "live": 190,
+        "estimated": 0,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 4.34,
+      "shapeLengthM": 21589,
+      "shapePoints": 209
+    },
+    {
+      "file": "F1_39405788.json",
+      "route": "F1",
+      "headsign": "Northshore Hamilton",
+      "direction": 1,
+      "mode": "ferry",
+      "firstReport": "16:35:40",
+      "lastReport": "17:35:15",
+      "newReports": 106,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 16,
+      "feedErrors": 0,
+      "gapsOver2Min": [
+        {
+          "from": "17:19:37",
+          "to": "17:24:02",
+          "seconds": 265
+        }
+      ],
+      "gapsFromRecorderPause": [
+        {
+          "from": "17:27:11",
+          "to": "17:34:45",
+          "seconds": 454
+        }
+      ],
+      "errorRowsSkippedForRecorderPause": 2,
+      "lagMedian": 27.8,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 116,
+        "min": -255,
+        "max": 310
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "forward": 64,
+        "held": 40,
+        "reset": 1
+      },
+      "dataStatesAtPolls": {
+        "live": 199,
+        "estimated": 12,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 3.84,
+      "shapeLengthM": 21371,
+      "shapePoints": 209
+    },
+    {
+      "file": "F1_39405804.json",
+      "route": "F1",
+      "headsign": "Northshore Hamilton",
+      "direction": 1,
+      "mode": "ferry",
+      "firstReport": "16:41:02",
+      "lastReport": "17:35:06",
+      "newReports": 92,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 42,
+      "feedErrors": 2,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [
+        {
+          "from": "17:22:48",
+          "to": "17:34:36",
+          "seconds": 708
+        }
+      ],
+      "errorRowsSkippedForRecorderPause": 2,
+      "lagMedian": 25.7,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 84,
+        "min": -66,
+        "max": 368
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "held": 46,
+        "forward": 44,
+        "reset": 1
+      },
+      "dataStatesAtPolls": {
+        "live": 177,
+        "estimated": 34,
+        "stale": 3
+      },
+      "avgSpeedInclDwell": 3.41,
+      "shapeLengthM": 21371,
+      "shapePoints": 209
+    },
+    {
+      "file": "F1_39405864.json",
+      "route": "F1",
+      "headsign": "UQ St Lucia",
+      "direction": 0,
+      "mode": "ferry",
+      "firstReport": "16:35:40",
+      "lastReport": "17:34:56",
+      "newReports": 112,
+      "reportsOffRoute": 0,
+      "pollsWithoutVehicle": 0,
+      "feedErrors": 0,
+      "gapsOver2Min": [],
+      "gapsFromRecorderPause": [
+        {
+          "from": "17:27:14",
+          "to": "17:34:56",
+          "seconds": 462
+        }
+      ],
+      "errorRowsSkippedForRecorderPause": 1,
+      "lagMedian": 26.5,
+      "spacingMedian": 30,
+      "delay": {
+        "median": 42,
+        "min": -90,
+        "max": 115
+      },
+      "reportOutcomes": {
+        "initial": 1,
+        "forward": 75,
+        "held": 36
+      },
+      "dataStatesAtPolls": {
+        "live": 211,
+        "estimated": 0,
+        "stale": 0
+      },
+      "avgSpeedInclDwell": 3.8,
+      "shapeLengthM": 21376,
+      "shapePoints": 209
+    }
+  ],
+  "delays": {
+    "bus": {
+      "n": 1421,
+      "median": 87,
+      "p90": 398,
+      "mean": 112.5,
+      "max": 645
+    },
+    "ferry": {
+      "n": 1216,
+      "median": 1,
+      "p90": 158,
+      "mean": 11.5,
+      "max": 368
+    },
+    "busP10": -96,
+    "ferryP10": -136,
+    "ferryHistogramMin": {
+      "-1..0": 226,
+      "< -2": 149,
+      "-2..-1": 131,
+      "0..1": 331,
+      "1..2": 199,
+      "2..3": 97,
+      "3..4": 54,
+      "4..5": 23,
+      "5..6": 5,
+      ">= 6": 1
+    },
+    "busHistogramMin": {
+      "-1..0": 102,
+      "0..1": 302,
+      "1..2": 235,
+      "2..3": 99,
+      "3..4": 80,
+      "4..5": 132,
+      "5..6": 115,
+      ">= 6": 203,
+      "< -2": 125,
+      "-2..-1": 28
+    }
+  },
+  "reportLag": {
+    "n": 1444,
+    "median": 26.3,
+    "p90": 36.4,
+    "mean": 27.1,
+    "max": 56.2
+  },
+  "reportLagP10": 18.266200041770936,
+  "reportSpacing": {
+    "n": 1431,
+    "median": 30,
+    "p90": 36,
+    "mean": 29,
+    "max": 708
+  },
+  "ferrySpeed": {
+    "movingAverage": 5.87,
+    "movingMedian": 5.38,
+    "movingP90": 11.1
+  },
+  "landmarks": [
+    {
+      "file": "F1_39405762.json",
+      "direction": 1,
+      "sWheel": 7381,
+      "wheelOffsetM": 132,
+      "sStoryCross": [
+        10828
+      ],
+      "passWheel": "16:52:26",
+      "passStoryBridge": "17:10:09",
+      "minutes": 17.7,
+      "spansRecorderPause": false,
+      "stopNearestBridge": {
+        "name": "Howard Smith Wharves ferry terminal",
+        "alongFromCrossingM": 198
+      },
+      "speedUnderBridge": 4.36,
+      "overheadCardSeconds": 27,
+      "distanceM": 3446
+    },
+    {
+      "file": "F1_39405765.json",
+      "direction": 1,
+      "sWheel": 7381,
+      "wheelOffsetM": 132,
+      "sStoryCross": [
+        10828
+      ],
+      "passWheel": "17:23:10",
+      "passStoryBridge": null,
+      "minutes": null,
+      "spansRecorderPause": null,
+      "stopNearestBridge": {
+        "name": "Howard Smith Wharves ferry terminal",
+        "alongFromCrossingM": 198
+      },
+      "speedUnderBridge": null,
+      "overheadCardSeconds": null,
+      "distanceM": 3446
+    },
+    {
+      "file": "F1_39405778.json",
+      "direction": 1,
+      "sWheel": 7381,
+      "wheelOffsetM": 132,
+      "sStoryCross": [
+        10828
+      ],
+      "passWheel": null,
+      "passStoryBridge": "16:43:43",
+      "minutes": null,
+      "spansRecorderPause": null,
+      "stopNearestBridge": {
+        "name": "Howard Smith Wharves ferry terminal",
+        "alongFromCrossingM": 198
+      },
+      "speedUnderBridge": 6.16,
+      "overheadCardSeconds": 19,
+      "distanceM": 3446
+    },
+    {
+      "file": "F1_39405788.json",
+      "direction": 1,
+      "sWheel": 7471,
+      "wheelOffsetM": 132,
+      "sStoryCross": [
+        10917
+      ],
+      "passWheel": "16:42:26",
+      "passStoryBridge": "17:00:31",
+      "minutes": 18.1,
+      "spansRecorderPause": false,
+      "stopNearestBridge": {
+        "name": "Howard Smith Wharves ferry terminal",
+        "alongFromCrossingM": 198
+      },
+      "speedUnderBridge": 5.23,
+      "overheadCardSeconds": 22,
+      "distanceM": 3446
+    },
+    {
+      "file": "F1_39405804.json",
+      "direction": 1,
+      "sWheel": 7471,
+      "wheelOffsetM": 132,
+      "sStoryCross": [
+        10917
+      ],
+      "passWheel": "17:13:24",
+      "passStoryBridge": "17:33:47",
+      "minutes": 20.4,
+      "spansRecorderPause": true,
+      "stopNearestBridge": {
+        "name": "Howard Smith Wharves ferry terminal",
+        "alongFromCrossingM": 198
+      },
+      "speedUnderBridge": 3.35,
+      "overheadCardSeconds": 36,
+      "distanceM": 3446
+    },
+    {
+      "file": "F1_39405864.json",
+      "direction": 0,
+      "sWheel": 13903,
+      "wheelOffsetM": 132,
+      "sStoryCross": [
+        10456
+      ],
+      "passWheel": "17:16:18",
+      "passStoryBridge": "16:58:24",
+      "minutes": -17.9,
+      "spansRecorderPause": false,
+      "stopNearestBridge": {
+        "name": "Howard Smith Wharves ferry terminal",
+        "alongFromCrossingM": -198
+      },
+      "speedUnderBridge": 5.22,
+      "overheadCardSeconds": 23,
+      "distanceM": 3447
+    }
+  ],
+  "ferryGhost": {
+    "lead": {
+      "n": 1250,
+      "median": 123.9,
+      "p90": 1136.4,
+      "mean": 298.6,
+      "max": 2742.7
+    },
+    "leadP10": -229.3,
+    "shareMoreThan1000mAhead": 0.142,
+    "shareBehind": 0.254,
+    "shareWithin150m": 0.362,
+    "shareMoreThan600mAhead": 0.249,
+    "absLeadMedian": 265.8,
+    "screenSafariTab664": [
+      {
+        "ahead": -229,
+        "widthPx": 10.9,
+        "lengthPx": 31,
+        "yFromCentrePx": -208.5,
+        "offTop": false
+      },
+      {
+        "ahead": 124,
+        "widthPx": 7,
+        "lengthPx": 12.8,
+        "yFromCentrePx": 72.3,
+        "offTop": false
+      },
+      {
+        "ahead": 1136,
+        "widthPx": 3.5,
+        "lengthPx": 3.1,
+        "yFromCentrePx": 327,
+        "offTop": false
+      },
+      {
+        "ahead": 200,
+        "widthPx": 6.5,
+        "lengthPx": 11,
+        "yFromCentrePx": 108.3,
+        "offTop": false
+      },
+      {
+        "ahead": 500,
+        "widthPx": 5.1,
+        "lengthPx": 6.7,
+        "yFromCentrePx": 211.1,
+        "offTop": false
+      },
+      {
+        "ahead": 1000,
+        "widthPx": 3.7,
+        "lengthPx": 3.6,
+        "yFromCentrePx": 308.9,
+        "offTop": false
+      },
+      {
+        "ahead": 1500,
+        "widthPx": 2.9,
+        "lengthPx": 2.2,
+        "yFromCentrePx": 365.2,
+        "offTop": true
+      }
+    ],
+    "screenFull844": [
+      {
+        "ahead": -229,
+        "widthPx": 10.1,
+        "lengthPx": 26.7,
+        "yFromCentrePx": -193.6,
+        "offTop": false
+      },
+      {
+        "ahead": 124,
+        "widthPx": 7.2,
+        "lengthPx": 13.5,
+        "yFromCentrePx": 74.3,
+        "offTop": false
+      },
+      {
+        "ahead": 1136,
+        "widthPx": 3.9,
+        "lengthPx": 4,
+        "yFromCentrePx": 372.2,
+        "offTop": false
+      },
+      {
+        "ahead": 200,
+        "widthPx": 6.8,
+        "lengthPx": 11.9,
+        "yFromCentrePx": 112.9,
+        "offTop": false
+      },
+      {
+        "ahead": 500,
+        "widthPx": 5.5,
+        "lengthPx": 7.9,
+        "yFromCentrePx": 229.1,
+        "offTop": false
+      },
+      {
+        "ahead": 1000,
+        "widthPx": 4.2,
+        "lengthPx": 4.6,
+        "yFromCentrePx": 348.8,
+        "offTop": false
+      },
+      {
+        "ahead": 1500,
+        "widthPx": 3.4,
+        "lengthPx": 3,
+        "yFromCentrePx": 422.4,
+        "offTop": true
+      }
+    ]
+  }
+}
