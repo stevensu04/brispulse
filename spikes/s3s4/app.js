@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const VERSIONS = { maplibre: "6.18.0", three: "0.186.1" };
-const PAGE_VERSION = "s3s4-1";
+const PAGE_VERSION = "s3s4-2"; // keep in step with the ?v= on app.js in index.html
 
 // ---------------------------------------------------------------------------
 // Geography (BRISPULSE-RIDE-MODE-DESIGN.md §3.7, §6 Phase 0)
