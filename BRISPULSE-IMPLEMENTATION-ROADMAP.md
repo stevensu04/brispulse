@@ -14,7 +14,7 @@ The single record of actual progress. The product vision lives in the [Master Pl
 | M3 Mobility Monitoring Dashboard | **Done and deployed** (2026-11-17) | Overview, live map, routes, trips, alerts, about. See the limits listed under M3 |
 | M4 Mobility Analytics | **Done, reduced** (2026-11-17) | Live analytics endpoint and "where the delays are now" on the overview. Trends and daily route statistics stay out: they need stored history (Amendment 1) |
 | M5 Production Readiness and Deployment | **Done** (2026-11-17) | Security headers, dependency audit, frontend linter, accessibility audit, daily smoke check, operations notes. Limits listed under M5 |
-| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **Proposed** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results (see below). Next: M6.1 |
+| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) built, in review** (see below). Next: M6.2 |
 
 **What exists in code:** the backend skeleton, the static GTFS importer and the real-time collector (fetch, validation, freshness rules, fetch log), with tests. It also serves the live data through a JSON API (`/api/v1`) and records history (per-trip delay summaries, five-minute network samples with real-time coverage, alert history, daily per-route rollups). It now has a web app (overview, live map, routes, trips, alerts, about) served by the same container, and live analytics for the present moment (`/api/v1/analytics/now`). **Deployed:** live-only at https://brispulse.onrender.com from `main`, which includes M4 and M5 (PR #2, merged 2026-11-17). The history code is in the repository but switched off in that deployment.
 
@@ -144,7 +144,32 @@ The six spikes in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md) §6
 
 **Follow-ups carried into M6:** fold S1's change into M6.1; build M6.2's estimator from S2's prototype with its two changes and the off-route rule; merge the Wheel's 5 meshes into one draw call and warm models up at load (M6.3); add the boarding pavilion to the Wheel model; record replays on a machine that cannot sleep (the recorder lost 7 minutes to a closed lid).
 
+## Ride mode M6.1 — Backend and data pipeline (built 2026-11-29, in review)
+The first of M6's five pull requests (design plan §6). Nothing visible changes in the web app yet: it prepares the data the Ride view (M6.2-M6.3) reads.
+- [x] Spike S1 folded in: each trip's `shape_id` kept in the live-only reference, shape IDs interned, the `trips.txt` loop rewritten with `csv.reader` (+7.5 MiB, start-up 2.8-3.2 s faster on 0.1 CPU, measured in S1)
+- [x] `GET /api/v1/trips/{trip_id}` extended with nullable fields, none of the existing ones changed: `vehicle` (ID, lat, lon, `reported_at`, `fresh`), `lat`/`lon` and `scheduled_arrival_time`/`scheduled_departure_time` on each stop, `realtime.passed_stop` (the stop just passed, with its scheduled times, for the on-time position when a vehicle runs early, §4.4), `shape_id`, and `static_version` (the same `version_id` that `/api/v1/status` reports). OpenAPI document and the web app's generated types regenerated; the trip panel is unchanged
+- [x] Content Security Policy: `connect-src` also allows `https://stevensu04.github.io`
+- [x] Shape packing script `python -m brispulse.tools.build_shape_pack`: downloads the static GTFS the way the backend does and writes every shape to `shapes.json` as an encoded polyline, with `version` computed by the same function as the backend's `version_id`
+- [x] `.github/workflows/pages.yml`, the single GitHub Pages writer (§4.8): on push to `main` and by hand, builds `dist-pages/` (`shapes.json` and an index page, with marked places for the Replay page, landmarks and manifest), uploads and deploys it, then checks that `shapes.json` answers. It deploys only from `main`
+- [x] Daily smoke check: a second step compares the published `shapes.json` `version` with `/api/v1/status` and fails, saying what to do, on a mismatch or a missing pack (`python -m brispulse.smoke URL --shape-pack PACK_URL`)
+
+**How the stop just passed is known without a timetable:** TransLink drops a stop from a trip's update once the vehicle has left it, and the live-only service never reads `stop_times.txt`. So when a new TripUpdates snapshot arrives, the leading stops that disappeared since the previous one are noticed and the last of them is kept on the trip with its final prediction. Scheduled times are the predicted time minus its delay, as GTFS-Realtime defines them (in the 2026-11-16 fixture all 4,449 stop events carried both). Only trips still in the feed keep a passed stop, one each, so nothing accumulates (Architecture §19 holds).
+
+**Measured (local machine, live TransLink data, 2026-11-29):**
+- Shape pack from the schedule published 2026-11-28 15:57 UTC: **2,922 shapes, 1,551,711 points, 5,098,789 bytes raw (4.9 MiB), 607,098 bytes gzipped**. Its `version` (1795881433) equalled the `version_id` reported by the live site at https://brispulse.onrender.com. Build: 18.4 s including the download, 3.0 s of CPU, peak memory 437 MiB (fine on a GitHub runner; it never runs on Render).
+- Extended trip response for the 9 CityCat and ferry trips running at the time: **1.9-4.8 kB raw, 0.7-1.2 kB gzipped** (2-10 upcoming stops), `Cache-Control: public, max-age=10`. Polling it every 15 s for 30 minutes is about 0.1-0.15 MB gzipped, against about 12 MB for polling the full vehicle list. Every trip's `shape_id` was present in the pack.
+- `passed_stop` seen live within a few minutes: a downstream-bound F1 CityCat reported Howard Smith Wharves (stop sequence 8) as just passed, scheduled 22:55:00 and last predicted 22:56:40, with Riverside (sequence 9) as its next stop.
+- Tests: backend 463 (56 more than M5's 407: 7 from S1, 49 new), frontend 38. `ruff`, `mypy --strict`, ESLint and the TypeScript check pass.
+
+**Known limits:**
+- `passed_stop` lives in the server's memory, so it is `null` after every cold start until the trip's next stop is dropped from the feed (trip updates are polled every 60 s). The Ride view must work without it (M6.2), as the design already requires for trips with missing data.
+- A scheduled time is `null` when TransLink sends a predicted time without a delay.
+- The version check only means something in the live-only deployment. With a database, `version_id` is a row ID and `trip_shapes` is left empty, so `shape_id` is `null` there (noted in `meta.notes`).
+- "`shapes.json` answers 200 on GitHub Pages after two pushes in a row" and the CORS header from GitHub Pages (§4.5, assumed `Access-Control-Allow-Origin: *`) can only be checked once this is merged and deployed; GitHub Pages caches files for 10 minutes.
+- Merging deploys GitHub Pages from `main` and **replaces the spike S3/S4 device-test page** at the site root.
+
 ## Open owner actions
-- **Ride mode S4:** run the 30-minute run on the iPhone 13 Pro at https://stevensu04.github.io/brispulse/ and paste the results (the sustained-30-minute budget in the design plan §5.1 and the 30-minute Wake Lock hold).
+- **Ride mode S4:** run the 30-minute run on the iPhone 13 Pro at https://stevensu04.github.io/brispulse/ and paste the results (the sustained-30-minute budget in the design plan §5.1 and the 30-minute Wake Lock hold). **Do it before merging M6.1**, whose first Pages deploy replaces that test page. Afterwards it can only come back by re-running the spike's workflow by hand, which in turn removes `shapes.json` until the Pages workflow runs again.
+- **Ride mode M6.1:** review and merge the pull request; then push to `main` twice and check that https://stevensu04.github.io/brispulse/shapes.json answers 200 after both, and that the next daily smoke check passes.
 - **TransLink's reply** to the approval request sent on 2026-11-17. If they ask for different attribution wording or conditions, the text is in `backend/brispulse/api/views.py` and on the About page.
 - **GitHub commit email**: the merge commit `9925d34` (UQ address) is still reachable by its hash; left as is by the owner's decision of 2026-11-17.

@@ -30,11 +30,13 @@ from brispulse.realtime.reference import Reference, RouteInfo, StopInfo
 logger = logging.getLogger(__name__)
 
 
-def _version_id(remote: fetch.RemoteInfo, sha256: str) -> int:
+def static_version_id(remote: fetch.RemoteInfo, sha256: str) -> int:
     """A stable number for this copy of the schedule.
 
     With a database the version is a row ID. Without one, the publication time serves:
-    it is what distinguishes one TransLink schedule file from the next.
+    it is what distinguishes one TransLink schedule file from the next. The Ride Mode
+    shape pack (``brispulse.tools.build_shape_pack``) stamps itself with the same number,
+    so the two can be compared (Ride Mode design §3.3).
     """
     if remote.last_modified is not None:
         return int(remote.last_modified.timestamp())
@@ -49,7 +51,7 @@ def build_reference(zf: zipfile.ZipFile, source: fetch.Download) -> Reference:
         raise GtfsFormatError("schedule has no routes, stops or trips")
     info = read_feed_info(zf)
     return Reference(
-        version_id=_version_id(source.remote, source.sha256),
+        version_id=static_version_id(source.remote, source.sha256),
         routes={
             r.route_id: RouteInfo(r.short_name, r.long_name, r.mode, r.color, r.text_color)
             for r in routes

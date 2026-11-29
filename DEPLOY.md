@@ -59,6 +59,28 @@ The same check runs **every day at 08:00 Brisbane time** as the GitHub Actions w
 the Actions tab. When a scheduled run fails, GitHub emails the person who last changed the
 workflow's schedule. Each run wakes the free host once.
 
+The same workflow has a second step, **Route shape pack matches the live schedule**, which
+compares the `version` of the `shapes.json` published on GitHub Pages with the static
+`version_id` that `/api/v1/status` reports. It fails when the pack is missing or out of date
+(see GitHub Pages below).
+
+## GitHub Pages (Ride Mode static data)
+
+https://stevensu04.github.io/brispulse/ serves the Ride view's static files. For now that is
+`shapes.json` (every TransLink route shape as an encoded polyline, about 5.1 MB, 0.6 MB
+gzipped) and a small index page; the Replay page, landmark models and their manifest are
+added by later Ride Mode steps.
+
+- It is built and deployed by **one** workflow, `Pages` (`.github/workflows/pages.yml`), on
+  every push to `main` and from its **Run workflow** button. It deploys only from `main`.
+  Nothing else may publish to Pages: each deploy replaces the whole site.
+- Nothing is committed: the data is regenerated from TransLink's feed on every deploy.
+- The backend switches to a new TransLink schedule by itself (it checks every 6 hours), but
+  the pack changes only when the workflow runs. When the daily smoke check reports the pack
+  out of date: Actions → Pages → Run workflow (branch `main`).
+- The repository's Pages source is **GitHub Actions** (no `gh-pages` branch), and the
+  `github-pages` environment allows `main`.
+
 ## Updating
 
 Every commit to `main` redeploys (`autoDeployTrigger: commit`).
@@ -71,6 +93,7 @@ Every commit to `main` redeploys (`autoDeployTrigger: commit`).
 | A feed shows *Stale* or *Unavailable* | TransLink's feed is late or down | Check `/api/v1/status` (`last_attempt_outcome`). The app keeps serving the last data with a warning and withholds it after the limit. Nothing to fix on our side |
 | "Waking up" never ends | The timetable download from TransLink failed at start-up | The service retries every 30 s. If it persists, check Render's logs for `static` errors and whether `https://gtfsrt.api.translink.com.au/GTFS/SEQ_GTFS.zip` answers |
 | The site does not answer at all | The deploy failed, or Render suspended the free service (750 free hours a month, or bandwidth limits) | Render dashboard → the service's Events and Logs |
+| The smoke check's "shape pack" step fails | TransLink published a new schedule and the shape pack on GitHub Pages is older, or it was never deployed | Actions → Pages → Run workflow on `main`; the next smoke run should pass. Until then the Ride view (from M6.3) shows vehicles without snapping them to the route |
 | A bad deploy | A change on `main` broke something | Render dashboard → Deploys → roll back to the previous deploy; then revert the commit on `main` |
 
 Logs are in the Render dashboard (service → Logs). The service logs every failed fetch.

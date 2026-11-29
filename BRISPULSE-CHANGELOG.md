@@ -2,6 +2,16 @@
 
 Notable project changes, newest first. Planning and research entries are included until application code exists.
 
+## 2026-11-29
+
+### Ride mode M6.1 — Backend and data pipeline (in review)
+- Each trip's route shape ID is now kept in memory (spike S1), and start-up got about 3 s faster on the free host because the trips file is read more cheaply.
+- The trip endpoint gained fields for the Ride view, all nullable and none of the old ones changed: the trip's vehicle position, each stop's position and timetabled times, the stop just passed, the shape ID and the static schedule version.
+- New script `python -m brispulse.tools.build_shape_pack` writes every TransLink route shape to `shapes.json` (5.1 MB, 0.6 MB gzipped).
+- New `Pages` workflow: the only writer to GitHub Pages, deploying `shapes.json` from `main`. Its first run replaces the spike S3/S4 device-test page.
+- The daily smoke check also fails when the published shape pack does not match the live schedule.
+- The content security policy allows the web app to fetch from the project's GitHub Pages site.
+
 ## 2026-11-17
 
 ### M5 — Production readiness
