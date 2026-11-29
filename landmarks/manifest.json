@@ -1,0 +1,27 @@
+{
+  "format": "brispulse-landmarks/1",
+  "attribution": "Positions © OpenStreetMap contributors, ODbL 1.0",
+  "landmarks": [
+    {
+      "id": "wheel-of-brisbane",
+      "name": "Wheel of Brisbane",
+      "description": "The 60 m observation wheel at South Bank, turning since 2008",
+      "kind": "point",
+      "osm": { "type": "node", "id": 2512789117 },
+      "position": { "lat": -27.4753229, "lon": 153.0208953 },
+      "model": null
+    },
+    {
+      "id": "story-bridge",
+      "name": "Story Bridge",
+      "description": "Brisbane's steel cantilever bridge, opened in 1940",
+      "kind": "line",
+      "osm": { "type": "way", "id": 507264554 },
+      "span": [
+        { "lat": -27.4657069, "lon": 153.0356603 },
+        { "lat": -27.4617055, "lon": 153.0358297 }
+      ],
+      "model": null
+    }
+  ]
+}
