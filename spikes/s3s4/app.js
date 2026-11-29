@@ -345,9 +345,11 @@ function updateRunStatus() {
 $("run10").addEventListener("click", () => startRun(10));
 $("run30").addEventListener("click", () => startRun(30));
 $("stop").addEventListener("click", () => finishRun(true));
-$("viewWheel").addEventListener("click", () => map.easeTo({ ...wheelView, duration: 1200 }));
-$("viewTop").addEventListener("click", () => map.easeTo({ center: WHEEL, zoom: 18.5, pitch: 0, bearing: 0, duration: 1200 }));
+// The view buttons hide the panel so the whole screen shows the map; "Show" brings it back.
+$("viewWheel").addEventListener("click", () => { setCollapsed(true); map.easeTo({ ...wheelView, duration: 1200 }); });
+$("viewTop").addEventListener("click", () => { setCollapsed(true); map.easeTo({ center: WHEEL, zoom: 18.5, pitch: 0, bearing: 0, duration: 1200 }); });
 $("viewTest").addEventListener("click", () => {
+  setCollapsed(true);
   const p = toLocal(TEST_LANDMARK), r = nearestOnRiver(p);
   map.easeTo({ center: TEST_LANDMARK, zoom: 16.5, pitch: 60, bearing: bearingDeg(r, p), duration: 1200 });
 });

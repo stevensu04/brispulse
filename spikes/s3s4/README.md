@@ -64,7 +64,7 @@ If the screen goes dark in any of the steps where it should stay on, note the st
    - tap **View Wheel**: the Wheel stands on South Bank by the river, next to Clem Jones Promenade, with its face to the river;
    - tap **Wheel from above**: it stands over the pink dot;
    - tap **View test landmark**: the orange knot stands in the Botanic Gardens.
-   Take a screenshot of each.
+   Each of these buttons hides the panel so the map fills the screen; take a screenshot of each, then tap **Show** to bring the panel back.
 3. Tap **Start 10-min run**. Put the phone down on a table, screen up. Do not touch it for 10 minutes: a touch moves the map, and locking or switching apps invalidates the run.
 4. When the run ends, the panel comes back with the median and minimum fps and the verdict. Tap **Copy results** and paste the text into the chat.
 5. **iPhone 13 Pro, recommended:** tap **Start 30-min run** and leave it for 30 minutes. This is both the S4 30-minute hold and the budget in §5.1 (≥ 30 fps sustained over 30 minutes, phone warm). Tap **Copy results** at the end and paste it.
