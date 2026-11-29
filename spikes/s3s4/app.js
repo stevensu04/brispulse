@@ -224,7 +224,7 @@ function fiveSecond() {
   const now = performance.now();
   const recent = frames.filter((f) => f.t >= now - 5000);
   if (recent.length < 2) return { fps: 0, avgMs: NaN, worstMs: NaN, idle: true };
-  const span = now - recent[0].t;
+  const span = recent[recent.length - 1].t - recent[0].t; // first to last frame drawn, so idle time does not count
   const fps = ((recent.length - 1) / span) * 1000;
   const worst = Math.max(...recent.map((f) => f.dt));
   return { fps, avgMs: 1000 / fps, worstMs: worst, idle: now - recent[recent.length - 1].t > 1000 };
@@ -463,7 +463,7 @@ setInterval(() => {
   const c = map.getCanvas();
   $("hud").innerHTML = [
     `<span class="${fpsClass}">fps (5 s)   ${fs.idle ? "idle: map not repainting" : f1(fs.fps)}</span>`,
-    `frame ms    avg ${f1(fs.avgMs)}  worst ${f1(fs.worstMs)}`,
+    `frame ms    ${fs.idle ? "–" : `avg ${f1(fs.avgMs)}  worst ${f1(fs.worstMs)}`}`,
     `three.js    ${three.drawCalls} draw calls, ${three.triangles.toLocaleString("en")} tris`,
     `buildings   ${buildings.parts.toLocaleString("en")} parts in ${buildings.features} features (${f1(buildings.ms)} ms)`,
     `elapsed     ${elapsed}`,
