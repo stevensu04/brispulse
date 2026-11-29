@@ -11,6 +11,11 @@ import { RouteDetail, Routes } from "./views/Routes";
 
 // The map library is large; it loads only when the map is opened.
 const MapView = lazy(() => import("./views/MapView").then((module) => ({ default: module.MapView })));
+// The Ride view adds three.js on top of the map library; it loads only when a ride opens.
+const RideView = lazy(() => import("./views/RideView").then((module) => ({ default: module.RideView })));
+
+/** Development only: `?replay=<name>` plays a recorded ride without the live service. */
+const DEV_REPLAY = import.meta.env.DEV && new URLSearchParams(window.location.search).has("replay");
 
 const NAV = [
   { key: "", label: "Overview", icon: LayoutDashboard },
@@ -29,14 +34,16 @@ export function App() {
   // Until the server has answered and loaded its timetable, no view has anything to
   // show. The About page still opens: it explains what is going on.
   const problem = status.data === undefined ? (status.error ?? status.failureReason) : null;
+  // A development replay needs nothing from the server.
+  const offline = section === "about" || (section === "ride" && DEV_REPLAY);
   const starting =
-    section !== "about" &&
+    !offline &&
     ((status.data === undefined && (problem === null || problem.isStarting)) ||
       (status.data !== undefined && status.data.data?.static == null));
   const failed = problem && !problem.isStarting ? problem : null;
 
   let view;
-  if (failed && section !== "about") {
+  if (failed && !offline) {
     view = <ErrorState error={failed} onRetry={() => void status.refetch()} />;
   } else if (starting) {
     view = <StartingUp />;
@@ -44,6 +51,12 @@ export function App() {
     view = (
       <Suspense fallback={<Loading label="Loading the map" />}>
         <MapView theme={theme} />
+      </Suspense>
+    );
+  } else if (section === "ride") {
+    view = (
+      <Suspense fallback={<Loading label="Loading the 3D view" />}>
+        <RideView key={route[1] ?? ""} tripId={route[1] ?? null} />
       </Suspense>
     );
   } else if (section === "routes") {
@@ -56,7 +69,7 @@ export function App() {
     view = <Overview />;
   }
 
-  const isMap = section === "map" && !starting && !failed;
+  const isMap = (section === "map" || section === "ride") && !starting && !(failed && !offline);
   return (
     <div className="shell">
       <a className="skip-link" href="#main">

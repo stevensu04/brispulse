@@ -1,6 +1,6 @@
 {
   "format": "brispulse-landmarks/1",
-  "attribution": "Positions © OpenStreetMap contributors, ODbL 1.0",
+  "attribution": "Positions © OpenStreetMap contributors, ODbL 1.0. Models by the BrisPulse author.",
   "landmarks": [
     {
       "id": "wheel-of-brisbane",
@@ -9,7 +9,27 @@
       "kind": "point",
       "osm": { "type": "node", "id": 2512789117 },
       "position": { "lat": -27.4753229, "lon": 153.0208953 },
-      "model": null
+      "models": [
+        {
+          "id": "wheel",
+          "file": "wheel-of-brisbane.glb",
+          "anchor": { "lat": -27.4753229, "lon": 153.0208953 },
+          "elevation": 0,
+          "rotation": 233.1,
+          "scale": 1,
+          "hideFootprints": []
+        },
+        {
+          "id": "wheel-pavilion",
+          "file": "wheel-pavilion.glb",
+          "anchor": { "lat": -27.4752704, "lon": 153.0208902 },
+          "elevation": 0,
+          "rotation": 0,
+          "scale": 1,
+          "hideFootprints": [],
+          "placeholderBox": { "eastWest": 33, "northSouth": 35, "height": 5.9 }
+        }
+      ]
     },
     {
       "id": "story-bridge",
@@ -21,7 +41,7 @@
         { "lat": -27.4657069, "lon": 153.0356603 },
         { "lat": -27.4617055, "lon": 153.0358297 }
       ],
-      "model": null
+      "models": []
     }
   ]
 }
