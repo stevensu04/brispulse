@@ -40,12 +40,14 @@ def test_errors_carry_them_too() -> None:
     assert response.headers["cache-control"] == "no-store"
 
 
-def test_the_policy_allows_only_this_site_and_the_map_tiles() -> None:
+def test_the_policy_allows_only_this_site_the_map_tiles_and_the_pages_site() -> None:
     directives = dict(part.split(" ", 1) for part in CONTENT_SECURITY_POLICY.split("; "))
 
     assert directives["default-src"] == "'self'"
     assert directives["script-src"] == "'self'"
-    assert directives["connect-src"] == "'self' https://tiles.openfreemap.org"
+    assert directives["connect-src"] == (
+        "'self' https://tiles.openfreemap.org https://stevensu04.github.io"
+    )
     assert directives["frame-ancestors"] == "'none'"
     assert directives["object-src"] == "'none'"
 

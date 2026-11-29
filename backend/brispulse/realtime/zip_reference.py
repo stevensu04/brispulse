@@ -1,9 +1,10 @@
 """The static reference built straight from TransLink's zip, with no database.
 
 This is what the live-only deployment uses (architecture §19). It reads only the three
-small files needed to name things: routes, stops and trips. ``stop_times.txt``, the
-4.67-million-row file, is never opened, so start-up stays quick and light. The price is
-that nothing needing trip time spans is available: there is no real-time coverage.
+small files needed to name things: routes, stops and trips (with each trip's shape ID).
+``stop_times.txt``, the 4.67-million-row file, is never opened, so start-up stays quick
+and light. The price is that nothing needing trip time spans is available: there is no
+real-time coverage.
 """
 
 import datetime as dt
@@ -22,18 +23,20 @@ from brispulse.gtfs_static.parse import (
     read_feed_info,
     read_routes,
     read_stops,
-    read_trip_headsigns,
+    read_trip_headsigns_and_shapes,
 )
 from brispulse.realtime.reference import Reference, RouteInfo, StopInfo
 
 logger = logging.getLogger(__name__)
 
 
-def _version_id(remote: fetch.RemoteInfo, sha256: str) -> int:
+def static_version_id(remote: fetch.RemoteInfo, sha256: str) -> int:
     """A stable number for this copy of the schedule.
 
     With a database the version is a row ID. Without one, the publication time serves:
-    it is what distinguishes one TransLink schedule file from the next.
+    it is what distinguishes one TransLink schedule file from the next. The Ride Mode
+    shape pack (``brispulse.tools.build_shape_pack``) stamps itself with the same number,
+    so the two can be compared (Ride Mode design §3.3).
     """
     if remote.last_modified is not None:
         return int(remote.last_modified.timestamp())
@@ -43,12 +46,12 @@ def _version_id(remote: fetch.RemoteInfo, sha256: str) -> int:
 def build_reference(zf: zipfile.ZipFile, source: fetch.Download) -> Reference:
     routes, _ = read_routes(zf)
     stops, _ = read_stops(zf)
-    headsigns = read_trip_headsigns(zf, {route.route_id for route in routes})
+    headsigns, shapes = read_trip_headsigns_and_shapes(zf, {route.route_id for route in routes})
     if not routes or not stops or not headsigns:
         raise GtfsFormatError("schedule has no routes, stops or trips")
     info = read_feed_info(zf)
     return Reference(
-        version_id=_version_id(source.remote, source.sha256),
+        version_id=static_version_id(source.remote, source.sha256),
         routes={
             r.route_id: RouteInfo(r.short_name, r.long_name, r.mode, r.color, r.text_color)
             for r in routes
@@ -59,6 +62,7 @@ def build_reference(zf: zipfile.ZipFile, source: fetch.Download) -> Reference:
         },
         stops={s.stop_id: StopInfo(s.name, s.lat, s.lon) for s in stops},
         published_at=source.remote.last_modified,
+        trip_shapes=shapes,
         feed_start_date=info.start_date,
         feed_end_date=info.end_date,
     )

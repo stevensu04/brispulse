@@ -134,3 +134,5 @@ locally and fail in CI. Warnings are treated as errors.
 | `python -m brispulse.gtfs_static import --file PATH` | Load a zip that is already on disk |
 | `alembic upgrade head` | Apply database migrations |
 | `python -m brispulse.smoke URL` | Check a running deployment from the outside (see `../DEPLOY.md`) |
+| `python -m brispulse.smoke URL --shape-pack PACK_URL` | Check that Ride Mode's published `shapes.json` matches the site's static schedule |
+| `python -m brispulse.tools.build_shape_pack --out PATH` | Download the static GTFS and write every route shape to one `shapes.json` of encoded polylines (Ride Mode) |

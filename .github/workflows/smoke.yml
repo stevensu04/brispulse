@@ -29,3 +29,12 @@ jobs:
       - name: Check the live site
         # Generous: a sleeping free host can take a minute or more to answer.
         run: uv run python -m brispulse.smoke https://brispulse.onrender.com --timeout 300
+      - name: Route shape pack matches the live schedule
+        # Ride Mode design §3.3: the backend switches to a new TransLink schedule by
+        # itself, the shape pack on GitHub Pages only on a deploy. A failure here means
+        # the pack is out of date (or missing): run the Pages workflow on main.
+        # Runs even when the site check failed, so both problems are reported.
+        if: ${{ !cancelled() }}
+        run: >-
+          uv run python -m brispulse.smoke https://brispulse.onrender.com --timeout 300
+          --shape-pack https://stevensu04.github.io/brispulse/shapes.json

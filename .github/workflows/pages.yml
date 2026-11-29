@@ -1,0 +1,85 @@
+name: Pages
+
+# The single writer for GitHub Pages (Ride Mode design §4.8). Everything published at
+# https://stevensu04.github.io/brispulse/ is built and uploaded together by one run of
+# this workflow: actions/deploy-pages publishes only the artifact of that run, so a
+# partial upload from anywhere else would wipe the rest. Data is regenerated on every
+# deploy and never committed.
+#
+# To refresh the route shape pack after TransLink publishes a new schedule (the daily
+# smoke check fails when it is out of date): Actions -> Pages -> Run workflow, on main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time, and never cancel one halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy dist-pages
+    # Only main deploys, including a manual run started on another branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.13.8"
+          enable-cache: true
+          working-directory: backend
+      - name: Install the backend
+        working-directory: backend
+        run: uv sync --frozen --no-dev
+
+      - name: Landing page
+        run: |
+          mkdir -p dist-pages
+          cp pages/index.html dist-pages/index.html
+
+      - name: Route shape pack (shapes.json)
+        # Downloads TransLink's static GTFS; "version" equals the backend's static_version.
+        working-directory: backend
+        run: uv run python -m brispulse.tools.build_shape_pack --out ../dist-pages/shapes.json
+
+      # Added by later Ride Mode steps, into the same dist-pages/ folder:
+      # - M6.4: landmarks/ (the .glb models and landmarks/manifest.json), copied from the
+      #   repository.
+      # - M6.5: npm ci and the replay build (frontend/replay.html, base "/brispulse/") into
+      #   dist-pages/, and replays/ (recorded trips), copied from the repository.
+
+      - name: List what will be published
+        run: ls -la dist-pages && du -sh dist-pages
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-pages
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: shapes.json answers on GitHub Pages
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -o /dev/null "${PAGE_URL%/}/shapes.json"; then
+              echo "shapes.json answers 200 at ${PAGE_URL%/}/shapes.json"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::shapes.json did not answer 200 on GitHub Pages after the deploy"
+          exit 1

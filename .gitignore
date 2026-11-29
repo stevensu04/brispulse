@@ -17,6 +17,8 @@ build/
 # Node
 node_modules/
 frontend/dist/
+# Built by .github/workflows/pages.yml; regenerated on every deploy, never committed.
+dist-pages/
 
 # Downloaded data (reproducible; never commit raw feeds)
 *.zip

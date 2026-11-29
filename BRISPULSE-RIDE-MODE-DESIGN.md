@@ -359,7 +359,7 @@ All changes follow the existing rules: `null` never `0`, freshness in `meta`, `C
 
 **What gates M6:** only the iPhone 13 Pro frame rate on a 30-minute replay (≥ 30 fps after 10 minutes warm), with a smoke test on the iPhone 18 Pro. Draw calls, triangles, memory, JavaScript size, data and battery are measured once and written in the roadmap; they guide M7 but do not hold up M6.
 
-**Measured in S3** (10-minute run along the river, OpenFreeMap extrusions with up to 16,504 building parts on screen, the Wheel and a 20,000-triangle test model): iPhone 13 Pro median 60.0, minimum 58.9 fps, 1 frame over 50 ms in 35,939; iPhone 18 Pro median 60.0, minimum 58.9 fps. Safari caps pages at 60 fps, so both phones sat at the cap [V: S3]. The 30-minute warm run on the iPhone 13 Pro is still to be recorded.
+**Measured in S3** (10-minute run along the river, OpenFreeMap extrusions with up to 16,504 building parts on screen, the Wheel and a 20,000-triangle test model): iPhone 13 Pro median 60.0, minimum 58.9 fps, 1 frame over 50 ms in 35,939; iPhone 18 Pro median 60.0, minimum 58.9 fps. Safari caps pages at 60 fps, so both phones sat at the cap [V: S3]. Over a 30-minute warm run the iPhone 13 Pro held median 60.0, minimum 59.6 fps (10-s samples), with 1 frame over 50 ms in 107,865 and no thermal slowdown, so the M6 frame-rate budget is met with a wide margin [V: S3].
 
 ### 5.2 Level of detail and streaming
 - **Buildings:** MapLibre's vector tiles already reduce detail by zoom. Extrusions are drawn only from zoom 14. The follow camera stays between zoom 15.5 and 17.5.

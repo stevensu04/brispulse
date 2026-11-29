@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BrisPulse static data</title>
+    <style>
+      body {
+        font: 16px/1.5 system-ui, sans-serif;
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: #1b1f24;
+        background: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          color: #e6e8eb;
+          background: #111418;
+        }
+        a {
+          color: #8ab4f8;
+        }
+      }
+      code {
+        font-size: 0.9em;
+      }
+      small {
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Published by .github/workflows/pages.yml, the only workflow that writes to this site
+      (BRISPULSE-RIDE-MODE-DESIGN.md §4.8). Later Ride Mode steps add their links below.
+    -->
+    <h1>BrisPulse static data</h1>
+    <p>
+      Static files for the Ride view of
+      <a href="https://brispulse.onrender.com">BrisPulse</a>, a live Brisbane transit
+      dashboard. They are rebuilt from TransLink's open data on every deploy.
+    </p>
+    <ul>
+      <li>
+        <a href="shapes.json"><code>shapes.json</code></a>: every TransLink route shape as
+        an encoded polyline. Its <code>version</code> matches the
+        <code>static_version</code> the BrisPulse API reports.
+      </li>
+      <!-- M6.4: <li><a href="landmarks/manifest.json">landmarks/manifest.json</a></li> -->
+      <!-- M6.5: <li><a href="replay.html?trip=citycat-1">Replay a recorded CityCat ride</a></li> -->
+    </ul>
+    <p>
+      <small>
+        Contains Translink data © State of Queensland (Department of Transport and Main
+        Roads), licensed under Creative Commons Attribution 4.0. Source:
+        <a href="https://github.com/stevensu04/brispulse">github.com/stevensu04/brispulse</a>.
+      </small>
+    </p>
+  </body>
+</html>

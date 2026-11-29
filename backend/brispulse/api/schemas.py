@@ -243,6 +243,25 @@ class StopPredictionOut(BaseModel):
     arrival_delay_s: int | None
     departure_time: dt.datetime | None
     departure_delay_s: int | None
+    # Added for Ride Mode (§4.5). The stop's position, None when the schedule does not
+    # know the stop.
+    lat: float | None
+    lon: float | None
+    # The timetabled time: the predicted time minus its delay. None when TransLink sent
+    # no delay for that event, since the live-only service has no timetable of its own.
+    scheduled_arrival_time: dt.datetime | None
+    scheduled_departure_time: dt.datetime | None
+
+
+class TripVehicleOut(BaseModel):
+    """The vehicle serving a trip, as last reported (Ride Mode §4.5)."""
+
+    vehicle_id: str
+    lat: float
+    lon: float
+    reported_at: dt.datetime
+    # False: a "last seen" position, more than the freshness limit old.
+    fresh: bool
 
 
 class TripRealtime(BaseModel):
@@ -255,6 +274,10 @@ class TripRealtime(BaseModel):
     predicted_delay_s: int | None
     delay_implausible: bool
     stops: list[StopPredictionOut]
+    # The stop the trip most recently left, with its last prediction before TransLink
+    # dropped it from the update. Remembered from the previous update, so None until a
+    # stop has been seen dropped since this server started (Ride Mode §4.4).
+    passed_stop: StopPredictionOut | None
 
 
 class TripDetail(BaseModel):
@@ -263,6 +286,14 @@ class TripDetail(BaseModel):
     route: RouteRef | None
     headsign: str | None
     realtime: TripRealtime | None
+    # Added for Ride Mode (§4.5). None when no vehicle on this trip is in the live data,
+    # or vehicle positions are unavailable.
+    vehicle: TripVehicleOut | None
+    # The route line the trip follows; the key into the published shapes.json.
+    shape_id: str | None
+    # The static schedule's version_id, as in meta.static_version and /api/v1/status.
+    # The Ride view compares it with shapes.json's "version" (§3.3).
+    static_version: int | None
 
 
 # --- analytics (M4, live-only) ----------------------------------------------------
