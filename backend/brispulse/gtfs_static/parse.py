@@ -11,6 +11,7 @@ loaded whole. It is streamed once and reduced to one time span per trip.
 import csv
 import datetime as dt
 import io
+import sys
 import zipfile
 from collections import Counter
 from collections.abc import Iterator
@@ -389,19 +390,50 @@ def read_trips(
     return list(rows.values()), report
 
 
-def read_trip_headsigns(zf: zipfile.ZipFile, route_ids: set[str]) -> dict[str, str | None]:
-    """Trip ID -> destination text, for every trip on a known route.
+def read_trip_headsigns_and_shapes(
+    zf: zipfile.ZipFile, route_ids: set[str]
+) -> tuple[dict[str, str | None], dict[str, str]]:
+    """Destination text and shape ID for every trip on a known route, in one pass.
 
     The live-only deployment uses this instead of ``read_trips``: it needs to recognise
-    and name trips, not their time spans, so ``stop_times.txt`` is never read.
+    and name trips, and to know the route line each follows, not their time spans, so
+    ``stop_times.txt`` is never read.
+
+    Returns (trip ID -> headsign, trip ID -> shape ID). Trips without a shape are left
+    out of the second mapping. Both mappings share the same trip ID strings, and each of
+    the few thousand distinct shape IDs is interned, so it is stored once however many
+    trips follow it.
+
+    This runs on every cold start, on a host with a tenth of a CPU, so it reads rows as
+    lists rather than through ``csv.DictReader``: that halves the cost of the loop and
+    more than pays for keeping the shape IDs (Ride Mode spike S1).
     """
+    name = "trips.txt"
     headsigns: dict[str, str | None] = {}
-    for raw in _dict_rows(zf, "trips.txt", {"trip_id", "route_id"}):
-        trip_id = _text(raw["trip_id"])
-        if trip_id is None or _text(raw["route_id"]) not in route_ids:
-            continue
-        headsigns.setdefault(trip_id, _text(raw.get("trip_headsign")))
-    return headsigns
+    shapes: dict[str, str] = {}
+    with _open_csv(zf, name) as handle:
+        rows = csv.reader(handle)
+        header = [column.strip() for column in next(rows, [])]
+        missing = {"trip_id", "route_id"} - set(header)
+        if missing:
+            raise GtfsFormatError(f"{name} lacks required column(s): {sorted(missing)}")
+        trip_col, route_col = header.index("trip_id"), header.index("route_id")
+        headsign_col = header.index("trip_headsign") if "trip_headsign" in header else None
+        shape_col = header.index("shape_id") if "shape_id" in header else None
+        width = len(header)
+        intern = sys.intern
+        for row in rows:
+            if len(row) < width:
+                # A short row: the missing trailing cells are empty (and so are blank lines).
+                row += [""] * (width - len(row))
+            trip_id = row[trip_col].strip()
+            if not trip_id or trip_id in headsigns or row[route_col].strip() not in route_ids:
+                continue
+            headsign = row[headsign_col].strip() if headsign_col is not None else ""
+            headsigns[trip_id] = headsign or None
+            if shape_col is not None and (shape_id := row[shape_col].strip()):
+                shapes[trip_id] = intern(shape_id)
+    return headsigns, shapes
 
 
 _WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")

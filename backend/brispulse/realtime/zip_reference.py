@@ -1,9 +1,10 @@
 """The static reference built straight from TransLink's zip, with no database.
 
 This is what the live-only deployment uses (architecture §19). It reads only the three
-small files needed to name things: routes, stops and trips. ``stop_times.txt``, the
-4.67-million-row file, is never opened, so start-up stays quick and light. The price is
-that nothing needing trip time spans is available: there is no real-time coverage.
+small files needed to name things: routes, stops and trips (with each trip's shape ID).
+``stop_times.txt``, the 4.67-million-row file, is never opened, so start-up stays quick
+and light. The price is that nothing needing trip time spans is available: there is no
+real-time coverage.
 """
 
 import datetime as dt
@@ -22,7 +23,7 @@ from brispulse.gtfs_static.parse import (
     read_feed_info,
     read_routes,
     read_stops,
-    read_trip_headsigns,
+    read_trip_headsigns_and_shapes,
 )
 from brispulse.realtime.reference import Reference, RouteInfo, StopInfo
 
@@ -43,7 +44,7 @@ def _version_id(remote: fetch.RemoteInfo, sha256: str) -> int:
 def build_reference(zf: zipfile.ZipFile, source: fetch.Download) -> Reference:
     routes, _ = read_routes(zf)
     stops, _ = read_stops(zf)
-    headsigns = read_trip_headsigns(zf, {route.route_id for route in routes})
+    headsigns, shapes = read_trip_headsigns_and_shapes(zf, {route.route_id for route in routes})
     if not routes or not stops or not headsigns:
         raise GtfsFormatError("schedule has no routes, stops or trips")
     info = read_feed_info(zf)
@@ -59,6 +60,7 @@ def build_reference(zf: zipfile.ZipFile, source: fetch.Download) -> Reference:
         },
         stops={s.stop_id: StopInfo(s.name, s.lat, s.lon) for s in stops},
         published_at=source.remote.last_modified,
+        trip_shapes=shapes,
         feed_start_date=info.start_date,
         feed_end_date=info.end_date,
     )

@@ -85,6 +85,18 @@ class TestScheduleFromZip:
         assert reference.version_id == int(PUBLISHED.timestamp())
         assert holder.loaded_at is not None
 
+    def test_each_trip_keeps_its_shape_id(self) -> None:
+        holder = FakeSchedule().holder()
+
+        holder.refresh()
+
+        reference = holder.current
+        assert reference is not None
+        # T3 has no shape in the fixture, so it is left out rather than stored as None.
+        assert reference.trip_shapes == {"T1": "SH1", "T2": "SH1"}
+        # Trips on the same shape share one string, stored once.
+        assert reference.trip_shapes["T1"] is reference.trip_shapes["T2"]
+
     def test_the_large_stop_times_file_is_never_needed(self) -> None:
         schedule = FakeSchedule(build_zip_bytes({"stop_times.txt": None, "calendar.txt": None}))
 
