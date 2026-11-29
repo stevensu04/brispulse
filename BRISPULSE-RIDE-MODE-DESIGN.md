@@ -64,19 +64,21 @@ The view serves BrisPulse's original aim, lowering a traveller's stress: the rid
 These are the creative part the owner asked for. Each depends only on data BrisPulse already reads. **All three are in M6**, ranked by how well they land in a silent LinkedIn video or a laggy screen share:
 1. **Window-side landmark guide (the video hook).** It works out which side of the vehicle a landmark is on, from the direction of travel along the route shape and the bearing to the landmark, and handles a bridge the vehicle passes under (§4.7). It is the only one of the three a viewer understands with no narration: a recognisable landmark plus a card. It also shows the 3D side of the work (hand-modelled landmarks). It moved from M7 into M6; the landmarks and manifest it needs were already in M6.
 2. **Honest certainty (the interview topic).** Each arrival time carries a range drawn as a bar that widens with uncertainty, and the data state is a large coloured label with the vehicle drawn translucent when estimated. This follows the BrisPulse rule never to present stale data as live, and is the deepest thing to discuss in an interview (6-36 s report lag, the 90 s limit, dead reckoning). It is invisible unless the demo shows a signal loss, so the demo is scripted around one (§6, M6 demo).
-3. **Ghost vehicle, as an on-time track bar in M6.** A bar at the bottom of the overlay stands for the rest of the route, with a tick per stop, a solid dot for the vehicle, a hollow dot for where it would be if it were on time, and the delay in large text (`+2 min`). It uses the estimator's on-time position (§4.4), so it does not need `stop_times.txt`. **The 3D translucent ghost moves to M7 and is built only if S2's CityCat delays make it worth it.** Estimated at the follow camera's zoom 16.5 and an assumed 60° pitch and 5 m/s, a ghost for the median delay (99 s, all modes, evening peak) sits about 500 m ahead and is only about 6 × 8 px on an iPhone 13 Pro; beyond about 5 minutes late it leaves the top of the screen; when the vehicle runs early the ghost is largest but falls under the bottom overlay [A: estimate, inputs to check in S2]. If built in M7 it needs a fixed-size "on time" label, an off-screen arrow with the delay, and a translucent overlay when the vehicle runs early.
+3. **Ghost vehicle, as an on-time track bar in M6.** A bar at the bottom of the overlay stands for the rest of the route, with a tick per stop, a solid dot for the vehicle, a hollow dot for where it would be if it were on time, and the delay in large text (`+2 min`). It uses the estimator's on-time position (§4.4), so it does not need `stop_times.txt`. **A 3D translucent ghost is not built** [V: S2]. Measured on CityCats, the on-time position was within ±150 m of the vehicle 36 % of the time (the ghost would overlap it), behind the vehicle 25 % of the time (under the bottom overlay), and more than 600 m ahead 25 % of the time (5 px or less at zoom 16.5, or off the screen). CityCat delays are small in time (median +1 s, p10 −136 s, p90 +158 s) but large in distance, because CityCats run at 10-12 m/s on open reaches. The track bar shows all three cases clearly.
 
 ### 1.6 Success measures [P]
 | Measure | Target |
 | --- | --- |
 | Time from tapping Ride to following a vehicle (warm service) | ≤ 15 s, including finding the trip |
-| Position error, estimate against the next reported position (replayed feed data) | median ≤ 40 m, 90th percentile ≤ 120 m |
+| Position error, CityCats: the estimate for each report's own timestamp, made from earlier data only, against the reported position (great-circle distance), on replayed feed data | median ≤ 40 m, 90th percentile ≤ 120 m. **Measured 28.5 / 90.4 m** with the §4.4 rules [V: S2] |
+| Position error, buses (same measure) | median ≤ 60 m, 90th percentile ≤ 180 m, **recorded, not a gate**: buses stop at lights and for passengers without warning, so no estimator met 40 / 120 m [V: S2, measured 56.5 / 169 m] |
+| Position the rider sees against the true position (recorded, not a gate) | Measured CityCat 31.6 / 168.8 m: what is shown is extrapolated over the report lag (about 26-56 s) |
 | Arrival time error at the destination stop, 5 minutes before arrival | median ≤ 60 s, **recorded, not a gate**: the error mostly reflects TransLink's own predictions |
 | Frame rate on the iPhone 13 Pro during a 30-minute replay | ≥ 30 fps sustained after 10 minutes warm (§5) |
 | Mobile data used in a 30-minute ride (after the first visit) | ≤ 10 MB, recorded, not a gate |
 | Replay page opening while Render is asleep | Playing within 10 s, with no request to `onrender.com` |
 
-The position and arrival-time targets are first guesses. Phase 0 measures what the feeds allow and may change them. Only the position, frame-rate and replay measures decide when M6 is done; the others are measured once and written in the roadmap.
+The targets were checked in Phase 0 (results in the roadmap). Only the CityCat position, frame-rate and replay measures decide when M6 is done; the others are measured once and written in the roadmap.
 
 ## 2. Tech stack and rationale
 
@@ -102,7 +104,7 @@ The position and arrival-time targets are first guesses. Phase 0 measures what t
 | Data | Source and licence | Coordinate system | Changes how often | Used for |
 | --- | --- | --- | --- | --- |
 | Route shapes, stops, trips | TransLink GTFS static zip, CC BY 4.0 | WGS84 | Republished about every two weeks (zips dated 2026-11-13 and 2026-11-28 [V]; two data points only) | Vehicle path, stop positions |
-| Live vehicles and predictions | TransLink GTFS-Realtime (already collected by the backend) | WGS84 | Every 10-20 s [V] | Position, predicted arrivals |
+| Live vehicles and predictions | TransLink GTFS-Realtime (already collected by the backend) | WGS84 | The feed every 10-20 s, but **each vehicle's report changes only about every 30 s**; report lag median 26 s, p90 36 s, max 56 s [V: S2] | Position, predicted arrivals |
 | Buildings, roads, water, trees | OpenStreetMap, ODbL. MVP: through OpenFreeMap's hosted tiles (already used). V1: our own build | WGS84 | Every 6 months (owner decision) | Low-poly city |
 | Terrain (V1) | Queensland LiDAR 1 m DEM through ELVIS. Free if more than 3 years old, mostly CC BY [V: ELVIS and Queensland pages] | GDA2020 / MGA zone 56 (EPSG:7856), or GDA94 / MGA zone 56 (EPSG:28356) for older captures [A: read from each tile's metadata] | Once | Kangaroo Point cliffs, river banks |
 | Street and park trees (V1) | **OpenStreetMap trees: 703 tree points in the MVP zone [V]**, plus missing trees added by hand in a small GeoJSON file (South Bank, riverside parks). Brisbane City Council's "Protected Vegetation — Council Vegetation" (CC BY 4.0) is only an optional cross-check: no Council dataset of individual street-tree points was found [V: search of the Council's open data, 2026-11-29] | WGS84 | Every 6 months | Trees at real positions |
@@ -154,8 +156,9 @@ The backend gains one small change: it keeps each trip's `shape_id`, which live-
 
 ### 3.4 Buildings and basemap
 - **MVP:** keep OpenFreeMap's tiles. Add a `fill-extrusion` layer that reads `render_height` and `render_min_height` from the `building` layer. Use one light-grey colour with brightness by height, so the city reads as a white-box model.
-  - Landmark models sit on top of OpenStreetMap footprints. Where a footprint shows through a model, it is hidden with a filter on the feature ID, listed per landmark in the manifest. OpenFreeMap's `building` features do carry IDs: in one zoom-14 tile over South Bank, all 146 buildings had a unique ID, and the ID without its last digit is the OpenStreetMap way ID (two checked against the OpenStreetMap API, one being the Wheel of Brisbane ticket office) [V, 2026-11-29]. The layer's only attributes are `colour`, `hide_3d`, `render_height` and `render_min_height` [V].
-  - A filter by area does not work: MapLibre's `within` expression evaluates only points and lines, not polygons [V: style specification]. The fallback, if an ID ever changes, is to make the model's base cover the footprint.
+  - Landmark models sit on top of OpenStreetMap footprints, and **the models cover the footprints themselves** [V: S5]. OpenFreeMap's `building` features carry IDs, but a feature is not always one building: in each z14 tile, every building with the same `render_height`, `render_min_height`, `colour` and `hide_3d` is merged into one multipolygon with one ID (suffix 0), often with hundreds of buildings across the city. Only a building that is a feature of its own (suffix 2; the ID without its last digit is the OpenStreetMap way) can be hidden by ID, and it merges, with a new ID, as soon as another building in its tile gets the same attributes. The layer's only attributes are those four [V].
+  - So the manifest's "footprints to hide" list stays empty unless a footprint is a feature of its own, and each landmark is modelled to enclose what stands under it. The Wheel of Brisbane needs a boarding pavilion of about 32 × 30 m around the OSM node, at least 5.5 m tall, covering the 5 m canopies there; nothing stands under Story Bridge's river span, and the apartments at the Kangaroo Point approach touch the deck edge by at most 3 m [V: S5].
+  - A filter by area does not work either: MapLibre's `within` expression evaluates only points and lines, not polygons [V: style specification]. V1's own tiles remove the problem by leaving the footprints out.
 - **V1:** build our own tiles for the zone, so that:
   - landmark footprints can be removed;
   - trees can be included;
@@ -173,7 +176,7 @@ The backend gains one small change: it keeps each trip's `shape_id`, which live-
 **The manifest entry for each landmark holds:** name, file, anchor longitude/latitude, ground elevation, rotation (degrees from north), scale, the OpenStreetMap footprints to hide, a one-line description for the window-side guide, and, for landmarks that are lines rather than points, an optional `span`: a list of `[lon, lat]` points (for Story Bridge, its two ends on each bank) used by the guide's bridge rule (§4.7). The span coordinates come from OpenStreetMap.
 
 **Landmark order:**
-- M6: **Wheel of Brisbane** (the first Blender model, spike S6) and **Story Bridge**. Both sit on the downstream CityCat route, and both are recognisable in low-poly.
+- M6: **Wheel of Brisbane** (the first Blender model, spike S6) and **Story Bridge**. Both sit on the downstream CityCat route, and both are recognisable in low-poly. The Wheel is built: 1,028 triangles, one material, 76 KB uncompressed, placed correctly at South Bank on both phones [V: S6, S3]. Still to add for M6: the boarding pavilion that covers the footprints under it (§3.4). Its 5 meshes share one material, so they are merged into one draw call at load (M6.3).
 - M7: **The Star Brisbane** (moved from M6: a cluster of buildings with many footprints to hide, less recognisable in low-poly, and the hardest for a first-time modeller), then Victoria Bridge, Brisbane City Hall, South Bank Parklands features, Kangaroo Point cliffs (from terrain plus a model), Queen Street Mall entrance.
 
 ### 3.6 Terrain (V1)
@@ -215,7 +218,7 @@ flowchart LR
     LG["Landmark guide<br/>left / right / ahead / overhead"]
     POS["Positioning<br/>along-track estimator · dead reckoning<br/>(device GPS: V1, optional)"]
     CAM["Camera rig<br/>third-person follow · smoothing"]
-    SCN["Scene<br/>MapLibre extrusions + three.js layer<br/>landmarks · vehicle (3D ghost: M7)"]
+    SCN["Scene<br/>MapLibre extrusions + three.js layer<br/>landmarks · followed vehicle"]
     DC["Data source<br/>live: polling · retry · last snapshot<br/>replay: recorded file"]
     SW["Service worker (M7)<br/>Cache API: shell, packs, models, tiles"]
   end
@@ -261,7 +264,7 @@ DataSource ── GET /trips/{id} ──▶ API          t = now
    │ vehicle position + time, predictions      CameraRig.follow(point(s), tangent(s+40 m))
    ▼                                           LandmarkGuide.update(s, tangent)
 Positioning.correct(observation)               Scene: move vehicle to s
-   │ project position onto the shape           (M7: 3D ghost to s_ghost; sun from Brisbane time)
+   │ project position onto the shape           (M7: sun from Brisbane time)
    │ blend the correction over 2 s             Scene: draw MapLibre + three.js layer
    ▼
 TripProgress.update() ──▶ UI (next stop, ETA range bar, LIVE/ESTIMATED/STALE, track bar, banners)
@@ -270,12 +273,16 @@ TripProgress.update() ──▶ UI (next stop, ETA range bar, LIVE/ESTIMATED/STA
 ### 4.4 Position estimator
 **State:** distance along the shape `s` (metres), speed `v` (m/s), time of the last observation, data state.
 
+These rules were tested by replaying an hour of real feed data in spike S2, which changed rules 1 and 3 and added rule 0; the TypeScript prototype and its tests are in draft PR #8 [V: S2].
+
 **On each reported position:**
-1. Project the position onto the shape and take the nearest point at or ahead of the current `s`. This rejects jumps backwards caused by GPS noise. A jump of more than 300 m backwards resets the state instead.
-2. Blend the displayed position to the new value over 2 s rather than jumping.
+0. **Ignore reports far from the route:** more than 150 m from the shape for a bus, 250 m for a ferry. TransLink attaches a vehicle to its next trip while it is still driving there or waiting at a layover (3 of 7 recorded buses, up to 3.6 km off the route). Until a report lands on the route, the vehicle is placed from the predictions alone.
+1. Project the position onto the shape and take the nearest point at or ahead of the **previous report's** `s` (not the current estimate, which would lock in any overshoot of the estimate). This rejects jumps backwards caused by GPS noise. A jump of more than 300 m backwards resets the state instead.
+2. Blend the displayed position to the new value over 2 s rather than jumping. If a report lands behind the shown position, the shown position holds until the estimate catches up; it never moves backwards on screen.
+3. Anchor the report at its own timestamp, not at the time it was fetched.
 
 **Between reports (dead reckoning):**
-- `s` advances at a speed chosen so the vehicle reaches the next stop at its **predicted** arrival time. Each stop's position on the shape comes from projecting its coordinates onto the shape once per trip.
+- `s` advances toward the next stop's **predicted** arrival time. On the first leg after a report, the speed is the mean of that "arrive as predicted" speed and the speed observed between the last two reports; this took the CityCat p90 error from 131 m to 90 m, because CityCats on open reaches arrive earlier than predicted [V: S2]. If the predicted arrival has already passed, the scheduled segment speed is used. Each stop's position on the shape comes from projecting its coordinates onto the shape once per trip.
 - While a stop's predicted dwell time has not passed, `s` is held at that stop.
 - Dead reckoning alone never moves `s` past the next stop before its predicted arrival time.
 - **Reports win over predictions:** vehicles sometimes reach a stop 15-30 s earlier than predicted. When a new reported position projects beyond the next stop, `s` follows the report (with the usual 2 s blend) and the stop counts as passed. Otherwise the vehicle would wait at the stop on screen and then jump.
@@ -291,13 +298,13 @@ TransLink's vehicle positions carry no speed or bearing [V], which is why the sp
 
 The states must read in a compressed video on a phone, so they never rely on a thin dashed outline or small text alone.
 
-**On-time position (`s_ghost`):** the same estimator run with every predicted time shifted back by the trip's current delay at the next stop. It shows where the vehicle would be if it were on time, without needing `stop_times.txt`. In M6 it drives the on-time track bar (§1.5); in M7 it may also place a 3D ghost vehicle.
+**On-time position (`s_ghost`):** the same estimator run with every predicted time shifted back by the trip's current delay at the next stop. It shows where the vehicle would be if it were on time, without needing `stop_times.txt`. It drives the on-time track bar (§1.5). TripUpdates drop a stop once it is passed, so when a vehicle runs early (its on-time position is behind it), the estimator needs the scheduled time of at least the stop just passed (§4.5) [V: S2].
 
 ### 4.5 Backend changes
-1. **Keep `shape_id` for each trip** in the live-only reference. Phase 0 (S1) measures the memory cost.
+1. **Keep `shape_id` for each trip** in the live-only reference. Measured in S1: +7.5 MiB, and start-up 2.8-3.2 s faster on 0.1 CPU because the `trips.txt` loop is rewritten with `csv.reader` [V: S1, draft PR #7, folded into M6.1].
 2. **Extend the existing `GET /api/v1/trips/{trip_id}`** rather than adding a new endpoint. It already returns each upcoming stop's predicted times and delays (`TripDetail.realtime.stops[]`, built from `StopPredictionOut` in `backend/brispulse/api/schemas.py` [V]), stop coordinates are already in memory (`StopInfo(name, lat, lon)` in `backend/brispulse/realtime/reference.py` [V]), and the front end already polls every 15 s (`LIVE_MS = 15_000` in `frontend/src/api/hooks.ts` [V]). M6 adds four fields, each nullable, without changing existing ones:
    - `vehicle`: latest position, `reported_at` and whether it is fresh;
-   - `lat` and `lon` on each stop;
+   - `lat` and `lon` on each stop, and the scheduled time of each stop **including the stop just passed** (for the on-time position when a vehicle runs early, §4.4);
    - `shape_id`;
    - `static_version` (§3.3 version check).
    The existing trip panel is unaffected. **This replaces polling the full vehicle list** (695 kB raw, 98 kB gzipped [V]), which over a 30-minute ride at 15 s would cost about 12 MB. The response size is measured once built [A: expected a few kB].
@@ -308,14 +315,14 @@ All changes follow the existing rules: `null` never `0`, freshness in `meta`, `C
 
 ### 4.6 Privacy and device behaviour
 - **Location stays on the device (M7).** "Near me" reads the position once, finds stops in the downloaded stop list, and sends only the chosen stop ID.
-- **Screen stays on** during a ride through the Screen Wake Lock API. In M6 the Ride view runs in a Safari tab, where Wake Lock has worked since Safari 16.4. In home-screen web apps it did not work until Safari 18.4 fixed that (WebKit bug 254545) [V: Safari 18.4 release notes], which matters from M7, when the app becomes installable; both test iPhones must run iOS 18.4 or later by then. The lock is released whenever the page is hidden (screen locked, app switched), so the app requests it again on every `visibilitychange` to visible; a related WebKit report says re-acquiring after returning from the home screen failed, which M7's home-screen test checks.
+- **Screen stays on** during a ride through the Screen Wake Lock API. In M6 the Ride view runs in a Safari tab, where Wake Lock has worked since Safari 16.4. In home-screen web apps it did not work until Safari 18.4 fixed that (WebKit bug 254545) [V: Safari 18.4 release notes], which matters from M7, when the app becomes installable; both test iPhones must run iOS 18.4 or later by then. The lock is released whenever the page is hidden (screen locked, app switched), so the app requests it again on every `visibilitychange` to visible. **Verified in a Safari tab on both phones** (iOS 26.6.1 and 27.2): re-acquired 3 times out of 3 within 20-70 ms of returning, no failures, and Safari did not run the page at all while it was hidden (14-186 s), so the estimator must re-synchronise on return [V: S4]. A related WebKit report says re-acquiring after returning from the home screen failed in home-screen apps, which M7's home-screen test checks.
 - **Alerts work only while the app is in the foreground.** iOS suspends a web page when the screen locks, and Safari has no vibration API [A]. Web Push could wake the phone, but it would need the server awake and sending, which conflicts with the free plan. So background alerts are **not promised** (owner decision, §8), and the app says so when the rider sets a destination. M6 shows banners only; a sound comes in M7.
 
 ### 4.7 Window-side guide rules (M6)
 - **Point landmarks** (the Wheel of Brisbane): the relative bearing is computed from the direction of travel, `tangent(s + 40 m)` (which the camera rig already computes), and the bearing from the vehicle to the landmark. The card appears when the landmark is within 400 m and its relative bearing is 30°-150° (right) or 210°-330° (left); the sign of the cross product decides the side. **The card stays for 8 seconds with its side locked**, so it does not flip on a bend.
 - **Line landmarks** (Story Bridge), using the manifest's `span`: once per trip, the route shape is intersected with the span to find the crossing point's distance along the route, `s_cross`. Each frame then only compares numbers:
   - `60 m < s_cross − s ≤ 400 m`: "Story Bridge · ahead";
-  - `|s − s_cross| ≤ 60 m`: "Story Bridge · overhead" (at the CityCat's roughly 5-6 m/s, about 20 seconds: long enough for a screenshot and for screen-share lag) [A: speed from S2];
+  - `|s − s_cross| ≤ 60 m`: "Story Bridge · overhead" (measured 19-27 s at 4.4-6.2 m/s under the bridge: long enough for a screenshot and for screen-share lag) [V: S2];
   - `s − s_cross > 60 m`: no card.
   If the route never crosses the span, the nearest point of the span is treated as a point landmark.
 - The card's text is the manifest's one-line description.
@@ -327,7 +334,7 @@ All changes follow the existing rules: `null` never `0`, freshness in `meta`, `C
 
 **What:** a second Vite entry, `frontend/replay.html` → `src/replay-main.tsx`, mounts only the Ride view with the replay data source. It does not import `App.tsx` and calls no `/api/v1` endpoint, so it needs no backend change. It is built with `base: "/brispulse/"` and served at `https://<owner>.github.io/brispulse/replay.html?trip=<id>`. Map tiles come from OpenFreeMap and everything else from GitHub Pages, all static hosts that never sleep. It has a 1× / 4× speed control, and shows **REPLAY · recorded &lt;date&gt;** at all times (plus **4×** when sped up).
 
-**Recordings:** 1-2 downstream CityCat trips picked from S2's recordings, each with its vehicle reports, predictions and its own shape, as static JSON [A: about 1 MB a trip]. At least one includes a real gap in the data of 2 minutes or more, so the LIVE → ESTIMATED change can be shown without faking it.
+**Recordings:** 1-2 downstream CityCat trips picked from S2's recordings, each with its vehicle reports, predictions and its own shape, as static JSON (about 100 KB per CityCat trip-hour [V: S2]). Candidates from S2: trip 39405762 (the cleanest Wheel → Story Bridge run, 17.7 min) and 39405788 (Wheel → bridge in 18.1 min, plus a real 265 s feed gap later in the trip). Recordings are made on a machine that cannot sleep: S2 lost 7 minutes to a closed lid. At least one includes a real gap in the data of 2 minutes or more, so the LIVE → ESTIMATED change can be shown without faking it.
 
 **One writer for GitHub Pages:** everything published to Pages (the Replay page and recordings, `shapes.json`, the landmark models and manifest) is built and uploaded together by **one workflow run**. A partial upload would wipe the rest: `actions/deploy-pages` publishes only the artifact of that run, and branch-pushing actions replace the branch by default. So:
 - a new `.github/workflows/pages.yml` runs on `push` to `main` and on `workflow_dispatch`;
@@ -352,11 +359,14 @@ All changes follow the existing rules: `null` never `0`, freshness in `meta`, `C
 
 **What gates M6:** only the iPhone 13 Pro frame rate on a 30-minute replay (≥ 30 fps after 10 minutes warm), with a smoke test on the iPhone 18 Pro. Draw calls, triangles, memory, JavaScript size, data and battery are measured once and written in the roadmap; they guide M7 but do not hold up M6.
 
+**Measured in S3** (10-minute run along the river, OpenFreeMap extrusions with up to 16,504 building parts on screen, the Wheel and a 20,000-triangle test model): iPhone 13 Pro median 60.0, minimum 58.9 fps, 1 frame over 50 ms in 35,939; iPhone 18 Pro median 60.0, minimum 58.9 fps. Safari caps pages at 60 fps, so both phones sat at the cap [V: S3]. The 30-minute warm run on the iPhone 13 Pro is still to be recorded.
+
 ### 5.2 Level of detail and streaming
 - **Buildings:** MapLibre's vector tiles already reduce detail by zoom. Extrusions are drawn only from zoom 14. The follow camera stays between zoom 15.5 and 17.5.
 - **Landmarks:** in M6 the two landmarks (at most about 600 kB together) stay loaded for the whole ride; the 3.2 × 2.9 km zone is too small for distance loading to matter. **From M8**, when the zone grows: loaded within 2 km of the camera and unloaded beyond 4 km (the gap prevents loading and unloading repeatedly at the boundary), with two levels of detail: full detail within 800 m, and a version with about a quarter of the triangles beyond that (Blender's Decimate modifier or `gltf-transform simplify` makes it in minutes; the loader is the real work).
 - **Trees (M7):** one low-poly mesh per species (≤ 150 triangles), drawn as instances, only within 600 m of the camera, at most 2,000 at once.
-- **Vehicles:** only the followed vehicle (and, if built in M7, its 3D ghost) is a 3D model. Other vehicles stay as the existing 2D circles.
+- **Vehicles:** only the followed vehicle is a 3D model. Other vehicles stay as the existing 2D circles.
+- **Warm-up:** each model is drawn once off screen at load. On both phones the only long frame in a 10-minute run (196-203 ms) came when the 20,000-triangle test model first appeared, which is the cost of its first upload to the GPU [V: S3].
 - **Corridor prefetch (V1, own tiles only):** when a trip is chosen, the service worker downloads the tiles covering a 300 m band along the remaining route at the follow zoom levels, so they are available in tunnels. This reads **only our own PMTiles**, never OpenFreeMap. OpenFreeMap's terms forbid collecting data "in automated ways". Their one exception is a download the user starts, of at most 3,000 tiles and 50 MB, with at most 4 parallel requests and a User-Agent naming the app [V: OpenFreeMap terms, updated 2026-11-24]. A web app cannot meet it, because browsers do not let a page set its own User-Agent. **In the MVP, OpenFreeMap tiles are cached only as the rider views them**, through the browser and service worker cache; nothing is fetched ahead.
 
 ### 5.3 Caching
@@ -391,7 +401,8 @@ The app measures the average frame time over 5 seconds and drops one tier when i
 
 No calendar dates: the owner builds at his own pace. Sizes are relative (S, M, L); the person-day figures below are rough estimates from the plan's content, not measurements [A]. The Blender work is the least certain; after S6, recalibrate the Story Bridge estimate from the real time spent on the Wheel.
 
-### Phase 0 — Spikes. Go/no-go before M6 (about 6-10 person-days)
+### Phase 0 — Spikes. Go/no-go before M6 (about 6-10 person-days) — **done 2026-11-29: GO**
+All six passed, S5 only with its fallback and S2 with changes to the estimator; this plan was corrected from the results the same day. The numbers are in the roadmap.
 | Spike | Question | Go if |
 | --- | --- | --- |
 | S1 Shapes on the server | What does keeping `shape_id` per trip cost on Render (memory and wake time)? | ≤ 30 MB extra and ≤ 3 s extra wake time |
@@ -428,14 +439,14 @@ Like a game studio's vertical slice: one river route built close to finished qua
 - With the pack's `version` set to an old value, the overlay shows "route shapes outdated", the vehicle still shows at its reported positions, and the daily smoke check fails.
 - After two pushes to `main` in a row, `shapes.json`, `landmarks/manifest.json` and `replay.html` all still answer 200 on GitHub Pages.
 - Ride on the main app shows no Content Security Policy errors in the console; `shapes.json` and the `.glb` files load with 200; `backend/tests/test_security.py` is updated and passes.
-- The README opens with the demo video, the Replay link and three measured numbers (position error, iPhone 13 Pro frame rate, the 6-36 s lag against the 90 s limit).
+- The README opens with the demo video, the Replay link and three measured numbers (position error, iPhone 13 Pro frame rate, the 26-56 s report lag against the 90 s limit).
 
 **Sub-milestones: one pull request each.** M6 is built in five vertical steps, never in one go. Each step ends with its tests passing, a commit and a pull request, and the next step starts in a fresh session that reads this plan as its specification. Each step can be demonstrated on its own.
 
 | Step | Contents | Done when | Estimate (person-days) [A] |
 | --- | --- | --- | --- |
-| **M6.1 Backend and data pipeline** | Keep `shape_id` per trip; extend `GET /api/v1/trips/{trip_id}` with `vehicle`, stop `lat`/`lon`, `shape_id` and `static_version` (§4.5); widen the Content Security Policy for GitHub Pages and update `backend/tests/test_security.py`; the shape packing script; the single `.github/workflows/pages.yml` (§4.8); the version step in `smoke.yml` (§3.3) | Backend tests and OpenAPI types updated, `null` never `0` for the new fields; `shapes.json` answers 200 on GitHub Pages after two pushes in a row; the smoke check fails when the pack's version is set to an old value | 3-4 |
-| **M6.2 Pure logic** | The data-source interface with live and replay implementations (§4.2); the position estimator with `s`, `s_ghost` and the three data states (§4.4); trip progress; the window-side guide logic (§4.7). TypeScript with no rendering | The estimator replay on S2's recordings meets the §1.6 position targets (or the targets are reset with the owner); all §4.7 guide tests and the alert-threshold tests pass | 4-6 |
+| **M6.1 Backend and data pipeline** | Keep `shape_id` per trip (fold in S1's change, draft PR #7); extend `GET /api/v1/trips/{trip_id}` with `vehicle`, stop `lat`/`lon`, `shape_id` and `static_version` (§4.5); widen the Content Security Policy for GitHub Pages and update `backend/tests/test_security.py`; the shape packing script; the single `.github/workflows/pages.yml` (§4.8); the version step in `smoke.yml` (§3.3) | Backend tests and OpenAPI types updated, `null` never `0` for the new fields; `shapes.json` answers 200 on GitHub Pages after two pushes in a row; the smoke check fails when the pack's version is set to an old value | 3-4 |
+| **M6.2 Pure logic** | Built from S2's TypeScript prototype and its tests (draft PR #8), with S2's recordings as replay data: the data-source interface with live and replay implementations (§4.2); the position estimator with `s`, `s_ghost` and the three data states (§4.4); trip progress; the window-side guide logic (§4.7). TypeScript with no rendering | The estimator replay on S2's recordings meets the §1.6 position targets (or the targets are reset with the owner); all §4.7 guide tests and the alert-threshold tests pass | 4-6 |
 | **M6.3 3D scene** | MapLibre extrusions and the three.js custom layer; the camera rig; the **Ride** buttons in the map's vehicle details and the Routes view (§1.3); the vehicle model; the Wheel of Brisbane from S6, with its footprint hidden (S5) | A followed CityCat moves smoothly through the zone on a replay; iPhone 13 Pro holds ≥ 30 fps for 10 minutes; no footprint shows through the Wheel | 3-5 |
 | **M6.4 Overlay and second landmark** | Large LIVE / ESTIMATED / STALE label with vehicle transparency; ETA range bar; on-time track bar; destination stop and banners; window-side card; the Story Bridge model and its manifest `span`. Fixed daytime light, colours from the art style board's day palette | On a replay the Wheel card says right downstream and left upstream, and the bridge card goes ahead → overhead → gone; the states read clearly in a screen recording on a phone | 6-11 (Story Bridge is the least certain part) |
 | **M6.5 Replay page and real ride** | The `replay.html` entry with 1× / 4× playback and the REPLAY label (§4.8); Wake Lock in the Safari tab; measurements; one real downstream CityCat ride; the demo video; the README | Every remaining M6 "Done when" item above is met; measurements are written in the roadmap | 3-4 |
@@ -462,7 +473,8 @@ The signal-loss section has to be cut: a vehicle becomes ESTIMATED only after 90
 
 | Risk | Mitigation |
 | --- | --- |
-| Vehicle reports lag 6-36 s and some are hours old [V] | Estimator treats reports older than 90 s as not live; data states shown to the rider |
+| Vehicle reports lag 18-56 s (median 26 s), change about every 30 s per vehicle, and some are hours old [V: S2] | Estimator treats reports older than 90 s as not live; data states shown to the rider |
+| Vehicles attached to their next trip while still driving there or at a layover | Reports more than 150 m (bus) or 250 m (ferry) from the route are ignored (§4.4) |
 | Trips without a live vehicle (about one in ten in the M2.5 measurement [V]) | Follow on predictions alone in the Estimated state, and say so |
 | Cold start of the free host (23 s to first answer, 35 s to live data [V]) | The Replay page never touches Render; the live app shows the existing waking-up state |
 | The shape pack falls behind TransLink's schedule | Version check, overlay note, daily smoke failure, replays carry their own shape (§3.3) |
@@ -486,13 +498,12 @@ The signal-loss section has to be cut: a vehicle becomes ESTIMATED only after 90
 | Alert sound and arrival summary | M7 | Silent video cannot play a sound; a 60-second clip never reaches the arrival |
 | The Star Brisbane | M7 | Least recognisable in low-poly, most footprints, hardest first model; about 4-8 person-days |
 | Bus tuning and bus as a gate | M7, with trains | Buses among CBD buildings need extra camera work; the CityCat route has both landmarks and an open view |
-| 3D ghost vehicle | M7, only if S2 justifies it | Too small or off screen in the common cases (§1.5); the track bar replaces it |
+| 3D ghost vehicle | Not built | S2 measured it overlapping the vehicle, hidden under the overlay or under 5 px most of the time (§1.5); the track bar replaces it |
 | Window-side guide | Moved **into** M6 from M7 | The strongest silent-video feature, and its landmarks were already in M6 |
 
 ### M7 — V1: Brisbane character and offline (L)
 **Scope:**
 - **Moved from M6:** installable PWA (manifest, Workbox service worker, the caching in §5.3, home-screen install and 7-day storage tests on iOS 18.4 or later); "Near me" with the on-device stop list and `/stops/{id}/arrivals`; sun and lighting synced to Brisbane time; alert sound and arrival summary; quality tiers Medium and Low; the 6-hourly automatic shape and stop pipeline; The Star Brisbane; bus tuning, with buses joining the done criteria.
-- **3D ghost vehicle, only if S2 justifies it**, with a fixed-size "on time" label, an off-screen arrow with the delay, and a translucent overlay when the vehicle runs early.
 - Own vector tiles for the zone: landmark footprints removed, trees, heights filled from levels.
 - Terrain from the LiDAR DEM (Kangaroo Point cliffs, river banks).
 - Corridor prefetch for tunnels, from our own tiles only (§5.2).
