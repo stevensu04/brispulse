@@ -54,9 +54,15 @@ jobs:
         working-directory: backend
         run: uv run python -m brispulse.tools.build_shape_pack --out ../dist-pages/shapes.json
 
-      # Added by later Ride Mode steps, into the same dist-pages/ folder:
-      # - M6.4: landmarks/ (the .glb models and landmarks/manifest.json), copied from the
-      #   repository.
+      - name: Landmark models and manifest (landmarks/)
+        # The owner's Blender models (.glb) and landmarks/manifest.json, as committed. The
+        # Ride view loads them from here (Ride Mode design §3.5, §4.8).
+        run: |
+          mkdir -p dist-pages/landmarks
+          cp landmarks/manifest.json landmarks/*.glb dist-pages/landmarks/
+          python3 -c "import json; m = json.load(open('dist-pages/landmarks/manifest.json')); [open('dist-pages/landmarks/' + model['file'], 'rb').close() for lm in m['landmarks'] for model in lm['models'] if 'placeholderBox' not in model]"
+
+      # Added by a later Ride Mode step, into the same dist-pages/ folder:
       # - M6.5: npm ci and the replay build (frontend/replay.html, base "/brispulse/") into
       #   dist-pages/, and replays/ (recorded trips), copied from the repository.
 
@@ -70,16 +76,22 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-      - name: shapes.json answers on GitHub Pages
+      - name: shapes.json and the landmarks answer on GitHub Pages
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            if curl -fsS -o /dev/null "${PAGE_URL%/}/shapes.json"; then
-              echo "shapes.json answers 200 at ${PAGE_URL%/}/shapes.json"
-              exit 0
+          for path in shapes.json landmarks/manifest.json landmarks/wheel-of-brisbane.glb; do
+            ok=""
+            for attempt in 1 2 3 4 5 6 7 8 9 10; do
+              if curl -fsS -o /dev/null "${PAGE_URL%/}/$path"; then
+                echo "$path answers 200 at ${PAGE_URL%/}/$path"
+                ok=1
+                break
+              fi
+              sleep 15
+            done
+            if [ -z "$ok" ]; then
+              echo "::error::$path did not answer 200 on GitHub Pages after the deploy"
+              exit 1
             fi
-            sleep 15
           done
-          echo "::error::shapes.json did not answer 200 on GitHub Pages after the deploy"
-          exit 1

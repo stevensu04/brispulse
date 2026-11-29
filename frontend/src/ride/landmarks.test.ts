@@ -49,12 +49,37 @@ describe("the landmark manifest", () => {
 
   it("refuses a manifest the guide could not use", () => {
     expect(() => parseManifest({ format: "nope", landmarks: [] })).toThrow();
-    const base = { id: "x", name: "X", description: "d", osm: { type: "node", id: 1 }, model: null };
+    const base = { id: "x", name: "X", description: "d", osm: { type: "node", id: 1 }, models: [] };
     expect(() => parseManifest({ format: "brispulse-landmarks/1", attribution: "", landmarks: [{ ...base, kind: "point" }] })).toThrow();
     expect(() => parseManifest({ format: "brispulse-landmarks/1", attribution: "", landmarks: [{ ...base, kind: "line", span: [{ lat: 0, lon: 0 }] }] })).toThrow();
     expect(() =>
       parseManifest({ format: "brispulse-landmarks/1", attribution: "", landmarks: [{ ...base, kind: "point", position: { lat: 0, lon: 0 } }, { ...base, kind: "point", position: { lat: 0, lon: 0 } }] }),
     ).toThrow();
+  });
+});
+
+describe("landmark models in the manifest (§3.5)", () => {
+  it("places the Wheel at its OSM node, turned to face the river, with its pavilion beside it", () => {
+    const wheel = manifest.landmarks.find((l) => l.id === WHEEL);
+    expect(wheel?.models.map((m) => m.id)).toEqual(["wheel", "wheel-pavilion"]);
+    const [model, pavilion] = wheel!.models;
+    expect(model).toMatchObject({ file: "wheel-of-brisbane.glb", anchor: { lat: -27.4753229, lon: 153.0208953 }, scale: 1 });
+    expect(model!.rotation).toBeCloseTo(233.1); // face (+Z) at about 53°, as placed in spike S3
+    expect(pavilion).toMatchObject({ file: "wheel-pavilion.glb", anchor: { lat: -27.4752704, lon: 153.0208902 }, rotation: 0 });
+    // Every model covers its footprints: no IDs are hidden (§3.4, spike S5).
+    expect(wheel!.models.every((m) => m.hideFootprints.length === 0)).toBe(true);
+  });
+
+  it("refuses a model without a .glb file or an anchor", () => {
+    const base = { id: "x", name: "X", description: "d", osm: { type: "node", id: 1 }, kind: "point", position: { lat: 0, lon: 0 } };
+    const model = { id: "m", file: "m.glb", anchor: { lat: 0, lon: 0 }, elevation: 0, rotation: 0, scale: 1, hideFootprints: [] };
+    const parse = (models: unknown) => parseManifest({ format: "brispulse-landmarks/1", attribution: "", landmarks: [{ ...base, models }] });
+    expect(parse([model]).landmarks[0]?.models).toHaveLength(1);
+    expect(() => parse(null)).toThrow();
+    expect(() => parse([{ ...model, file: "../m.glb" }])).toThrow();
+    expect(() => parse([{ ...model, anchor: undefined }])).toThrow();
+    expect(() => parse([{ ...model, scale: 0 }])).toThrow();
+    expect(() => parse([{ ...model, placeholderBox: { eastWest: 1 } }])).toThrow();
   });
 });
 
