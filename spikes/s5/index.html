@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spike S5: landmark footprints</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css">
+<style>
+  html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, sans-serif; background: #f4f4f2; }
+  #map { position: absolute; inset: 0; }
+  #panel {
+    position: absolute; top: 8px; left: 8px; max-width: 380px; max-height: calc(100% - 16px);
+    overflow: auto; background: rgba(255,255,255,.94); border-radius: 6px; padding: 8px 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+  #panel h1 { font-size: 14px; margin: 0 0 4px; }
+  #panel code { font-size: 12px; }
+  #panel table { border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+  #panel td, #panel th { padding: 1px 5px; text-align: left; }
+  .no { color: #c62828; font-weight: 600; }
+  .yes { color: #2e7d32; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1 id="title">Spike S5</h1>
+  <div id="state"></div>
+  <div id="details"></div>
+</div>
+<script type="module">
+// Spike S5 (BRISPULSE-RIDE-MODE-DESIGN.md §3.4, §3.5, §6 Phase 0): can landmark footprints
+// be hidden from OpenFreeMap's building extrusions by feature ID?
+//
+// URL parameters:
+//   view=wheel|bridge     camera preset and landmark to analyse (default wheel)
+//   hide=0|1              apply the "footprints to hide" ID filter (default 1)
+//   ids=1,2,3             override the hidden tile feature IDs
+//   mark=1 | mark=a,b     paint the hidden IDs (or the given IDs) red, with a flat red outline
+//   parts=0               turn off the overlay of footprint parts under the landmark
+//   pitch, bearing, zoom, lng, lat   override the preset camera
+//   panel=0               hide the debug panel
+//
+// Only normal map viewing: every query below reads tiles the map has already loaded.
+import * as maplibregl from "https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs";
+
+// A module worker cannot be started from another origin, so load it as a blob.
+const workerSrc = await (await fetch("https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl-worker.mjs")).text();
+maplibregl.setWorkerUrl(URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" })));
+
+// The "footprints to hide" this spike found hideable by ID (see REPORT.md).
+const MANIFEST_HIDE = [5895336052]; // OSM way 589533605, "The Wheel of Brisbane Ticket Office"
+
+// Landmarks, from OpenStreetMap.
+const WHEEL = [153.0208953, -27.4753229]; // node 2512789117, attraction=big_wheel
+const WHEEL_REACH_M = 30.7;               // half-diagonal of the 59 x 17 m base: covered at any rotation
+const STORY = {                           // man_made=bridge outlines named "Story Bridge"
+  507264554: [[153.0356603,-27.4657069],[153.0355563,-27.4617111],[153.0355686,-27.4617109],[153.0356414,-27.4617094],[153.0357364,-27.4617074],[153.0358095,-27.4617059],[153.0358297,-27.4617055],[153.0359346,-27.4657012],[153.035908,-27.4657018],[153.0358451,-27.4657031],[153.0357552,-27.4657049],[153.0356781,-27.4657065],[153.0356603,-27.4657069]],
+  502370129: [[153.0359346,-27.4657012],[153.0359244,-27.465762],[153.0359511,-27.4661981],[153.035966,-27.4666894],[153.0359763,-27.4671726],[153.0359849,-27.4673354],[153.0359944,-27.4676963],[153.0360007,-27.4680525],[153.0360117,-27.4683918],[153.036017,-27.4685255],[153.0360228,-27.468673],[153.0360275,-27.4687704],[153.0360286,-27.468804],[153.0360385,-27.4690939],[153.0360306,-27.4694858],[153.0360061,-27.4698323],[153.0359227,-27.4703529],[153.0358932,-27.4705432],[153.0358896,-27.4706428],[153.0358595,-27.4706394],[153.0357958,-27.4706339],[153.0356937,-27.4706195],[153.0356521,-27.4706126],[153.035598,-27.4706037],[153.0356138,-27.4705078],[153.0356471,-27.4702993],[153.0357259,-27.4698264],[153.0357688,-27.4690747],[153.0357539,-27.4685369],[153.0357368,-27.4680454],[153.0357138,-27.4673088],[153.0357038,-27.4669878],[153.0356793,-27.4657709],[153.035662,-27.4657266],[153.0356603,-27.4657069],[153.0356781,-27.4657065],[153.0357552,-27.4657049],[153.0358451,-27.4657031],[153.035908,-27.4657018],[153.0359346,-27.4657012]],
+};
+
+const VIEWS = {
+  wheel:  { center: [153.02085, -27.47525], zoom: 19, pitch: 45, bearing: -30 },
+  bridge: { center: [153.0358, -27.4662], zoom: 16.2, pitch: 50, bearing: 160 },
+};
+
+const q = new URLSearchParams(location.search);
+const viewName = q.get("view") === "bridge" ? "bridge" : "wheel";
+const hide = q.get("hide") !== "0";
+const ids = q.has("ids") ? q.get("ids").split(",").filter(Boolean).map(Number) : MANIFEST_HIDE;
+const mark = !q.has("mark") ? [] : q.get("mark") === "1" ? ids : q.get("mark").split(",").filter(Boolean).map(Number);
+const showParts = q.get("parts") !== "0";
+const cam = { ...VIEWS[viewName] };
+for (const k of ["pitch", "bearing", "zoom"]) if (q.has(k)) cam[k] = Number(q.get(k));
+if (q.has("lng") && q.has("lat")) cam.center = [Number(q.get("lng")), Number(q.get("lat"))];
+if (q.get("panel") === "0") document.getElementById("panel").style.display = "none";
+
+const hideFilter = ["!", ["in", ["id"], ["literal", ids]]];
+const heightColour = ["interpolate", ["linear"], ["get", "render_height"], 0, "#d9d9d6", 60, "#f2f2ef", 150, "#ffffff"];
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/positron",
+  ...cam,
+  canvasContextAttributes: { preserveDrawingBuffer: true },
+});
+window.map = map;
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
+
+// ---- local-metre geometry helpers -------------------------------------------------------
+const mPerDegX = (lat) => 111320 * Math.cos((lat * Math.PI) / 180);
+const M_PER_DEG_Y = 110574;
+const toLocal = (o) => ([x, y]) => [(x - o[0]) * mPerDegX(o[1]), (y - o[1]) * M_PER_DEG_Y];
+function inside(p, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function bbox(r) {
+  const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+// Overlap area in m², sampled on a 1 m grid (enough to tell a sliver from a real overlap).
+function overlapM2(r, zones) {
+  const [x0, y0, x1, y1] = bbox(r);
+  let n = 0;
+  for (let x = Math.floor(x0); x <= x1; x++) for (let y = Math.floor(y0); y <= y1; y++) {
+    const p = [x + 0.5, y + 0.5];
+    if (inside(p, r) && zones.some((z) => inside(p, z))) n++;
+  }
+  return n;
+}
+const circle = (r, n = 64) => Array.from({ length: n + 1 }, (_, i) => [r * Math.cos((2 * Math.PI * i) / n), r * Math.sin((2 * Math.PI * i) / n)]);
+const fromLocal = (o) => ([x, y]) => [o[0] + x / mPerDegX(o[1]), o[1] + y / M_PER_DEG_Y];
+
+// Footprint parts (single polygons, even inside a merged MultiPolygon) under the landmark.
+function analyse(srcName) {
+  const origin = viewName === "wheel" ? WHEEL : [153.0358, -27.4662];
+  const L = toLocal(origin);
+  const zones = viewName === "wheel" ? [circle(WHEEL_REACH_M)] : Object.values(STORY).map((r) => r.map(L));
+  const partsPerId = new Map();
+  const found = new Map();
+  for (const f of map.querySourceFeatures(srcName, { sourceLayer: "building" })) {
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const keys = partsPerId.get(f.id) ?? new Set();
+    polys.forEach((p) => keys.add(p[0].slice(0, 3).map((c) => c.map((v) => v.toFixed(5))).join()));
+    partsPerId.set(f.id, keys);
+    polys.forEach((p) => {
+      const r = p[0].map(L);
+      const a = overlapM2(r, zones);
+      if (!a) return;
+      const key = `${f.id}:${p[0][0].map((v) => v.toFixed(5))}`;
+      if (!found.has(key)) found.set(key, { id: f.id, h: f.properties.render_height, overlap: a, ring: p[0] });
+    });
+  }
+  const rows = [...found.values()].map((x) => ({ ...x, idParts: partsPerId.get(x.id).size, hideable: partsPerId.get(x.id).size === 1 }));
+  rows.sort((a, b) => b.overlap - a.overlap);
+  const zoneGeo = zones.map((z) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [z.map(fromLocal(origin))] } }));
+  return { rows, zoneGeo };
+}
+
+map.on("load", () => {
+  const style = map.getStyle();
+  const srcName = Object.keys(style.sources).find((s) => style.sources[s].type === "vector");
+  // The same filter goes on the basemap's own 2D building layer, so no flat footprint is left.
+  const baseBuildingLayers = style.layers.filter((l) => l["source-layer"] === "building");
+  if (hide) for (const l of baseBuildingLayers) map.setFilter(l.id, l.filter ? ["all", l.filter, hideFilter] : hideFilter);
+  const firstSymbol = style.layers.find((l) => l.type === "symbol")?.id;
+
+  map.addLayer({
+    id: "s5-buildings-3d", type: "fill-extrusion", source: srcName, "source-layer": "building", minzoom: 13,
+    ...(hide ? { filter: hideFilter } : {}),
+    paint: {
+      "fill-extrusion-color": mark.length ? ["case", ["in", ["id"], ["literal", mark]], "#e0362c", heightColour] : heightColour,
+      "fill-extrusion-height": ["get", "render_height"],
+      "fill-extrusion-base": ["get", "render_min_height"],
+      "fill-extrusion-opacity": 0.92,
+    },
+  }, firstSymbol);
+  if (mark.length) {
+    // A flat outline too, so zero-height footprints (the ticket office) show.
+    map.addLayer({
+      id: "s5-mark-outline", type: "line", source: srcName, "source-layer": "building",
+      filter: ["all", ["in", ["id"], ["literal", mark]], ...(hide ? [hideFilter] : [])],
+      paint: { "line-color": "#e0362c", "line-width": 2 },
+    }, firstSymbol);
+  }
+  const empty = { type: "FeatureCollection", features: [] };
+  map.addSource("s5-zone", { type: "geojson", data: empty });
+  map.addSource("s5-parts", { type: "geojson", data: empty });
+  map.addLayer({ id: "s5-zone", type: "line", source: "s5-zone", paint: { "line-color": "#1f6feb", "line-width": 2, "line-dasharray": [2, 1] } });
+  map.addLayer({ id: "s5-parts", type: "line", source: "s5-parts", paint: { "line-color": ["case", ["get", "hideable"], "#2e7d32", "#ff6d00"], "line-width": 3 } });
+  map.addSource("s5-anchor", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: WHEEL } } });
+  map.addLayer({ id: "s5-anchor", type: "circle", source: "s5-anchor", paint: { "circle-radius": 4, "circle-color": "#1f6feb", "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
+
+  window.s5 = { srcName, ids, hide, analyse: () => analyse(srcName) };
+  document.getElementById("title").textContent = `Spike S5 — ${viewName}, ID filter ${hide ? "ON" : "OFF"}`;
+  document.getElementById("state").innerHTML =
+    `hidden IDs: <code>${hide ? ids.join(", ") || "(none)" : "(filter off)"}</code><br>` +
+    (showParts ? `<small>blue dashed: ${viewName === "wheel" ? "reach of the Wheel's 59 × 17 m base at any rotation" : "OSM Story Bridge outlines"}; ` +
+      `outlined: footprint parts inside it (<span class="yes">green</span> = own ID, <span class="no">orange</span> = part of a merged feature)</small>` : "");
+
+  if (!showParts) return;
+  let done = false;
+  map.on("idle", () => {
+    if (done) return;
+    done = true;
+    const { rows, zoneGeo } = analyse(srcName);
+    window.s5.rows = rows;
+    map.getSource("s5-zone").setData({ type: "FeatureCollection", features: zoneGeo });
+    map.getSource("s5-parts").setData({ type: "FeatureCollection", features: rows.map((r) => ({
+      type: "Feature", properties: { hideable: r.hideable }, geometry: { type: "Polygon", coordinates: [r.ring] } })) });
+    document.getElementById("details").innerHTML =
+      `<table><tr><th>tile ID</th><th>h (m)</th><th>overlap m²</th><th>parts with this ID</th><th>hide by ID?</th></tr>` +
+      rows.map((r) => `<tr><td>${r.id}</td><td>${r.h}</td><td>${r.overlap}</td><td>${r.idParts}</td>` +
+        `<td class="${r.hideable ? "yes" : "no"}">${r.hideable ? "yes" : "no"}</td></tr>`).join("") + `</table>`;
+  });
+});
+
+map.on("click", (e) => {
+  const f = map.queryRenderedFeatures(e.point, { layers: ["s5-buildings-3d"] })[0];
+  if (!f) return;
+  new maplibregl.Popup().setLngLat(e.lngLat)
+    .setHTML(`<b>id ${f.id}</b><br><code>${JSON.stringify(f.properties)}</code>`)
+    .addTo(map);
+});
+</script>
+</body>
+</html>
