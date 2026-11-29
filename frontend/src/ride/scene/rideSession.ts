@@ -1,0 +1,263 @@
+// One ride, wired together (design plan §4.3): the data loop feeds the estimator from a
+// data source (live or replay); the frame loop reads the estimate for "now", moves the
+// camera rig and the vehicle, and lets MapLibre draw. Kept out of React so the frame
+// loop never waits on a render.
+
+import { Estimator } from "../estimator";
+import { type LatLon, Polyline } from "../geo";
+import { parseManifest } from "../landmarks";
+import { type ShapeCheck, type ShapePack, resolveShape } from "../shapes";
+import type { Mode, TripSnapshot } from "../snapshot";
+import type { SourceStatus, TripDataSource } from "../source";
+import { CameraRig, DistanceSmoother, type RigTarget } from "./cameraRig";
+import { LANDMARKS_BASE, SHAPES_URL } from "./config";
+import { hiddenFootprints, loadLandmarkModels } from "./landmarkModels";
+import { localBearing, toLocal } from "./localFrame";
+import { type Tier, TierMonitor, type TierReason } from "./qualityTier";
+import { NoWebGLError, RideScene, type SceneStats, type VehiclePose } from "./rideScene";
+
+/** The vehicle faces along the route between these distances behind and ahead (m). */
+const HEADING_CHORD_M = 20;
+/** The camera looks along the route this far ahead (§4.3: `tangent(s + 40 m)`). */
+const LOOK_AHEAD_M = 40;
+
+export interface RideState {
+  source: SourceStatus;
+  /** Route number and headsign once the first snapshot arrives. */
+  title: string | null;
+  /** `ok` / `unverified` snap to the route; anything else shows reported positions. */
+  shape: ShapeCheck["status"] | "pending";
+  tier: Tier;
+  tierReason: TierReason | null;
+  /** Set when the map cannot be drawn at all. */
+  fatal: string | null;
+  /** A replay's "REPLAY · recorded <date>" (and speed), shown at all times. */
+  replayLabel: string | null;
+}
+
+export interface FrameStats {
+  /** Average frame time over the last second, ms. */
+  frameMs: number;
+  fps: number;
+  scene: SceneStats | null;
+}
+
+export interface RideSessionOptions {
+  container: HTMLElement;
+  source: TripDataSource;
+  /** A replay's own shape (it never depends on the pack, §3.3). */
+  shape?: LatLon[];
+  replayLabel?: string | null;
+  /** Known up front for a replay; a live ride learns it from the first snapshot. */
+  mode?: Mode;
+  forceTier?: Tier | null;
+}
+
+type Listener = () => void;
+
+async function fetchJson(url: string): Promise<unknown> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response.json();
+}
+
+export class RideSession {
+  private readonly source: TripDataSource;
+  private scene: RideScene | null = null;
+  private readonly rig = new CameraRig();
+  private readonly smoother = new DistanceSmoother();
+  private readonly monitor = new TierMonitor();
+  private estimator: Estimator | null = null;
+  private shapeLine: Polyline | null = null;
+  private readonly pending: TripSnapshot[] = [];
+  private pack: Promise<ShapePack | null> | null = null;
+  private latestReport: { point: LatLon; heading: number | null } | null = null;
+  private state: RideState;
+  private readonly listeners = new Set<Listener>();
+  private unsubscribe: (() => void) | null = null;
+  private frame: number | null = null;
+  private lastFrameAt: number | null = null;
+  private readonly frameTimes: number[] = [];
+  private readonly forceTier: Tier | null;
+  private stopped = false;
+
+  constructor(private readonly options: RideSessionOptions) {
+    this.source = options.source;
+    this.forceTier = options.forceTier ?? null;
+    this.state = {
+      source: this.source.status(),
+      title: null,
+      shape: "pending",
+      tier: this.forceTier ?? "high",
+      tierReason: this.forceTier === "2d" ? "forced" : null,
+      fatal: null,
+      replayLabel: options.replayLabel ?? null,
+    };
+  }
+
+  /** The state for the overlay; a new object whenever something changes. */
+  getState = (): RideState => this.state;
+
+  subscribe = (listener: Listener): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  start(): void {
+    try {
+      this.scene = new RideScene({
+        container: this.options.container,
+        forceTier: this.forceTier,
+        onTierChange: (tier, reason) => this.setState({ tier, tierReason: reason }),
+      });
+    } catch (error) {
+      const message = error instanceof NoWebGLError ? error.message : "The map could not start.";
+      console.error(message, error);
+      this.setState({ fatal: message });
+      return;
+    }
+    if (this.options.mode) this.scene.setVehicleMode(this.options.mode);
+    if (this.options.shape) this.useShape(new Polyline(this.options.shape), "ok");
+    else this.pack = fetchJson(SHAPES_URL).then(
+      (json) => json as ShapePack,
+      (error) => {
+        console.warn("shapes.json could not be loaded:", error);
+        return null;
+      },
+    );
+    void this.loadLandmarks();
+    this.unsubscribe = this.source.subscribe((event) => {
+      if (event.type === "status") this.setState({ source: event.status });
+      else this.onSnapshot(event.snapshot);
+    });
+    this.source.start();
+    this.frame = requestAnimationFrame(this.tick);
+  }
+
+  stop(): void {
+    this.stopped = true;
+    this.unsubscribe?.();
+    this.source.stop();
+    if (this.frame !== null) cancelAnimationFrame(this.frame);
+    this.scene?.destroy();
+    this.scene = null;
+  }
+
+  frameStats(): FrameStats {
+    const n = this.frameTimes.length;
+    const mean = n > 0 ? this.frameTimes.reduce((a, b) => a + b, 0) / n : 0;
+    return { frameMs: mean, fps: mean > 0 ? 1000 / mean : 0, scene: this.scene?.stats() ?? null };
+  }
+
+  private setState(patch: Partial<RideState>): void {
+    this.state = { ...this.state, ...patch };
+    for (const listener of [...this.listeners]) listener();
+  }
+
+  private async loadLandmarks(): Promise<void> {
+    try {
+      const manifest = parseManifest(await fetchJson(`${LANDMARKS_BASE}manifest.json`));
+      const models = await loadLandmarkModels(manifest, LANDMARKS_BASE);
+      if (!this.stopped) this.scene?.setModels(models, hiddenFootprints(manifest));
+    } catch (error) {
+      console.warn("landmarks could not be loaded; riding without them:", error);
+    }
+  }
+
+  private onSnapshot(snapshot: TripSnapshot): void {
+    if (this.state.title === null) {
+      const title = [snapshot.routeShortName, snapshot.headsign ? `to ${snapshot.headsign}` : null]
+        .filter(Boolean)
+        .join(" · ");
+      this.setState({ title: title || null });
+      this.scene?.setVehicleMode(snapshot.mode);
+    }
+    if (snapshot.vehicle) this.noteReport(snapshot.vehicle);
+    if (this.estimator) {
+      this.estimator.ingest(snapshot);
+      return;
+    }
+    this.pending.push(snapshot);
+    if (this.state.shape === "pending" && this.pack && this.pending.length === 1) void this.resolveLiveShape(snapshot);
+  }
+
+  /** Live rides: the trip's shape from the pack, checked against its version (§3.3). */
+  private async resolveLiveShape(first: TripSnapshot): Promise<void> {
+    const pack = await this.pack;
+    if (this.stopped) return;
+    const check = resolveShape(pack, first.shapeId, first.staticVersion);
+    if (check.shape) this.useShape(check.shape, check.status);
+    else {
+      console.warn(`route shapes outdated (${check.status}): showing reported positions without snapping`);
+      this.setState({ shape: check.status });
+    }
+  }
+
+  private useShape(shape: Polyline, status: ShapeCheck["status"]): void {
+    this.shapeLine = shape;
+    const mode = this.options.mode ?? this.pending[0]?.mode ?? "ferry";
+    this.estimator = new Estimator(shape, mode);
+    for (const snapshot of this.pending.splice(0)) this.estimator.ingest(snapshot);
+    const points: LatLon[] = [];
+    const step = Math.max(10, shape.length / 2000);
+    for (let s = 0; s < shape.length; s += step) points.push(shape.pointAt(s));
+    points.push(shape.pointAt(shape.length));
+    this.scene?.setRoute(points);
+    this.setState({ shape: status });
+  }
+
+  /** Without a shape, the vehicle stands at its last reported position, facing its last move. */
+  private noteReport(vehicle: { lat: number; lon: number }): void {
+    const point = { lat: vehicle.lat, lon: vehicle.lon };
+    const previous = this.latestReport;
+    if (previous && previous.point.lat === point.lat && previous.point.lon === point.lon) return;
+    const heading = previous ? localBearing(toLocal(previous.point), toLocal(point)) : null;
+    this.latestReport = { point, heading };
+  }
+
+  private tick = (time: number): void => {
+    if (this.stopped) return;
+    this.frame = requestAnimationFrame(this.tick);
+    const dtMs = this.lastFrameAt === null ? 0 : time - this.lastFrameAt;
+    this.lastFrameAt = time;
+    if (dtMs > 0 && dtMs < 1000) {
+      this.frameTimes.push(dtMs);
+      if (this.frameTimes.length > 60) this.frameTimes.shift();
+    }
+    const scene = this.scene;
+    if (!scene) return;
+    if (scene.tier === "high" && this.forceTier !== "high" && !document.hidden && this.monitor.sample(time, dtMs)) {
+      console.warn("Frames are slower than 30 fps; switching the ride to 2D.");
+      scene.dropTo2d("slow");
+    }
+    const pose = this.pose(dtMs / 1000);
+    if (!pose) {
+      scene.update(null, null);
+      return;
+    }
+    const view = this.rig.update(pose.target, dtMs / 1000);
+    scene.update(view, pose.vehicle);
+  };
+
+  /** Where the vehicle is now, and what the camera should follow. */
+  private pose(dt: number): { vehicle: VehiclePose; target: RigTarget } | null {
+    const shape = this.shapeLine;
+    if (this.estimator && shape) {
+      const estimate = this.estimator.at(this.source.now());
+      if (estimate.s === null) return null;
+      const s = this.smoother.update(estimate.s, dt, estimate.speed);
+      const point = toLocal(shape.pointAt(s));
+      const heading = localBearing(toLocal(shape.pointAt(s - HEADING_CHORD_M)), toLocal(shape.pointAt(s + HEADING_CHORD_M)));
+      const ahead = shape.tangentAt(s + LOOK_AHEAD_M);
+      // tangentAt is [east, north]; the local frame's z points south.
+      const lookBearing = localBearing({ x: 0, z: 0 }, { x: ahead[0], z: -ahead[1] });
+      return { vehicle: { point, heading }, target: { point, lookBearing, speed: this.smoother.speed } };
+    }
+    if (this.state.shape !== "pending" && this.latestReport) {
+      const point = toLocal(this.latestReport.point);
+      const heading = this.latestReport.heading ?? 0;
+      return { vehicle: { point, heading }, target: { point, lookBearing: heading, speed: null } };
+    }
+    return null;
+  }
+}

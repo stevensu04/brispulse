@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Navigation } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRoute, useRoutes } from "../api/hooks";
 import { DelayText } from "../components/Delay";
@@ -154,6 +154,7 @@ export function RouteDetail({ routeId }: { routeId: string }) {
                 <ul className="list" style={{ marginTop: 8 }}>
                   {sorted.map((trip) => (
                     <li key={trip.trip_id}>
+                      <div className="trip-row">
                       <button
                         type="button"
                         className="list-item"
@@ -171,6 +172,15 @@ export function RouteDetail({ routeId }: { routeId: string }) {
                         </span>
                         <DelayText seconds={trip.predicted_delay_s} limits={limits} />
                       </button>
+                      <a
+                        className="button trip-ride"
+                        href={href("ride", trip.trip_id)}
+                        aria-label={`Ride along to ${trip.headsign ?? "the trip's destination"}`}
+                      >
+                        <Navigation size={16} aria-hidden="true" />
+                        Ride
+                      </a>
+                      </div>
                       {tripId === trip.trip_id ? (
                         <div style={{ padding: "8px 12px 16px" }}>
                           <TripPanel tripId={trip.trip_id} showTitle={false} />

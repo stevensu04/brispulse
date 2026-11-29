@@ -2,6 +2,16 @@
 
 Notable project changes, newest first. Planning and research entries are included until application code exists.
 
+## 2026-11-30
+
+### Ride mode M6.3 — 3D scene (in review)
+- New **Ride** view: a 3D camera follows one vehicle along its route over white-box building extrusions in fixed daytime light. Open it with the new **Ride** button in the map's vehicle details or on a running trip under Routes.
+- The Wheel of Brisbane (the owner's Blender model) stands at South Bank, merged into one draw call and warmed up off screen at load; a placeholder box covers the canopies under it until the boarding pavilion model is added.
+- The followed CityCat is a low-poly model built in code; a bus ride shows a simple bus.
+- The view drops to a 2D map with the vehicle followed when the device is too slow, the 3D layer cannot start or the map tiles fail.
+- three.js loads only when a ride opens (169 kB gzipped); the rest of the app is unchanged in size.
+- The Pages workflow also publishes `landmarks/` (the models and their manifest).
+
 ## 2026-11-29
 
 ### Ride mode M6.1 — Backend and data pipeline (in review)

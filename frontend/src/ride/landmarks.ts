@@ -1,6 +1,6 @@
-// The landmark manifest and the window-side guide (design plan §4.7). The manifest
+// The landmark manifest and the window-side guide (design plan §3.5, §4.7). The manifest
 // lives in the repository's `landmarks/manifest.json`, published on GitHub Pages with
-// the models (M6.4); this file defines its type and the rules that turn the vehicle's
+// the models (M6.3); this file defines its type and the rules that turn the vehicle's
 // position into cards: left, right, ahead, overhead. The side is always computed from
 // the route and the landmark, never scripted.
 
@@ -15,8 +15,37 @@ interface LandmarkBase {
   description: string;
   /** Where the position came from. */
   osm: { type: "node" | "way"; id: number };
-  /** The model's path on GitHub Pages, once modelled (M6.3, M6.4). */
-  model: string | null;
+  /** The 3D models drawn for this landmark (§3.5); empty until it is modelled. */
+  models: LandmarkModel[];
+}
+
+/**
+ * One model of a landmark and where it stands (§3.5). A landmark may have several: the
+ * Wheel of Brisbane and the boarding pavilion that covers the footprints under it (§3.4).
+ */
+export interface LandmarkModel {
+  id: string;
+  /** The `.glb` file, relative to the manifest (both on GitHub Pages). */
+  file: string;
+  /** Where the model's origin (its ground anchor) stands. */
+  anchor: LatLon;
+  /** Ground height at the anchor, metres (0 in M6, which has no terrain). */
+  elevation: number;
+  /** Compass bearing the model's north (glTF -Z) faces, degrees clockwise from north. */
+  rotation: number;
+  /** 1 for a model made in metres. Never used to correct for web mercator (§3.7). */
+  scale: number;
+  /**
+   * OpenFreeMap building feature IDs to hide under the model. Usually empty: only a
+   * building that is a tile feature of its own can be hidden by ID, so models are made
+   * to cover the footprints under them instead (§3.4, spike S5).
+   */
+  hideFootprints: number[];
+  /**
+   * Until the `.glb` exists: a box of this size (metres) is drawn in its place, centred
+   * on the anchor, and the file is not requested. Remove it once the file is added.
+   */
+  placeholderBox?: { eastWest: number; northSouth: number; height: number };
 }
 
 /** A landmark seen from one side, such as the Wheel of Brisbane. */
@@ -50,6 +79,28 @@ function isLatLon(value: unknown): value is LatLon {
   );
 }
 
+function isNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function checkModel(landmarkId: string, model: Partial<LandmarkModel>): void {
+  const where = `${landmarkId}/${String(model.id)}`;
+  if (typeof model.id !== "string" || typeof model.file !== "string" || !/^[\w.-]+\.glb$/.test(model.file)) {
+    throw new Error(`${where}: a model needs an id and a .glb file name`);
+  }
+  if (!isLatLon(model.anchor)) throw new Error(`${where}: a model needs an anchor`);
+  if (!isNumber(model.elevation) || !isNumber(model.rotation) || !isNumber(model.scale) || model.scale <= 0) {
+    throw new Error(`${where}: elevation, rotation and a positive scale are required`);
+  }
+  if (!Array.isArray(model.hideFootprints) || !model.hideFootprints.every(isNumber)) {
+    throw new Error(`${where}: hideFootprints must be a list of feature IDs`);
+  }
+  const box = model.placeholderBox;
+  if (box !== undefined && !(isNumber(box.eastWest) && isNumber(box.northSouth) && isNumber(box.height))) {
+    throw new Error(`${where}: placeholderBox needs eastWest, northSouth and height`);
+  }
+}
+
 /** Checks a manifest read from JSON; throws on anything the guide could not use. */
 export function parseManifest(json: unknown): LandmarkManifest {
   const m = json as Partial<LandmarkManifest> | null;
@@ -66,6 +117,8 @@ export function parseManifest(json: unknown): LandmarkManifest {
       throw new Error(`${lm.id}: a line landmark needs a span of two points`);
     }
     if (lm.kind !== "point" && lm.kind !== "line") throw new Error(`${lm.id}: unknown kind`);
+    if (!Array.isArray(lm.models)) throw new Error(`${lm.id}: models must be a list`);
+    for (const model of lm.models) checkModel(lm.id, model);
   }
   return m as LandmarkManifest;
 }
