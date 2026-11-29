@@ -38,6 +38,7 @@ from brispulse.api.schemas import (
     TripDetail,
     TripOverview,
     TripRealtime,
+    TripVehicleOut,
     VehicleOut,
     VehicleOverview,
 )
@@ -48,6 +49,7 @@ from brispulse.realtime.model import (
     PLANNED_WORKS_CAUSES,
     Alert,
     FeedName,
+    StopPrediction,
     TripState,
     Vehicle,
 )
@@ -481,6 +483,53 @@ def route_detail(context: Context, reference: Reference, route_id: str) -> View[
 # --- trips ------------------------------------------------------------------------
 
 
+def _scheduled(context: Context, time: int | None, delay: int | None) -> dt.datetime | None:
+    """The timetabled time of a predicted event: GTFS-Realtime's time minus its delay."""
+    if time is None or delay is None:
+        return None
+    return context.at(time - delay)
+
+
+def _stop_prediction_out(
+    context: Context, reference: Reference, prediction: StopPrediction
+) -> StopPredictionOut:
+    stop = reference.stops.get(prediction.stop_id)
+    return StopPredictionOut(
+        stop=StopRef(stop_id=prediction.stop_id, name=stop.name if stop else None),
+        stop_sequence=prediction.stop_sequence,
+        arrival_time=context.local(prediction.arrival_time),
+        arrival_delay_s=prediction.arrival_delay_s,
+        departure_time=context.local(prediction.departure_time),
+        departure_delay_s=prediction.departure_delay_s,
+        lat=stop.lat if stop else None,
+        lon=stop.lon if stop else None,
+        scheduled_arrival_time=_scheduled(
+            context, prediction.arrival_time, prediction.arrival_delay_s
+        ),
+        scheduled_departure_time=_scheduled(
+            context, prediction.departure_time, prediction.departure_delay_s
+        ),
+    )
+
+
+def _trip_vehicle(context: Context, trip_id: str) -> TripVehicleOut | None:
+    """The trip's vehicle: a fresh report over a "last seen" one, then the newest."""
+    snapshot = context.usable(VP)
+    if snapshot is None:
+        return None
+    candidates: list[Vehicle] = [v for v in snapshot.items if v.trip_id == trip_id]
+    if not candidates:
+        return None
+    vehicle = max(candidates, key=lambda v: (v.fresh, v.timestamp))
+    return TripVehicleOut(
+        vehicle_id=vehicle.vehicle_id,
+        lat=vehicle.lat,
+        lon=vehicle.lon,
+        reported_at=context.at(vehicle.timestamp),
+        fresh=vehicle.fresh,
+    )
+
+
 def trip_detail(context: Context, reference: Reference, trip_id: str) -> View[TripDetail]:
     notes = _notes(context, VP, TU)
     snapshot = context.usable(TU)
@@ -503,23 +552,19 @@ def trip_detail(context: Context, reference: Reference, trip_id: str) -> View[Tr
             updated_at=context.local(trip.timestamp),
             predicted_delay_s=trip.next_stop_delay_s,
             delay_implausible=trip.delay_implausible,
-            stops=[
-                StopPredictionOut(
-                    stop=StopRef(
-                        stop_id=p.stop_id,
-                        name=s.name if (s := reference.stops.get(p.stop_id)) else None,
-                    ),
-                    stop_sequence=p.stop_sequence,
-                    arrival_time=context.local(p.arrival_time),
-                    arrival_delay_s=p.arrival_delay_s,
-                    departure_time=context.local(p.departure_time),
-                    departure_delay_s=p.departure_delay_s,
-                )
-                for p in trip.predictions
-            ],
+            stops=[_stop_prediction_out(context, reference, p) for p in trip.predictions],
+            passed_stop=(
+                _stop_prediction_out(context, reference, trip.passed_stop)
+                if trip.passed_stop is not None
+                else None
+            ),
         )
     elif snapshot is not None:
         notes.append("This trip is in the schedule but has no real-time data right now.")
+
+    shape_id = reference.trip_shapes.get(trip_id)
+    if in_schedule and shape_id is None:
+        notes.append("No route shape is known for this trip, so shape_id is null.")
 
     route_id = trip.route_id if trip is not None else None
     data = TripDetail(
@@ -528,6 +573,9 @@ def trip_detail(context: Context, reference: Reference, trip_id: str) -> View[Tr
         route=_route_ref(reference, route_id) if route_id else None,
         headsign=reference.trip_headsigns.get(trip_id),
         realtime=realtime,
+        vehicle=_trip_vehicle(context, trip_id),
+        shape_id=shape_id,
+        static_version=reference.version_id,
     )
     return View(data, (VP, TU), notes)
 

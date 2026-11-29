@@ -281,6 +281,10 @@ class TestTrips:
                 "arrival_delay_s": 120,
                 "departure_time": "2026-11-16T09:07:10+10:00",
                 "departure_delay_s": 130,
+                "lat": -27.47,
+                "lon": 153.02,
+                "scheduled_arrival_time": "2026-11-16T09:05:00+10:00",
+                "scheduled_departure_time": "2026-11-16T09:05:00+10:00",
             },
             {
                 "stop": {"stop_id": "S2", "name": "Second Street"},
@@ -289,8 +293,13 @@ class TestTrips:
                 "arrival_delay_s": 110,
                 "departure_time": "2026-11-16T09:06:50+10:00",
                 "departure_delay_s": 110,
+                "lat": -27.48,
+                "lon": 153.03,
+                "scheduled_arrival_time": "2026-11-16T09:05:00+10:00",
+                "scheduled_departure_time": "2026-11-16T09:05:00+10:00",
             },
         ]
+        assert realtime["passed_stop"] is None
 
     def test_the_vehicle_comes_from_the_vehicle_feed_when_the_trip_update_names_none(
         self,

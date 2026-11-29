@@ -598,6 +598,14 @@ export interface components {
             departure_delay_s: number | null;
             /** Departure Time */
             departure_time: string | null;
+            /** Lat */
+            lat: number | null;
+            /** Lon */
+            lon: number | null;
+            /** Scheduled Arrival Time */
+            scheduled_arrival_time: string | null;
+            /** Scheduled Departure Time */
+            scheduled_departure_time: string | null;
             stop: components["schemas"]["StopRef"];
             /** Stop Sequence */
             stop_sequence: number | null;
@@ -635,8 +643,13 @@ export interface components {
             in_schedule: boolean;
             realtime: components["schemas"]["TripRealtime"] | null;
             route: components["schemas"]["RouteRef"] | null;
+            /** Shape Id */
+            shape_id: string | null;
+            /** Static Version */
+            static_version: number | null;
             /** Trip Id */
             trip_id: string;
+            vehicle: components["schemas"]["TripVehicleOut"] | null;
         };
         /** TripOverview */
         TripOverview: {
@@ -658,6 +671,7 @@ export interface components {
         TripRealtime: {
             /** Delay Implausible */
             delay_implausible: boolean;
+            passed_stop: components["schemas"]["StopPredictionOut"] | null;
             /** Predicted Delay S */
             predicted_delay_s: number | null;
             /** Relationship */
@@ -672,6 +686,25 @@ export interface components {
             updated_at: string | null;
             /** Vehicle Id */
             vehicle_id: string | null;
+        };
+        /**
+         * TripVehicleOut
+         * @description The vehicle serving a trip, as last reported (Ride Mode §4.5).
+         */
+        TripVehicleOut: {
+            /** Fresh */
+            fresh: boolean;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /**
+             * Reported At
+             * Format: date-time
+             */
+            reported_at: string;
+            /** Vehicle Id */
+            vehicle_id: string;
         };
         /** ValidationError */
         ValidationError: {

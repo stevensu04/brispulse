@@ -7,6 +7,8 @@ compressed responses pass through untouched; it only adds headers to the start m
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 # The web app loads its own files, plus map tiles, sprites and glyphs from OpenFreeMap.
+# Ride Mode also fetches its static data (shapes.json, later the landmark models) from
+# the project's GitHub Pages site (Ride Mode design §4.5).
 # Inline style attributes are needed by React's style prop and by the map library.
 CONTENT_SECURITY_POLICY = "; ".join(
     [
@@ -15,7 +17,7 @@ CONTENT_SECURITY_POLICY = "; ".join(
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob: https://tiles.openfreemap.org",
         "font-src 'self'",
-        "connect-src 'self' https://tiles.openfreemap.org",
+        "connect-src 'self' https://tiles.openfreemap.org https://stevensu04.github.io",
         "worker-src 'self' blob:",
         "frame-ancestors 'none'",
         "base-uri 'self'",

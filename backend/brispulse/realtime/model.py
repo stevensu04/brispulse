@@ -84,6 +84,10 @@ class TripState:
     delay_implausible: bool
     predictions: tuple[StopPrediction, ...]
     matched: bool
+    # The stop this trip most recently left, as last predicted before TransLink dropped
+    # it from the update. Not in the feed itself: remembered from the previous update
+    # (``brispulse.realtime.passed``). None until a stop has been seen dropped.
+    passed_stop: StopPrediction | None = None
 
     @property
     def canceled(self) -> bool:

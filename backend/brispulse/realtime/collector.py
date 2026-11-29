@@ -23,6 +23,7 @@ from google.transit import gtfs_realtime_pb2
 from brispulse.config import Settings
 from brispulse.realtime import decode, normalise
 from brispulse.realtime.model import FEED_PATHS, FeedName, FeedSnapshot, FeedStats, LiveState
+from brispulse.realtime.passed import carry_passed_stops
 from brispulse.realtime.reference import Reference
 from brispulse.realtime.thresholds import DEFAULT_THRESHOLDS, Thresholds
 
@@ -80,6 +81,9 @@ class LiveStateHolder:
         self.last_attempts: dict[FeedName, FetchRecord] = {}
 
     def publish(self, snapshot: FeedSnapshot[Any]) -> None:
+        if snapshot.feed is FeedName.TRIP_UPDATES:
+            # The feed forgets the stop a trip has just left; the Ride view needs it.
+            snapshot = carry_passed_stops(self.current.trip_updates, snapshot)
         field_name = {
             FeedName.VEHICLE_POSITIONS: "vehicles",
             FeedName.TRIP_UPDATES: "trip_updates",

@@ -1536,6 +1536,52 @@
       ],
       "title": "Departure Time"
      },
+     "lat": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lat"
+     },
+     "lon": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lon"
+     },
+     "scheduled_arrival_time": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scheduled Arrival Time"
+     },
+     "scheduled_departure_time": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scheduled Departure Time"
+     },
      "stop": {
       "$ref": "#/components/schemas/StopRef"
      },
@@ -1557,7 +1603,11 @@
      "arrival_time",
      "arrival_delay_s",
      "departure_time",
-     "departure_delay_s"
+     "departure_delay_s",
+     "lat",
+     "lon",
+     "scheduled_arrival_time",
+     "scheduled_departure_time"
     ],
     "title": "StopPredictionOut",
     "type": "object"
@@ -1707,9 +1757,41 @@
        }
       ]
      },
+     "shape_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shape Id"
+     },
+     "static_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Static Version"
+     },
      "trip_id": {
       "title": "Trip Id",
       "type": "string"
+     },
+     "vehicle": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TripVehicleOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -1717,7 +1799,10 @@
      "in_schedule",
      "route",
      "headsign",
-     "realtime"
+     "realtime",
+     "vehicle",
+     "shape_id",
+     "static_version"
     ],
     "title": "TripDetail",
     "type": "object"
@@ -1765,6 +1850,16 @@
      "delay_implausible": {
       "title": "Delay Implausible",
       "type": "boolean"
+     },
+     "passed_stop": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StopPredictionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "predicted_delay_s": {
       "anyOf": [
@@ -1843,9 +1938,45 @@
      "updated_at",
      "predicted_delay_s",
      "delay_implausible",
-     "stops"
+     "stops",
+     "passed_stop"
     ],
     "title": "TripRealtime",
+    "type": "object"
+   },
+   "TripVehicleOut": {
+    "description": "The vehicle serving a trip, as last reported (Ride Mode \u00a74.5).",
+    "properties": {
+     "fresh": {
+      "title": "Fresh",
+      "type": "boolean"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "reported_at": {
+      "format": "date-time",
+      "title": "Reported At",
+      "type": "string"
+     },
+     "vehicle_id": {
+      "title": "Vehicle Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "vehicle_id",
+     "lat",
+     "lon",
+     "reported_at",
+     "fresh"
+    ],
+    "title": "TripVehicleOut",
     "type": "object"
    },
    "ValidationError": {
