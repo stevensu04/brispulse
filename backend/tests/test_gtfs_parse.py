@@ -14,6 +14,7 @@ from brispulse.gtfs_static.parse import (
     read_feed_info,
     read_routes,
     read_stops,
+    read_trip_headsigns_and_shapes,
 )
 from tests.gtfs_fixture import DEFAULT_FILES, open_zip
 
@@ -265,3 +266,50 @@ class TestParseFeed:
         assert report["files"]["stop_times.txt"] == {"rows_read": 7, "accepted": 7, "rejected": {}}
         assert report["files"]["trips.txt"]["accepted"] == 3
         assert report["trips_without_service"] == 0
+
+
+class TestTripHeadsignsAndShapes:
+    """The live-only trip pass (Ride Mode spike S1)."""
+
+    def test_reads_headsigns_and_shapes(self) -> None:
+        headsigns, shapes = read_trip_headsigns_and_shapes(open_zip(), {"R1", "R2"})
+
+        assert headsigns == {"T1": "City", "T2": "City", "T3": "Northside"}
+        assert shapes == {"T1": "SH1", "T2": "SH1"}
+
+    def test_columns_in_any_order_with_padding_short_rows_and_blank_lines(self) -> None:
+        trips = (
+            "\ufefftrip_headsign , shape_id,trip_id,route_id\n"
+            " Airport , S9 ,A1,R1\n"
+            "\n"
+            ",,A2,R1\n"
+            "Later,S8,A1,R1\n"  # a repeated trip keeps its first row
+            "Ghost,S7,A3,R404\n"  # an unknown route
+            ",,,R1\n"  # no trip ID
+        )
+        # A row cut short: its trip ID and route cells are missing, so it is skipped.
+        trips += "Short\n"
+
+        headsigns, shapes = read_trip_headsigns_and_shapes(open_zip({"trips.txt": trips}), {"R1"})
+
+        assert headsigns == {"A1": "Airport", "A2": None}
+        assert shapes == {"A1": "S9"}
+
+    def test_optional_columns_may_be_absent(self) -> None:
+        trips = "trip_id,route_id\nB1,R1\n"
+
+        headsigns, shapes = read_trip_headsigns_and_shapes(open_zip({"trips.txt": trips}), {"R1"})
+
+        assert (headsigns, shapes) == ({"B1": None}, {})
+
+    def test_shape_ids_are_stored_once(self) -> None:
+        trips = "trip_id,route_id,shape_id\nC1,R1,SH42\nC2,R1,SH42\n"
+
+        _, shapes = read_trip_headsigns_and_shapes(open_zip({"trips.txt": trips}), {"R1"})
+
+        assert shapes["C1"] is shapes["C2"]
+
+    @pytest.mark.parametrize("trips", ["trip_id,shape_id\nT1,S1\n", ""])
+    def test_required_columns_are_checked(self, trips: str) -> None:
+        with pytest.raises(GtfsFormatError, match=r"trips\.txt lacks required column"):
+            read_trip_headsigns_and_shapes(open_zip({"trips.txt": trips}), {"R1"})

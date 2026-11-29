@@ -8,7 +8,7 @@ keep working when the database is unreachable (architecture §7).
 import datetime as dt
 import sys
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import NamedTuple
 
 from sqlalchemy import select
@@ -43,6 +43,10 @@ class Reference:
     published_at: dt.datetime | None = None
     feed_start_date: dt.date | None = None
     feed_end_date: dt.date | None = None
+    # Trip ID -> shape ID (the route line it follows), for Ride Mode's route snapping.
+    # Filled by the live-only reference only. About 173,000 trips share 2,906 shapes, so
+    # the shape IDs are interned and each is stored once (Ride Mode design §3.3).
+    trip_shapes: Mapping[str, str] = field(default_factory=dict)
 
     def mode_of(self, route_id: str | None) -> str | None:
         route = self.routes.get(route_id) if route_id else None
