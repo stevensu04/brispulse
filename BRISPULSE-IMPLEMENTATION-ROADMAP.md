@@ -14,7 +14,7 @@ The single record of actual progress. The product vision lives in the [Master Pl
 | M3 Mobility Monitoring Dashboard | **Done and deployed** (2026-11-17) | Overview, live map, routes, trips, alerts, about. See the limits listed under M3 |
 | M4 Mobility Analytics | **Done, reduced** (2026-11-17) | Live analytics endpoint and "where the delays are now" on the overview. Trends and daily route statistics stay out: they need stored history (Amendment 1) |
 | M5 Production Readiness and Deployment | **Done** (2026-11-17) | Security headers, dependency audit, frontend linter, accessibility audit, daily smoke check, operations notes. Limits listed under M5 |
-| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) merged** 2026-11-30; **M6.4 (overlay and Story Bridge) built, in review** (see below). Next: M6.5 |
+| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) merged** 2026-11-30; **M6.4 (overlay and Story Bridge) built, in review**; **M6.5 (Replay page, Wake Lock, README) built, in review** (see below). Left for M6 to be done: the owner's phone measurements, one real ride and the demo video |
 
 **What exists in code:** the backend skeleton, the static GTFS importer and the real-time collector (fetch, validation, freshness rules, fetch log), with tests. It also serves the live data through a JSON API (`/api/v1`) and records history (per-trip delay summaries, five-minute network samples with real-time coverage, alert history, daily per-route rollups). It now has a web app (overview, live map, routes, trips, alerts, about) served by the same container, and live analytics for the present moment (`/api/v1/analytics/now`). **Deployed:** live-only at https://brispulse.onrender.com from `main`, which includes M4 and M5 (PR #2, merged 2026-11-17). The history code is in the repository but switched off in that deployment.
 
@@ -278,10 +278,45 @@ The fourth of M6's five pull requests (design plan §6): everything the rider re
 - On a narrow phone the Wheel is often beside the vehicle and off the edge of the screen when its card is up; the card is right, the picture just does not show the Wheel then.
 - The overlay is in English only and uses fixed daytime colours whatever the app theme, like the scene.
 
+## Ride mode M6.5 — Replay page and the last code (built 2026-12-20, in review)
+The fifth of M6's five pull requests (design plan §6), stacked on M6.4's. It finishes M6's code; what is left of M6's "Done when" needs the owner, the phones and a real ferry (see **Open owner actions**).
+- [x] **Replay page** (§4.8): `frontend/replay.html` → `src/replay-main.tsx` → `src/replay/ReplayPage.tsx`, a second Vite entry that mounts only the Ride view with the replay data source. It does not import `App.tsx` and calls no `/api/v1` endpoint. Built by `npm run build:replay` (`vite.replay.config.ts`, base `/brispulse/`, landmarks read from the same site) and published at `https://stevensu04.github.io/brispulse/replay.html?trip=citycat-1`. A slim header switches between **Ride 1** (citycat-1, from 16 min: crossing from North Quay to South Bank as the Wheel card comes up, Story Bridge about 18 min later at 1×) and **Ride 2** (citycat-2, from 42.5 min: "+3 min late", then the real 265 s gap at 43.6 min) and links to the live app. Options: `&speed=4`, `&from=<minutes>`, `&hud=1`.
+- [x] **1× / 4×** switch in the Ride view's title panel for any replay, changing speed without a jump in time; the chip reads **REPLAY · recorded 2026-11-29** at all times, plus **· 4×** when sped up.
+- [x] **Wake Lock** (`src/ride/wakeLock.ts`, §4.6): requested when a ride starts (live or replay), requested again on every return to the page, released when the ride ends. If the browser refuses, the view says "The screen may lock during the ride". **On every return** the ride re-synchronises (Safari runs nothing while hidden, S4): the shown position and the camera jump to where the vehicle is now instead of gliding there, and a live ride asks for the trip at once.
+- [x] **Layout, from checking the Replay page at phone size**: the window-side cards now sit in the same flow as the title and the state label (always just under them, whatever their height), and the camera centres the vehicle between the bottom of the title and label plus room for one card (84 px, measured with a `ResizeObserver`) and the top of the sheet, so a card never covers the vehicle. Under Story Bridge the truss itself hides the CityCat for a few seconds, as it should.
+- [x] **TransLink attribution** on the Ride map (MapLibre's attribution control), since the Replay page has no About page.
+- [x] `pages.yml`: Node 22, `npm ci`, `npm run build:replay` into `dist-pages/`, `replays/*.json` copied, and after the deploy it checks that `replay.html` and both recordings answer 200 (with `shapes.json` and the landmarks). The landing page links the Replay page.
+- [x] **README** opens with Ride mode: the Replay link and three measured numbers (CityCat position error 28.5 / 90.4 m; iPhone 13 Pro 60 fps over 30 minutes warm, from spike S3's test page; report age median 26 s, up to 56 s, against the 90 s limit). A marked slot waits for the demo video.
+
+**Checked** in the built-in browser at phone size, on the production build served from a local copy of the Pages site (`/brispulse/` with `replays/` and `landmarks/` beside it): the page loads only from its own origin and OpenFreeMap (the recording, the manifest and the three models all 200; no request to `onrender.com` or `/api/v1`), Ride 1 plays from the crossing to South Bank with the Wheel card, Ride 2 shows "+3 min late" and the 4× switch works. The browser pane's Wake Lock is refused (it is not a phone), which the view reports. Screenshots: `docs/screenshots/m6-5/`.
+
+**Measured:**
+
+| | Value | Budget (§5.1) |
+| --- | --- | --- |
+| Replay page JavaScript, gzipped (one chunk: React, MapLibre, three.js, the Ride view) | **538 kB** | ≤ 600 kB: **met** |
+| Replay page CSS, gzipped | 14.9 kB | |
+| First visit, data (JavaScript 538 kB, MapLibre worker 147 kB and CSS 15 kB gzipped, the three landmark models 236 KB, one recording about 100 KB) | about 1.0 MB plus map tiles | ≤ 3 MB: **met** |
+
+- Tests: frontend **198** (189 before, 9 new: the wake lock held, re-requested on 3 returns, never requested twice or while hidden, refused or missing, released after the ride; the Replay page's address); backend 463, unchanged. ESLint, the TypeScript check, the app build and the Replay build pass.
+
+**Known limits:**
+- A replay keeps playing in real time while the page is hidden, as a live trip would; it is not paused.
+- On the Replay page the follow camera sometimes passes behind CBD towers when the CityCat docks at a city-side terminal (North Quay); Ride 1 starts just after that. The camera does not avoid buildings (M6.3 design).
+- The "Done when" items that need the phones, a real ferry or GitHub Pages after the merge are not checked here (see **Open owner actions**).
+
 ## Open owner actions
 - **Ride mode M6.1:** after the merge, check that https://stevensu04.github.io/brispulse/shapes.json answers 200 after two pushes to `main` in a row, and that the next daily smoke check passes.
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
 - **Ride mode M6.3:** run the iPhone 13 Pro 10-minute frame-rate check on the live site (procedure in pull request #13).
-- **Ride mode M6.4:** review and merge the pull request. Optionally replace the code-built `landmarks/story-bridge.glb` with a Blender model (same file name, origin at mid-span on the water, north = −Z).
+- **Ride mode M6.4 and M6.5:** review and merge #15, then the M6.5 pull request (it is stacked on M6.4's branch). Optionally replace the code-built `landmarks/story-bridge.glb` with a Blender model (same file name, origin at mid-span on the water, north = −Z).
+- **Ride mode M6, what is left of "Done when"** (design plan §6), after both merges and a Pages deploy:
+  1. With Render asleep (idle 15 minutes or more), open https://stevensu04.github.io/brispulse/replay.html?trip=citycat-1 on the iPhone 13 Pro: it should play within 10 s, with no request to `onrender.com` (Safari Web Inspector, Network).
+  2. After two pushes to `main` in a row, `shapes.json`, `landmarks/manifest.json` and `replay.html` still answer 200 (the Pages workflow also checks this on every run).
+  3. iPhone 13 Pro, 30-minute replay (`&hud=1` shows the frame rate), at least 30 fps after 10 minutes warm, in Safari Web Inspector's timeline; a smoke test on the iPhone 18 Pro.
+  4. Ride the Story Bridge downstream CityCat once with the live app's **Ride** button: no errors; the Wheel card says right, Story Bridge goes ahead → overhead → gone; turn on airplane mode for 2 minutes and check the ferry keeps moving, labelled ESTIMATED. Record it with QuickTime (iPhone as camera) so it can be used in the video.
+  5. Check in that recording, or a recording of the Replay page, that LIVE / ESTIMATED / STALE read clearly on a phone (the M6.4 gate).
+  6. Cut the demo video (§6 script) and put it where the README's comment marks it.
+  7. Write the measurements in the roadmap (frame rate, and memory, draw calls and battery once).
 - **TransLink's reply** to the approval request sent on 2026-11-17. If they ask for different attribution wording or conditions, the text is in `backend/brispulse/api/views.py` and on the About page.
 - **GitHub commit email**: the merge commit `9925d34` (UQ address) is still reachable by its hash; left as is by the owner's decision of 2026-11-17.

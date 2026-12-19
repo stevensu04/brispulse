@@ -895,13 +895,12 @@ button.list-item {
 }
 
 /* The window-side card: on the side the landmark is on; ahead and overhead in the middle. */
+/* A full-width row of the top controls: under the title and state label, above the vehicle. */
+.map-controls > .ride-cards {
+  pointer-events: none;
+}
 .ride-cards {
-  position: absolute;
-  /* Under the title and state label, above the vehicle. */
-  top: 172px;
-  left: 12px;
-  right: 12px;
-  z-index: 11;
+  flex-basis: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1206,4 +1205,78 @@ button.list-item {
   flex-basis: 100%;
   font-size: 0.75rem;
   color: var(--ride-ink-2);
+}
+
+/* Replay: the label and the 1× / 4× switch (M6.5). */
+.ride-replay-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ride-speed {
+  display: inline-flex;
+  border: 1px solid rgba(11, 11, 11, 0.24);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.ride-speed button {
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  background: #fff;
+  color: var(--ride-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ride-speed button[aria-pressed="true"] {
+  background: var(--ride-ink);
+  color: #fff;
+}
+
+/* ---------- Replay page (M6.5) ---------- */
+.replay-page .topbar {
+  gap: 6px;
+  padding: 0 8px 0 12px;
+}
+@media (max-width: 380px) {
+  .replay-page .brand {
+    font-size: 1rem;
+  }
+  .replay-nav a,
+  .replay-live {
+    padding: 0 8px;
+  }
+}
+.replay-nav {
+  display: flex;
+  gap: 4px;
+}
+.replay-nav a,
+.replay-live {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.replay-nav a[aria-current="page"] {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.replay-live {
+  margin-left: auto;
+  white-space: nowrap;
+}
+/* No bottom navigation bar on this page, at any width. */
+.replay-page .map-layout {
+  height: calc(100dvh - var(--nav-height) - 1px);
 }

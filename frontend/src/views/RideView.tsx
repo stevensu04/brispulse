@@ -8,10 +8,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LiveTripSource } from "../ride/liveSource";
 import { parseRecording, recordingMode } from "../ride/recording";
 import { ReplayTripSource } from "../ride/replaySource";
-import { devReplay, rideFlags } from "../ride/scene/config";
+import { devReplay, type ReplaySpec, rideFlags } from "../ride/scene/config";
 import { type FrameStats, RideSession, type RideState } from "../ride/scene/rideSession";
 import { href } from "../lib/router";
-import { RideOverlay, StateLabel } from "./RideOverlay";
+import { GuideCards, RideOverlay, StateLabel } from "./RideOverlay";
 
 const TIER_NOTE: Record<string, string> = {
   slow: "2D view: this device could not keep the 3D view smooth.",
@@ -34,6 +34,8 @@ const NO_STATE: RideState = {
   fatal: null,
   replayLabel: null,
   overlay: null,
+  screen: null,
+  replaySpeed: null,
 };
 const noSubscription = () => () => {};
 
@@ -59,13 +61,25 @@ function Hud({ session }: { session: RideSession }) {
   );
 }
 
-export function RideView({ tripId }: { tripId: string | null }) {
+export interface RideViewProps {
+  tripId: string | null;
+  /** A recorded ride to play instead of a live trip: the Replay page's, or `?replay=` in development. */
+  replay?: ReplaySpec | null;
+  /** "replay": the Replay page on GitHub Pages, with no main app to go back to. */
+  page?: "app" | "replay";
+}
+
+export function RideView({ tripId, replay = devReplay(), page = "app" }: RideViewProps) {
   const container = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<RideSession | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const flags = rideFlags();
-  const replay = devReplay();
+  // The effect starts again only when what to play changes, so it depends on plain values.
   const replayUrl = replay?.url ?? null;
+  const replayName = replay?.name ?? "";
+  const startSpeed = replay?.speed ?? 1;
+  const fromMinutes = replay?.fromMinutes ?? 0;
 
   useEffect(() => {
     const element = container.current;
@@ -79,17 +93,16 @@ export function RideView({ tripId }: { tripId: string | null }) {
       current.start();
       setSession(current);
     };
-    const dev = devReplay();
-    if (dev) {
-      fetch(dev.url)
+    if (replayUrl) {
+      fetch(replayUrl)
         .then((response) => {
-          if (!response.ok) throw new Error(`${dev.url}: HTTP ${response.status}`);
+          if (!response.ok) throw new Error(`${replayUrl}: HTTP ${response.status}`);
           return response.json();
         })
         .then((json: unknown) => {
           const recording = parseRecording(json);
           const first = recording.samples[0]?.t ?? 0;
-          const source = new ReplayTripSource(recording, { speed: dev.speed, startAt: first + dev.fromMinutes * 60 });
+          const source = new ReplayTripSource(recording, { speed: startSpeed, startAt: first + fromMinutes * 60 });
           begin(
             () =>
               new RideSession({
@@ -97,14 +110,14 @@ export function RideView({ tripId }: { tripId: string | null }) {
                 source,
                 shape: recording.shape.map(([lat, lon]) => ({ lat, lon })),
                 mode: recordingMode(recording),
-                replayLabel: `${source.label}${dev.speed === 4 ? " · 4×" : ""}`,
+                replayLabel: source.label,
                 forceTier: tier,
               }),
           );
         })
         .catch((error: unknown) => {
           console.error("replay could not be loaded:", error);
-          if (!cancelled) setLoadError(`The replay “${dev.name}” could not be loaded.`);
+          if (!cancelled) setLoadError(`The replay “${replayName}” could not be loaded.`);
         });
     } else if (tripId) {
       begin(() => new RideSession({ container: element, source: new LiveTripSource(tripId), forceTier: tier }));
@@ -114,7 +127,27 @@ export function RideView({ tripId }: { tripId: string | null }) {
       current?.stop();
       setSession(null);
     };
-  }, [tripId, replayUrl]);
+  }, [tripId, replayUrl, replayName, startSpeed, fromMinutes]);
+
+  // How far down the title and the state label reach (cards excluded: they come and go),
+  // so the camera keeps the vehicle below them and a card (§4.7 cards, M6.5).
+  useEffect(() => {
+    const element = controls.current;
+    if (!element || !session) return;
+    const measure = () => {
+      let bottom = 0;
+      for (const child of Array.from(element.children)) {
+        if (child.classList.contains("ride-cards")) continue;
+        const box = child as HTMLElement;
+        bottom = Math.max(bottom, box.offsetTop + box.offsetHeight);
+      }
+      session.setInsets({ top: element.offsetTop + bottom });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [session]);
 
   const state = useSyncExternalStore(session?.subscribe ?? noSubscription, session?.getState ?? (() => NO_STATE));
 
@@ -128,32 +161,59 @@ export function RideView({ tripId }: { tripId: string | null }) {
   const shapeNote = state.shape !== "pending" && state.shape !== "ok" && state.shape !== "unverified" ? "Route shapes outdated: showing reported positions." : null;
   const tierNote = state.tierReason ? TIER_NOTE[state.tierReason] : null;
   const overlay = state.overlay;
+  const screenNote = state.screen === "refused" ? "The screen may lock during the ride (keep-awake was refused)." : null;
 
   return (
     <div className="map-layout ride-layout" data-state={overlay?.state}>
       <div ref={container} className="map-canvas" role="region" aria-label="3D view following the vehicle" />
-      <div className="map-controls">
-        <a className="map-panel button ride-back" href={href("map")} aria-label="Leave the ride and go back to the map">
-          <ArrowLeft size={18} aria-hidden="true" />
-          Map
-        </a>
+      <div ref={controls} className="map-controls">
+        {page === "app" ? (
+          <a className="map-panel button ride-back" href={href("map")} aria-label="Leave the ride and go back to the map">
+            <ArrowLeft size={18} aria-hidden="true" />
+            Map
+          </a>
+        ) : null}
         <div className="map-panel ride-title" aria-live="polite">
           <strong>{state.title ?? (tripId || replay ? "Ride" : "Ride mode")}</strong>
-          {state.replayLabel ? <span className="ride-chip">{state.replayLabel}</span> : null}
-          {[note, shapeNote, tierNote].filter(Boolean).map((line) => (
+          {state.replayLabel ? (
+            <span className="ride-replay-row">
+              {/* Always shown while a replay plays (§4.2), with the speed when sped up. */}
+              <span className="ride-chip">
+                {state.replayLabel}
+                {state.replaySpeed === 4 ? " · 4×" : ""}
+              </span>
+              {session && state.replaySpeed !== null ? (
+                <span className="ride-speed" role="group" aria-label="Playback speed">
+                  {([1, 4] as const).map((speed) => (
+                    <button
+                      key={speed}
+                      type="button"
+                      aria-pressed={state.replaySpeed === speed}
+                      onClick={() => session.setReplaySpeed(speed)}
+                    >
+                      {speed}×
+                    </button>
+                  ))}
+                </span>
+              ) : null}
+            </span>
+          ) : null}
+          {[note, shapeNote, tierNote, screenNote].filter(Boolean).map((line) => (
             <span key={line} className="small secondary">
               {line}
             </span>
           ))}
         </div>
         {overlay ? <StateLabel state={overlay.state} reportAge={overlay.reportAge} /> : null}
+        {/* In the same flow, so a card always sits just under the title and the label. */}
+        {overlay ? <GuideCards cards={overlay.cards} /> : null}
       </div>
       {session && overlay ? (
         <RideOverlay
           overlay={overlay}
           onDestination={(stop) => session.setDestination(stop)}
           onDismissBanner={() => session.dismissBanner()}
-          onSheetHeight={session.setBottomInset}
+          onSheetHeight={(bottom) => session.setInsets({ bottom })}
         />
       ) : null}
       {session && flags.hud ? <Hud session={session} /> : null}

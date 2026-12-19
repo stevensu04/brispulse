@@ -75,6 +75,8 @@ const FALLBACK_STYLE: StyleSpecification = {
 };
 
 const ROUTE_SOURCE = "ride-route";
+const TRANSLINK_ATTRIBUTION =
+  'Contains <a href="https://translink.com.au/about-translink/open-data">Translink data</a> © State of Queensland (CC BY 4.0)';
 
 /**
  * How solid the vehicle is drawn in each data state (§4.4): solid while Live, translucent
@@ -83,10 +85,14 @@ const ROUTE_SOURCE = "ride-route";
  */
 export const VEHICLE_OPACITY: Record<DataState, number> = { live: 1, estimated: 0.42, stale: 0.28 };
 /**
- * Top padding as a share of the map's free height (above the overlay's sheet): the
- * vehicle sits about 70 % of the way down it, below the title, state label and cards.
+ * Room kept under the title and state label for one window-side card (px), so a card
+ * never covers the vehicle.
  */
-const VEHICLE_LOW = 0.4;
+export const CARD_ROOM_PX = 84;
+/** The vehicle always has at least this much height of map to sit in (px). */
+const MIN_FREE_PX = 140;
+/** Before the overlay is measured: the vehicle sits this far down the map, as in M6.3. */
+const DEFAULT_TOP_SHARE = 0.3;
 
 export interface VehiclePose {
   point: LocalPoint;
@@ -223,6 +229,8 @@ export class RideScene {
   private vehicleState: DataState = "live";
   /** Pixels at the bottom covered by the overlay's sheet: the vehicle stays above them. */
   private bottomInset = 0;
+  /** Pixels at the top taken by the title and the state label; null until measured. */
+  private topInset: number | null = null;
   private models: PlacedModel[] = [];
   private route: LatLon[] | null = null;
   private hidden: number[] = [];
@@ -249,7 +257,9 @@ export class RideScene {
         zoom: 15.5,
         pitch: this.tierValue === "high" ? 60 : 0,
         maxPitch: 70,
-        attributionControl: { compact: true },
+        // TransLink's licence asks for attribution wherever its data is shown; the Replay
+        // page has no About page to carry it, so the map does.
+        attributionControl: { compact: true, customAttribution: TRANSLINK_ATTRIBUTION },
         // OpenFreeMap's style is known good, so it is not validated again. Its three US
         // road-shield layers are dropped: Brisbane has none, and their filters print a
         // console warning for every road without a number.
@@ -340,9 +350,13 @@ export class RideScene {
     this.applyVehicleState();
   }
 
-  /** Keeps the followed vehicle clear of the overlay's bottom sheet. */
-  setBottomInset(px: number): void {
-    this.bottomInset = Math.max(0, Math.round(px));
+  /**
+   * Where the overlay leaves the map free (px from the top and from the bottom): the
+   * vehicle is centred between the top controls (plus room for a card) and the sheet.
+   */
+  setInsets(insets: { top?: number; bottom?: number }): void {
+    if (insets.top !== undefined) this.topInset = Math.max(0, Math.round(insets.top));
+    if (insets.bottom !== undefined) this.bottomInset = Math.max(0, Math.round(insets.bottom));
   }
 
   /** Live, Estimated or Stale: the vehicle is drawn solid or translucent to match. */
@@ -401,14 +415,16 @@ export class RideScene {
   }
 
   /**
-   * The vehicle sits low in the part of the map the sheet leaves free (in 3D nearer the
-   * camera, so it reads larger, with more of the route ahead in view).
+   * The vehicle sits in the middle of the map the overlay leaves free: below the title,
+   * the state label and room for a card, above the sheet. In 3D that is low on the
+   * screen, nearer the camera, so it reads larger with more of the route ahead in view.
    */
   private padding(high: boolean): { top: number; bottom: number; left: number; right: number } {
     const height = this.map.getContainer().clientHeight;
     // The sheet never takes more than 45 % of the map from the camera.
     const bottom = Math.min(this.bottomInset, Math.round(height * 0.45));
-    const top = high ? Math.round((height - bottom) * VEHICLE_LOW) : 0;
+    const wanted = this.topInset === null ? (high ? Math.round(height * DEFAULT_TOP_SHARE) : 0) : this.topInset + CARD_ROOM_PX;
+    const top = Math.max(0, Math.min(wanted, height - bottom - MIN_FREE_PX));
     return { top, bottom, left: 0, right: 0 };
   }
 

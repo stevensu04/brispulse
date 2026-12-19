@@ -9,8 +9,10 @@ import { type GuideCard, LandmarkGuide, type LandmarkManifest, parseManifest } f
 import { OverlayModel, type OverlayState, sameOverlay } from "../overlay";
 import { type ShapeCheck, type ShapePack, resolveShape } from "../shapes";
 import type { Mode, TripSnapshot } from "../snapshot";
+import { ReplayTripSource, type ReplaySpeed } from "../replaySource";
 import type { SourceStatus, TripDataSource } from "../source";
 import type { StopRef } from "../tripProgress";
+import { keepScreenOn, type WakeLockState } from "../wakeLock";
 import { CameraRig, DistanceSmoother, type RigTarget } from "./cameraRig";
 import { LANDMARKS_BASE, SHAPES_URL } from "./config";
 import { hiddenFootprints, loadLandmarkModels } from "./landmarkModels";
@@ -39,6 +41,10 @@ export interface RideState {
   replayLabel: string | null;
   /** The overlay (data state, next stop, ETA range, track bar, cards, banner); null until placed. */
   overlay: OverlayState | null;
+  /** Whether the screen is kept on (§4.6); null until known. */
+  screen: WakeLockState | null;
+  /** A replay's playback speed; null for a live ride. */
+  replaySpeed: ReplaySpeed | null;
 }
 
 export interface FrameStats {
@@ -83,6 +89,9 @@ export class RideSession {
   private guide: LandmarkGuide | null = null;
   private cards: GuideCard[] = [];
   private lastOverlayAt = -Infinity;
+  private releaseScreen: (() => void) | null = null;
+  /** Set when the page comes back: the next frame jumps to the estimate instead of gliding. */
+  private snapNext = false;
   private state: RideState;
   private readonly listeners = new Set<Listener>();
   private unsubscribe: (() => void) | null = null;
@@ -104,6 +113,8 @@ export class RideSession {
       fatal: null,
       replayLabel: options.replayLabel ?? null,
       overlay: null,
+      screen: null,
+      replaySpeed: this.source instanceof ReplayTripSource ? this.source.speed : null,
     };
   }
 
@@ -144,10 +155,39 @@ export class RideSession {
     });
     this.source.start();
     this.frame = requestAnimationFrame(this.tick);
+    this.releaseScreen = keepScreenOn({
+      onChange: (screen) => this.setState({ screen }),
+      onReturn: () => this.resync(),
+    });
+  }
+
+  /**
+   * Safari runs nothing while the page is hidden (spike S4), so on return the ride jumps
+   * to where the vehicle is now rather than gliding there, and a live ride asks for the
+   * trip at once instead of waiting for its next poll. A replay's clock has kept going,
+   * as a live trip would have.
+   */
+  private resync(): void {
+    this.smoother.reset();
+    this.snapNext = true;
+    this.lastOverlayAt = -Infinity;
+    if (this.source.kind === "live") {
+      this.source.stop();
+      this.source.start();
+    }
+  }
+
+  /** 1× or 4× for a replay (§4.8), without a jump in its time. */
+  setReplaySpeed(speed: ReplaySpeed): void {
+    if (!(this.source instanceof ReplayTripSource) || this.source.speed === speed) return;
+    this.source.setSpeed(speed);
+    this.setState({ replaySpeed: speed });
   }
 
   stop(): void {
     this.stopped = true;
+    this.releaseScreen?.();
+    this.releaseScreen = null;
     this.unsubscribe?.();
     this.source.stop();
     if (this.frame !== null) cancelAnimationFrame(this.frame);
@@ -238,9 +278,9 @@ export class RideSession {
     this.lastOverlayAt = -Infinity;
   }
 
-  /** Pixels at the bottom of the map covered by the overlay's sheet. */
-  setBottomInset = (px: number): void => {
-    this.scene?.setBottomInset(px);
+  /** Pixels of the map covered by the overlay at the top (title, label) and bottom (sheet). */
+  setInsets = (insets: { top?: number; bottom?: number }): void => {
+    this.scene?.setInsets(insets);
   };
 
   /** Clears the banner before its time (the rider closed it). */
@@ -286,7 +326,8 @@ export class RideSession {
       scene.update(null, null);
       return;
     }
-    const view = this.rig.update(pose.target, dtMs / 1000);
+    const view = this.snapNext ? this.rig.reset(pose.target) : this.rig.update(pose.target, dtMs / 1000);
+    this.snapNext = false;
     scene.update(view, pose.vehicle);
     if (pose.estimate && pose.s !== null) {
       // The cards follow the vehicle as it is shown, so a card never runs ahead of the picture.

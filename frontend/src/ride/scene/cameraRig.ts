@@ -171,6 +171,11 @@ export class DistanceSmoother {
     return this.spring.x;
   }
 
+  /** Starts again at the next estimate, with no glide (after the page was hidden). */
+  reset(): void {
+    this.spring = null;
+  }
+
   /** Metres per second of what is shown (smooth, unlike the estimator's raw steps). */
   get speed(): number {
     return this.spring?.v ?? 0;

@@ -164,7 +164,6 @@ export function RideOverlay({
   const remaining = overlay.stopsRemaining;
   return (
     <>
-      <GuideCards cards={overlay.cards} />
       {overlay.banner ? (
         <div key={overlay.banner.id} className="ride-banner" role="alert">
           <Bell size={24} strokeWidth={2.6} aria-hidden="true" />

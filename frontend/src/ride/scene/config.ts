@@ -15,13 +15,23 @@ export const SHAPES_URL = `${PAGES}shapes.json`;
 export const LANDMARKS_BASE: string =
   import.meta.env.VITE_LANDMARKS_BASE ?? (import.meta.env.DEV ? "/__repo/landmarks/" : `${PAGES}landmarks/`);
 
-const REPLAYS_BASE = "/__repo/replays/";
+/**
+ * Recorded rides: the repository's `replays/` in development; on GitHub Pages, the
+ * `replays/` folder next to the Replay page (published by pages.yml).
+ */
+const REPLAYS_BASE = import.meta.env.DEV ? "/__repo/replays/" : `${import.meta.env.BASE_URL}replays/`;
+
+/** Where a recorded ride's file is, by its name (`citycat-1`). */
+export function replayFile(name: string): string {
+  return `${REPLAYS_BASE}${name}.json`;
+}
 
 function params(): URLSearchParams {
   return new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
 }
 
-export interface DevReplay {
+/** A recorded ride to play (the Replay page's, or the development `?replay=`). */
+export interface ReplaySpec {
   url: string;
   name: string;
   speed: 1 | 4;
@@ -34,14 +44,14 @@ export interface DevReplay {
  * so the scene can be checked without a live ferry; `&speed=4` and `&from=<minutes>`
  * are optional. Always null in a production build (the Replay page is M6.5's).
  */
-export function devReplay(): DevReplay | null {
+export function devReplay(): ReplaySpec | null {
   if (!import.meta.env.DEV) return null;
   const p = params();
   const name = p.get("replay");
   if (!name || !/^[a-z0-9-]+$/.test(name)) return null;
   const from = Number(p.get("from") ?? 0);
   return {
-    url: `${REPLAYS_BASE}${name}.json`,
+    url: replayFile(name),
     name,
     speed: p.get("speed") === "4" ? 4 : 1,
     fromMinutes: Number.isFinite(from) && from > 0 ? from : 0,
