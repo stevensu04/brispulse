@@ -17,6 +17,7 @@ build/
 # Node
 node_modules/
 frontend/dist/
+frontend/dist-replay/
 # Built by .github/workflows/pages.yml; regenerated on every deploy, never committed.
 dist-pages/
 
