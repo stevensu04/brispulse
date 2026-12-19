@@ -34,6 +34,7 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
+import type { DataState } from "../estimator";
 import type { LatLon } from "../geo";
 import type { Mode } from "../snapshot";
 import type { RigView } from "./cameraRig";
@@ -74,8 +75,18 @@ const FALLBACK_STYLE: StyleSpecification = {
 };
 
 const ROUTE_SOURCE = "ride-route";
-/** Top padding as a share of the map's height: the vehicle sits about 65 % of the way down. */
-const VEHICLE_LOW = 0.3;
+
+/**
+ * How solid the vehicle is drawn in each data state (§4.4): solid while Live, translucent
+ * but moving while Estimated, fainter still when Stale (where it has stopped). Strong
+ * steps, so the change reads in a compressed phone video.
+ */
+export const VEHICLE_OPACITY: Record<DataState, number> = { live: 1, estimated: 0.42, stale: 0.28 };
+/**
+ * Top padding as a share of the map's free height (above the overlay's sheet): the
+ * vehicle sits about 70 % of the way down it, below the title, state label and cards.
+ */
+const VEHICLE_LOW = 0.4;
 
 export interface VehiclePose {
   point: LocalPoint;
@@ -209,6 +220,9 @@ export class RideScene {
   private readonly vehicles: Partial<Record<Mode, Mesh>> = {};
   private vehicle: Mesh | null = null;
   private vehicleMode: Mode | null = null;
+  private vehicleState: DataState = "live";
+  /** Pixels at the bottom covered by the overlay's sheet: the vehicle stays above them. */
+  private bottomInset = 0;
   private models: PlacedModel[] = [];
   private route: LatLon[] | null = null;
   private hidden: number[] = [];
@@ -323,6 +337,33 @@ export class RideScene {
     }
     if (this.vehicle && this.vehicle !== mesh) this.vehicle.visible = false;
     this.vehicle = mesh;
+    this.applyVehicleState();
+  }
+
+  /** Keeps the followed vehicle clear of the overlay's bottom sheet. */
+  setBottomInset(px: number): void {
+    this.bottomInset = Math.max(0, Math.round(px));
+  }
+
+  /** Live, Estimated or Stale: the vehicle is drawn solid or translucent to match. */
+  setVehicleState(state: DataState): void {
+    if (state === this.vehicleState) return;
+    this.vehicleState = state;
+    this.applyVehicleState();
+  }
+
+  private applyVehicleState(): void {
+    const opacity = VEHICLE_OPACITY[this.vehicleState];
+    const material = this.vehicle?.material;
+    if (material instanceof MeshLambertMaterial) {
+      const transparent = opacity < 1;
+      if (material.transparent !== transparent) material.needsUpdate = true;
+      material.transparent = transparent;
+      material.opacity = opacity;
+      // A translucent hull must not hide the water and buildings behind it.
+      material.depthWrite = !transparent;
+    }
+    this.marker?.getElement().setAttribute("data-state", this.vehicleState);
   }
 
   /** One frame: the camera, and the vehicle where the estimator puts it (or nowhere). */
@@ -338,7 +379,7 @@ export class RideScene {
         zoom: view.zoom,
         // In 3D the vehicle sits below the middle of the screen: nearer the camera, so it
         // reads larger at its true size, with more of the route ahead in view.
-        padding: { top: high ? Math.round(this.map.getContainer().clientHeight * VEHICLE_LOW) : 0, bottom: 0, left: 0, right: 0 },
+        padding: this.padding(high),
       });
     }
     if (this.vehicle) {
@@ -357,6 +398,18 @@ export class RideScene {
         this.marker.remove();
       }
     }
+  }
+
+  /**
+   * The vehicle sits low in the part of the map the sheet leaves free (in 3D nearer the
+   * camera, so it reads larger, with more of the route ahead in view).
+   */
+  private padding(high: boolean): { top: number; bottom: number; left: number; right: number } {
+    const height = this.map.getContainer().clientHeight;
+    // The sheet never takes more than 45 % of the map from the camera.
+    const bottom = Math.min(this.bottomInset, Math.round(height * 0.45));
+    const top = high ? Math.round((height - bottom) * VEHICLE_LOW) : 0;
+    return { top, bottom, left: 0, right: 0 };
   }
 
   stats(): SceneStats {
@@ -470,6 +523,7 @@ export class RideScene {
     const element = document.createElement("div");
     element.className = "ride-marker";
     element.setAttribute("aria-hidden", "true");
+    element.setAttribute("data-state", this.vehicleState);
     this.marker = new Marker({ element, rotationAlignment: "map", pitchAlignment: "map" });
   }
 }

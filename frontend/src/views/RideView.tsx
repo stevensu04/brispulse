@@ -1,7 +1,7 @@
 // The Ride view (design plan §1.3, §4): a 3D third-person camera following one vehicle.
 // Loaded only when a ride is opened, so three.js never reaches the rest of the app.
-// M6.3 draws the scene; the overlay (data-state label, ETA range, track bar, guide card)
-// arrives in M6.4, so this view shows only what a rider needs to know is happening.
+// M6.3 draws the scene; M6.4 adds the overlay (data-state label, ETA range, track bar,
+// window-side cards, destination banners) from `RideOverlay`.
 
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -11,6 +11,7 @@ import { ReplayTripSource } from "../ride/replaySource";
 import { devReplay, rideFlags } from "../ride/scene/config";
 import { type FrameStats, RideSession, type RideState } from "../ride/scene/rideSession";
 import { href } from "../lib/router";
+import { RideOverlay, StateLabel } from "./RideOverlay";
 
 const TIER_NOTE: Record<string, string> = {
   slow: "2D view: this device could not keep the 3D view smooth.",
@@ -32,6 +33,7 @@ const NO_STATE: RideState = {
   tierReason: null,
   fatal: null,
   replayLabel: null,
+  overlay: null,
 };
 const noSubscription = () => () => {};
 
@@ -125,9 +127,10 @@ export function RideView({ tripId }: { tripId: string | null }) {
   else note = SOURCE_NOTE[state.source.phase] ?? null;
   const shapeNote = state.shape !== "pending" && state.shape !== "ok" && state.shape !== "unverified" ? "Route shapes outdated: showing reported positions." : null;
   const tierNote = state.tierReason ? TIER_NOTE[state.tierReason] : null;
+  const overlay = state.overlay;
 
   return (
-    <div className="map-layout ride-layout">
+    <div className="map-layout ride-layout" data-state={overlay?.state}>
       <div ref={container} className="map-canvas" role="region" aria-label="3D view following the vehicle" />
       <div className="map-controls">
         <a className="map-panel button ride-back" href={href("map")} aria-label="Leave the ride and go back to the map">
@@ -143,7 +146,16 @@ export function RideView({ tripId }: { tripId: string | null }) {
             </span>
           ))}
         </div>
+        {overlay ? <StateLabel state={overlay.state} reportAge={overlay.reportAge} /> : null}
       </div>
+      {session && overlay ? (
+        <RideOverlay
+          overlay={overlay}
+          onDestination={(stop) => session.setDestination(stop)}
+          onDismissBanner={() => session.dismissBanner()}
+          onSheetHeight={session.setBottomInset}
+        />
+      ) : null}
       {session && flags.hud ? <Hud session={session} /> : null}
     </div>
   );

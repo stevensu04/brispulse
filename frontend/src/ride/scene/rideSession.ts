@@ -3,12 +3,14 @@
 // camera rig and the vehicle, and lets MapLibre draw. Kept out of React so the frame
 // loop never waits on a render.
 
-import { Estimator } from "../estimator";
+import { type Estimate, Estimator } from "../estimator";
 import { type LatLon, Polyline } from "../geo";
-import { parseManifest } from "../landmarks";
+import { type GuideCard, LandmarkGuide, type LandmarkManifest, parseManifest } from "../landmarks";
+import { OverlayModel, type OverlayState, sameOverlay } from "../overlay";
 import { type ShapeCheck, type ShapePack, resolveShape } from "../shapes";
 import type { Mode, TripSnapshot } from "../snapshot";
 import type { SourceStatus, TripDataSource } from "../source";
+import type { StopRef } from "../tripProgress";
 import { CameraRig, DistanceSmoother, type RigTarget } from "./cameraRig";
 import { LANDMARKS_BASE, SHAPES_URL } from "./config";
 import { hiddenFootprints, loadLandmarkModels } from "./landmarkModels";
@@ -20,6 +22,8 @@ import { NoWebGLError, RideScene, type SceneStats, type VehiclePose } from "./ri
 const HEADING_CHORD_M = 20;
 /** The camera looks along the route this far ahead (§4.3: `tangent(s + 40 m)`). */
 const LOOK_AHEAD_M = 40;
+/** The overlay is worked out this often (ms); the guide's cards are checked every frame. */
+const OVERLAY_EVERY_MS = 250;
 
 export interface RideState {
   source: SourceStatus;
@@ -33,6 +37,8 @@ export interface RideState {
   fatal: string | null;
   /** A replay's "REPLAY · recorded <date>" (and speed), shown at all times. */
   replayLabel: string | null;
+  /** The overlay (data state, next stop, ETA range, track bar, cards, banner); null until placed. */
+  overlay: OverlayState | null;
 }
 
 export interface FrameStats {
@@ -72,6 +78,11 @@ export class RideSession {
   private readonly pending: TripSnapshot[] = [];
   private pack: Promise<ShapePack | null> | null = null;
   private latestReport: { point: LatLon; heading: number | null } | null = null;
+  private overlay: OverlayModel | null = null;
+  private manifest: LandmarkManifest | null = null;
+  private guide: LandmarkGuide | null = null;
+  private cards: GuideCard[] = [];
+  private lastOverlayAt = -Infinity;
   private state: RideState;
   private readonly listeners = new Set<Listener>();
   private unsubscribe: (() => void) | null = null;
@@ -92,6 +103,7 @@ export class RideSession {
       tierReason: this.forceTier === "2d" ? "forced" : null,
       fatal: null,
       replayLabel: options.replayLabel ?? null,
+      overlay: null,
     };
   }
 
@@ -157,6 +169,8 @@ export class RideSession {
   private async loadLandmarks(): Promise<void> {
     try {
       const manifest = parseManifest(await fetchJson(`${LANDMARKS_BASE}manifest.json`));
+      this.manifest = manifest;
+      this.makeGuide();
       const models = await loadLandmarkModels(manifest, LANDMARKS_BASE);
       if (!this.stopped) this.scene?.setModels(models, hiddenFootprints(manifest));
     } catch (error) {
@@ -173,6 +187,7 @@ export class RideSession {
       this.scene?.setVehicleMode(snapshot.mode);
     }
     if (snapshot.vehicle) this.noteReport(snapshot.vehicle);
+    this.overlay?.ingest(snapshot);
     if (this.estimator) {
       this.estimator.ingest(snapshot);
       return;
@@ -197,13 +212,49 @@ export class RideSession {
     this.shapeLine = shape;
     const mode = this.options.mode ?? this.pending[0]?.mode ?? "ferry";
     this.estimator = new Estimator(shape, mode);
-    for (const snapshot of this.pending.splice(0)) this.estimator.ingest(snapshot);
+    this.overlay = new OverlayModel(this.estimator);
+    this.makeGuide();
+    for (const snapshot of this.pending.splice(0)) {
+      this.estimator.ingest(snapshot);
+      this.overlay.ingest(snapshot);
+    }
     const points: LatLon[] = [];
     const step = Math.max(10, shape.length / 2000);
     for (let s = 0; s < shape.length; s += step) points.push(shape.pointAt(s));
     points.push(shape.pointAt(shape.length));
     this.scene?.setRoute(points);
     this.setState({ shape: status });
+  }
+
+  /** The window-side guide needs both the trip's shape and the manifest. */
+  private makeGuide(): void {
+    if (this.guide || !this.manifest || !this.shapeLine) return;
+    this.guide = new LandmarkGuide(this.shapeLine, this.manifest);
+  }
+
+  /** The rider's stop (or none): its alerts can fire again. */
+  setDestination(stop: StopRef | null): void {
+    this.overlay?.setDestination(stop);
+    this.lastOverlayAt = -Infinity;
+  }
+
+  /** Pixels at the bottom of the map covered by the overlay's sheet. */
+  setBottomInset = (px: number): void => {
+    this.scene?.setBottomInset(px);
+  };
+
+  /** Clears the banner before its time (the rider closed it). */
+  dismissBanner(): void {
+    this.overlay?.dismissBanner();
+    this.lastOverlayAt = -Infinity;
+  }
+
+  /** The overlay for this moment (a few times a second), and the vehicle's look to match. */
+  private refreshOverlay(estimate: Estimate, shownS: number, time: number): void {
+    if (!this.overlay) return;
+    this.scene?.setVehicleState(estimate.state);
+    const overlay = this.overlay.update(this.source.latest(), estimate, shownS, this.cards, this.source.now(), time);
+    if (!sameOverlay(overlay, this.state.overlay)) this.setState({ overlay });
   }
 
   /** Without a shape, the vehicle stands at its last reported position, facing its last move. */
@@ -237,10 +288,20 @@ export class RideSession {
     }
     const view = this.rig.update(pose.target, dtMs / 1000);
     scene.update(view, pose.vehicle);
+    if (pose.estimate && pose.s !== null) {
+      // The cards follow the vehicle as it is shown, so a card never runs ahead of the picture.
+      const cards = this.guide?.update(pose.s, this.source.now()) ?? [];
+      const changed = cards.length !== this.cards.length || cards.some((c, i) => c.label !== this.cards[i]?.label);
+      if (changed) this.cards = cards;
+      if (changed || time - this.lastOverlayAt >= OVERLAY_EVERY_MS) {
+        this.lastOverlayAt = time;
+        this.refreshOverlay(pose.estimate, pose.s, time);
+      }
+    }
   };
 
   /** Where the vehicle is now, and what the camera should follow. */
-  private pose(dt: number): { vehicle: VehiclePose; target: RigTarget } | null {
+  private pose(dt: number): { vehicle: VehiclePose; target: RigTarget; estimate: Estimate | null; s: number | null } | null {
     const shape = this.shapeLine;
     if (this.estimator && shape) {
       const estimate = this.estimator.at(this.source.now());
@@ -251,12 +312,12 @@ export class RideSession {
       const ahead = shape.tangentAt(s + LOOK_AHEAD_M);
       // tangentAt is [east, north]; the local frame's z points south.
       const lookBearing = localBearing({ x: 0, z: 0 }, { x: ahead[0], z: -ahead[1] });
-      return { vehicle: { point, heading }, target: { point, lookBearing, speed: this.smoother.speed } };
+      return { vehicle: { point, heading }, target: { point, lookBearing, speed: this.smoother.speed }, estimate, s };
     }
     if (this.state.shape !== "pending" && this.latestReport) {
       const point = toLocal(this.latestReport.point);
       const heading = this.latestReport.heading ?? 0;
-      return { vehicle: { point, heading }, target: { point, lookBearing: heading, speed: null } };
+      return { vehicle: { point, heading }, target: { point, lookBearing: heading, speed: null }, estimate: null, s: null };
     }
     return null;
   }
