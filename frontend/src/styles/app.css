@@ -1378,6 +1378,19 @@ button.list-item {
   .ride-sheet[data-open="false"] .ride-eta-delay {
     display: inline;
   }
+  /* ?hud=1 on a phone: only the first line ("60 fps  16.7 ms"), in the strip under the
+     sheet, so the owner can read it through a 30-minute run without it covering anything. */
+  .ride-hud {
+    top: auto;
+    right: auto;
+    bottom: 2px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    max-height: calc(1.35em + 6px);
+    overflow: hidden;
+    padding: 3px 8px;
+    z-index: 11;
+  }
 }
 
 /* ---------- Replay page (M6.5) ---------- */
