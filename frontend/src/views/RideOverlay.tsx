@@ -4,6 +4,9 @@
 //
 // Everything must read in a compressed phone video with the sound off (§4.4), so the
 // state is a large word with an icon, never colour or a thin line alone.
+//
+// On a phone the sheet starts folded (next stop, arrival and its range, early or late) so
+// the vehicle has room above it; the on-time track and the stop picker open on a tap.
 
 import {
   ArrowLeft,
@@ -11,12 +14,14 @@ import {
   ArrowUp,
   ArrowUpToLine,
   Bell,
+  ChevronDown,
+  ChevronUp,
   CircleAlert,
   Hourglass,
   Radio,
   X,
 } from "lucide-react";
-import { type ChangeEvent, useEffect, useId, useRef } from "react";
+import { type ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import type { DataState } from "../ride/estimator";
 import type { GuideCard } from "../ride/landmarks";
 import { delayText, type OverlayState, stopKey, type TrackView } from "../ride/overlay";
@@ -150,6 +155,9 @@ export function RideOverlay({
 }) {
   const { eta, track, destination } = overlay;
   const sheet = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
+  const moreId = useId();
+  const delay = delayText(overlay.delay);
   useEffect(() => {
     const element = sheet.current;
     const parent = element?.offsetParent;
@@ -176,7 +184,7 @@ export function RideOverlay({
           </button>
         </div>
       ) : null}
-      <section ref={sheet} className="ride-sheet map-panel" aria-label="Trip progress">
+      <section ref={sheet} className="ride-sheet map-panel" aria-label="Trip progress" data-open={open}>
         <div className="ride-next">
           <div>
             <span className="ride-label">Next stop</span>
@@ -188,12 +196,33 @@ export function RideOverlay({
               {destination ? " to yours" : " left"}
             </span>
           ) : null}
+          {/* Phone only (CSS): fold or open the rest of the sheet. */}
+          <button
+            type="button"
+            className="ride-sheet-toggle"
+            aria-expanded={open}
+            aria-controls={moreId}
+            aria-label={open ? "Show less" : "Show the on-time track and your stop"}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <ChevronDown size={22} aria-hidden="true" /> : <ChevronUp size={22} aria-hidden="true" />}
+          </button>
         </div>
         {eta ? (
           <div className="ride-eta">
             <div className="ride-eta-head">
               <span className="ride-label">
                 {destination && eta.stopName ? `Arrives at ${eta.stopName}` : "Arrives"}
+                {/* Folded on a phone, the track bar's early / late text moves up here. */}
+                {delay ? (
+                  <span
+                    className="ride-eta-delay"
+                    data-band={overlay.delay! >= 30 ? "late" : overlay.delay! <= -30 ? "early" : "within"}
+                  >
+                    {" · "}
+                    {delay}
+                  </span>
+                ) : null}
               </span>
               <strong>
                 {clockOf(eta.at)} <span className="ride-eta-range">{eta.rangeText}</span>
@@ -209,8 +238,10 @@ export function RideOverlay({
             </div>
           </div>
         ) : null}
-        {track ? <TrackBar track={track} delay={overlay.delay} /> : null}
-        <DestinationPicker choices={overlay.choices} destination={destination} onChange={onDestination} />
+        <div id={moreId} className="ride-sheet-more">
+          {track ? <TrackBar track={track} delay={overlay.delay} /> : null}
+          <DestinationPicker choices={overlay.choices} destination={destination} onChange={onDestination} />
+        </div>
       </section>
     </>
   );
