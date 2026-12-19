@@ -91,6 +91,27 @@ describe("the Wheel of Brisbane model", () => {
   });
 });
 
+describe("the Wheel's boarding pavilion model", () => {
+  it("merges into one draw call and covers the canopy footprints under the Wheel (§3.4, S5)", async () => {
+    const bytes = readFileSync(new URL("../../../../landmarks/wheel-pavilion.glb", import.meta.url));
+    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    const gltf = await new GLTFLoader().parseAsync(buffer, "");
+    const result = mergeModel(gltf.scene);
+    expect(result.sourceMeshes).toBe(2);
+    expect(result.drawCalls).toBe(1);
+    expect(result.triangles).toBe(24);
+    const b = (result.object as Mesh).geometry.boundingBox!;
+    // Measured in M6.3 from the anchor: the 5 m canopies reach 16.1 m west, 15.7 m east,
+    // 17.0 m north (glTF -Z) and 13.2 m south; the model must reach past them with a margin.
+    expect(-b.min.x).toBeGreaterThanOrEqual(16.4);
+    expect(b.max.x).toBeGreaterThanOrEqual(16.0);
+    expect(-b.min.z).toBeGreaterThanOrEqual(17.3);
+    expect(b.max.z).toBeGreaterThanOrEqual(13.5);
+    expect(b.min.y).toBeCloseTo(0, 3);
+    expect(b.max.y).toBeGreaterThanOrEqual(5.5);
+  });
+});
+
 describe("vehicle models", () => {
   it("are single geometries within the 2,000-triangle vehicle budget (§3.5)", () => {
     for (const geometry of [buildCityCat(), buildBus()]) {
