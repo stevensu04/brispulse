@@ -40,7 +40,17 @@
         { "lat": -27.4657069, "lon": 153.0356603 },
         { "lat": -27.4617055, "lon": 153.0358297 }
       ],
-      "models": []
+      "models": [
+        {
+          "id": "story-bridge",
+          "file": "story-bridge.glb",
+          "anchor": { "lat": -27.4637062, "lon": 153.035745 },
+          "elevation": 0,
+          "rotation": 2.15,
+          "scale": 1,
+          "hideFootprints": []
+        }
+      ]
     }
   ]
 }

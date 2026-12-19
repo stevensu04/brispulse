@@ -70,6 +70,22 @@ describe("landmark models in the manifest (§3.5)", () => {
     expect(wheel!.models.every((m) => m.hideFootprints.length === 0)).toBe(true);
   });
 
+  it("places Story Bridge's model at the middle of its OSM span, along the span", () => {
+    const story = manifest.landmarks.find((l) => l.id === STORY);
+    if (story?.kind !== "line") throw new Error("Story Bridge must be a line landmark");
+    const [a, b] = story.span;
+    const [model] = story.models;
+    expect(story.models).toHaveLength(1);
+    expect(model?.file).toBe("story-bridge.glb");
+    expect(model!.anchor.lat).toBeCloseTo((a.lat + b.lat) / 2, 6);
+    expect(model!.anchor.lon).toBeCloseTo((a.lon + b.lon) / 2, 6);
+    // The model's north (-Z) runs along the span from its south end to its north end.
+    const line = new Polyline([a, b]);
+    const [dx, dy] = line.tangentAt(line.length / 2);
+    const bearing = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+    expect(Math.abs(model!.rotation - bearing)).toBeLessThan(0.5);
+  });
+
   it("refuses a model without a .glb file or an anchor", () => {
     const base = { id: "x", name: "X", description: "d", osm: { type: "node", id: 1 }, kind: "point", position: { lat: 0, lon: 0 } };
     const model = { id: "m", file: "m.glb", anchor: { lat: 0, lon: 0 }, elevation: 0, rotation: 0, scale: 1, hideFootprints: [] };

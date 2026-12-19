@@ -14,7 +14,7 @@ The single record of actual progress. The product vision lives in the [Master Pl
 | M3 Mobility Monitoring Dashboard | **Done and deployed** (2026-11-17) | Overview, live map, routes, trips, alerts, about. See the limits listed under M3 |
 | M4 Mobility Analytics | **Done, reduced** (2026-11-17) | Live analytics endpoint and "where the delays are now" on the overview. Trends and daily route statistics stay out: they need stored history (Amendment 1) |
 | M5 Production Readiness and Deployment | **Done** (2026-11-17) | Security headers, dependency audit, frontend linter, accessibility audit, daily smoke check, operations notes. Limits listed under M5 |
-| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) built, in review** (see below). Next: M6.4 |
+| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) merged** 2026-11-30; **M6.4 (overlay and Story Bridge) built, in review** (see below). Next: M6.5 |
 
 **What exists in code:** the backend skeleton, the static GTFS importer and the real-time collector (fetch, validation, freshness rules, fetch log), with tests. It also serves the live data through a JSON API (`/api/v1`) and records history (per-trip delay summaries, five-minute network samples with real-time coverage, alert history, daily per-route rollups). It now has a web app (overview, live map, routes, trips, alerts, about) served by the same container, and live analytics for the present moment (`/api/v1/analytics/now`). **Deployed:** live-only at https://brispulse.onrender.com from `main`, which includes M4 and M5 (PR #2, merged 2026-11-17). The history code is in the repository but switched off in that deployment.
 
@@ -202,7 +202,7 @@ Per CityCat trip (median / p90, m): 39405762 31.0 / 77.2; 39405788 21.1 / 90.6; 
 - `landmarks/manifest.json` is not published yet: M6.4 adds the copy step to `pages.yml` with the models.
 - Ride tests run in Node (`// @vitest-environment node`), reading the recordings from disk with two Node functions declared in `src/ride/test/node-shims.d.ts` rather than adding `@types/node` to the browser code's types.
 
-## Ride mode M6.3 — 3D scene (built 2026-11-30, in review)
+## Ride mode M6.3 — 3D scene (merged 2026-11-30)
 The third of M6's five pull requests (design plan §6): the Ride view's scene, camera and entries. The overlay (data-state label, ETA range, track bar, guide card, banners) and Story Bridge are M6.4; the Replay page is M6.5.
 - [x] **Ride view** at `#/ride/<trip_id>` (`frontend/src/views/RideView.tsx`), entered from a **Ride** button in the map's vehicle details and on each running trip in the Routes view (§1.3). It runs M6.2's live data source and estimator; for a live trip the shape comes from `shapes.json` on GitHub Pages with the §3.3 version check (without a match, the vehicle stands at its reported positions and the view says "Route shapes outdated"). The view shows the route, the headsign and the source's state (finding the vehicle, waking up, unavailable) until M6.4's overlay replaces it. **Development only:** `?replay=citycat-1` (optionally `&speed=4&from=<minutes>`) plays a recording from `replays/`, and the dev server serves `landmarks/` and `replays/` from the repository, so the scene can be checked without a live ferry or a publish. `?hud=1` shows frame time, draw calls, triangles and warm-up times in any build (§5.5); `?tier=2d|high` fixes the tier in development.
 - [x] **Scene** (`src/ride/scene/rideScene.ts`): OpenFreeMap's Positron style in fixed daytime whatever the app theme, `fill-extrusion` buildings from `render_height` in the day palette (#d4d7d9 at ground to #f6f7f7 at 150 m, brighter with height), a map light and a three.js light both fixed from the north-north-east (azimuth 34°, 50° up), the route as a line, and a three.js custom layer sharing MapLibre's depth buffer. The three.js frame is local metres around (153.0275, −27.4725) with spike S3's one matrix to mercator, built in 64-bit numbers each frame (`localFrame.ts`, checked against MapLibre's own `MercatorCoordinate`). Positron's three US road-shield layers are dropped (their filters printed a console warning per unnumbered road).
@@ -241,9 +241,47 @@ The third of M6's five pull requests (design plan §6): the Ride view's scene, c
 - The Ride view's text panel is a stand-in for M6.4's overlay; it already shows **REPLAY · recorded <date>** whenever the development replay runs.
 - Map tiles in a ride are cached only by the browser, as before (§5.2).
 
+## Ride mode M6.4 — Overlay and second landmark (built 2026-12-20, in review)
+The fourth of M6's five pull requests (design plan §6): everything the rider reads on top of the scene, and Story Bridge. The Replay page, Wake Lock and the measurements are M6.5.
+- [x] **Data-state label** (`src/views/RideOverlay.tsx`): a large **LIVE** (green), **ESTIMATED** (amber) or **STALE** (grey) word with an icon, under the title, with a caption: "Report 30 s ago", "No report for 2 min: position estimated", or "No update for 10 min or more. Check outside." The vehicle is drawn solid while Live, at 42 % opacity while Estimated (still moving) and 28 % when Stale (stopped), in 3D (`setVehicleState` in `rideScene.ts`, translucent hulls do not write depth) and on the 2D marker.
+- [x] **Bottom sheet**: next stop and stops left (or "stops to yours"); the arrival time with a **range bar** on a ±4 min scale whose band is the ETA range from M6.2's `arrivalOf` (±30 s while Live, widened by 30 s per minute since the last report), teal while Live and amber while Estimated, with the range in words ("±30 s", "±1½ min"); the **on-time track bar** (§1.5): a 3 km window of the route with the vehicle (solid dot) fixed at 35 %, the stops as ticks, the on-time position (hollow dot, or an arrow at the end when it is off the window) and "+3 min late" / "2 min early" / "On time"; and **Your stop**, a list of the stops ahead.
+- [x] **Destination banners**: "2 stops to go" and "Your stop is next" from M6.2's tracker, each once per destination, as a large banner at the top for 10 s (closable; `role="alert"`). Choosing a stop says "Alerts show only while this page is open" (§4.6).
+- [x] **Window-side cards** (§4.7) from M6.2's guide, checked every frame against the position the scene shows (the smoothed `s`, so a card never runs ahead of the picture): "Wheel of Brisbane · on your right" in a card on the right of the screen (left cards on the left), "Story Bridge · ahead" and "· overhead" in the middle, with the manifest's one-line description.
+- [x] **Story Bridge model** (`landmarks/story-bridge.glb`): **built in code**, not in Blender, by `node landmarks/tools/build_story_bridge.mjs` (no dependencies; writes the glTF binary by hand): a through cantilever truss, 282 m main span between river piers, anchor arms of 7 panels (an estimate), the top chord 74 m above the water at the river piers and 42-43 m at mid-span and the anchor piers, the roadway 30.5 m up, 24 m wide. **2,484 triangles, one mesh with vertex colours (one draw call), 155 KB**. It stands at the middle of OSM way 507264554's span, turned to the span's bearing (2.15°). A Blender model with the same file name, origin (mid-span, water level) and axes replaces it without a code change. Checked by eye in the browser: the river piers stand at the banks and the CityCat passes under the main span; a unit test checks nothing lies below 30 m across the river channel.
+- [x] **Architecture**: the overlay's logic is a pure `OverlayModel` (`src/ride/overlay.ts`), which the session runs four times a second; React re-renders only when the rounded overlay changes. When a trip drops out of TransLink's feed (citycat-2's real 265 s gap), the stops and predictions last seen stay on screen while the label turns ESTIMATED and the range widens, instead of the sheet going blank.
+- [x] **Camera**: the vehicle sits about 70 % of the way down the part of the map the sheet leaves free (measured with a `ResizeObserver`), so the sheet never covers it.
+- [x] **Fix (existing bug)**: at phone width the map's height rule for the bottom navigation bar was overridden by the later base rule, so the Map view and the Ride view ran 61 px under the bottom bar. Fixed by moving the phone-width rule after the base rule.
+- [x] `pages.yml` also checks that `landmarks/story-bridge.glb` answers 200 after the deploy.
+
+**Checked in the built-in browser at phone size (375 × 812)**, on the development replay (screenshots in `docs/screenshots/m6-4/`):
+- citycat-1 at 16 min: "Wheel of Brisbane · on your right" on the right; at 33-35 min: "Story Bridge · ahead", then "overhead" as the CityCat passes under the model, then no card.
+- citycat-2 at 44-46 min (the real gap): LIVE with "+3 min late" (solid dot behind the hollow dot), then ESTIMATED with the vehicle translucent and still moving, the ETA range from ±30 s to ±55 s and ±1½ min.
+- Choosing Bretts Wharf two stops ahead showed "2 stops to go".
+- axe-core 4.14.1 on the Ride view: 0 violations, 38 passes. Colour contrast is "incomplete" in axe (the overlay sits on the WebGL canvas), so the pairs were computed: white on LIVE green 5.5:1, on ESTIMATED amber 4.9:1 (darkened from 4.2:1 for the small caption), on STALE grey 6.5:1, on teal 5.5:1; late red 5.6:1 and early blue 5.9:1 on white.
+
+**Measured:**
+
+| | M6.3 | M6.4 | Budget (§5.1) |
+| --- | --- | --- | --- |
+| Ride chunk, gzipped | 169.5 kB | **174.3 kB** | |
+| JavaScript for a Ride visit, gzipped | 555 kB | **560 kB** | ≤ 600 kB: **met** |
+| Landmark data on the first visit | 81 KB | **236 KB** (+155 KB Story Bridge) | ≤ 600 kB for two landmarks: **met** |
+| Triangles drawn by three.js near Story Bridge | — | 2,648 (bridge 2,484, CityCat 164) | ≤ 150,000 |
+| Draw calls added by three.js near Story Bridge | — | 2 | ≤ 40 |
+
+- Tests: frontend **189** (172 before, 17 new: the track bar window, the ETA range bar and its wording, the delay wording, the overlay on both recordings (citycat-2's gap keeps a next stop and an ETA while the range widens about 60 s by 2 minutes; citycat-1 with a destination fires "2 stops to go" then "Your stop is next" once each, and a banner lasts 10 s), the Story Bridge model (one draw call, budget, proportions, clear channel) and its manifest placement); backend 463, unchanged. ESLint, the TypeScript check and the production build pass.
+
+**Known limits:**
+- **Story Bridge is a code-built stand-in**, from published proportions rather than a survey; the anchor-arm length is estimated. The plan's hand-modelled landmark (§3.5) is still the owner's to make if wanted.
+- **Not yet checked on the phones**: "the states read clearly in a screen recording on a phone" (the M6.4 gate) is the owner's check with QuickTime on the iPhone, on the Replay page once M6.5 publishes it.
+- At the start of a replay (or after a backend cold start) the hollow dot can be missing for a vehicle running early, until the first stop drops (M6.2 known limit); the demo's late case shows it.
+- On a narrow phone the Wheel is often beside the vehicle and off the edge of the screen when its card is up; the card is right, the picture just does not show the Wheel then.
+- The overlay is in English only and uses fixed daytime colours whatever the app theme, like the scene.
+
 ## Open owner actions
 - **Ride mode M6.1:** after the merge, check that https://stevensu04.github.io/brispulse/shapes.json answers 200 after two pushes to `main` in a row, and that the next daily smoke check passes.
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
-- **Ride mode M6.3:** review and merge the pull request (the boarding pavilion is in), then run the iPhone 13 Pro 10-minute frame-rate check on the live site (procedure in the pull request).
+- **Ride mode M6.3:** run the iPhone 13 Pro 10-minute frame-rate check on the live site (procedure in pull request #13).
+- **Ride mode M6.4:** review and merge the pull request. Optionally replace the code-built `landmarks/story-bridge.glb` with a Blender model (same file name, origin at mid-span on the water, north = −Z).
 - **TransLink's reply** to the approval request sent on 2026-11-17. If they ask for different attribution wording or conditions, the text is in `backend/brispulse/api/views.py` and on the About page.
 - **GitHub commit email**: the merge commit `9925d34` (UQ address) is still reachable by its hash; left as is by the owner's decision of 2026-11-17.

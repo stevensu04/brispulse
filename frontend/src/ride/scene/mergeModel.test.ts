@@ -112,6 +112,44 @@ describe("the Wheel's boarding pavilion model", () => {
   });
 });
 
+describe("the Story Bridge model (built in code, M6.4)", () => {
+  async function load() {
+    const bytes = readFileSync(new URL("../../../../landmarks/story-bridge.glb", import.meta.url));
+    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    return { size: bytes.byteLength, gltf: await new GLTFLoader().parseAsync(buffer, "") };
+  }
+
+  it("is one draw call within the landmark budget (§3.5: ≤ 15,000 triangles, ≤ 300 KB)", async () => {
+    const { size, gltf } = await load();
+    const result = mergeModel(gltf.scene);
+    expect(result.drawCalls).toBe(1);
+    expect(result.triangles).toBeLessThanOrEqual(15_000);
+    expect(size).toBeLessThanOrEqual(300 * 1024);
+    expect((result.object as Mesh).geometry.getAttribute("color")).toBeDefined();
+  });
+
+  it("has the bridge's proportions: about 545 m of truss along -Z/+Z, 74 m high, 24 m wide", async () => {
+    const { gltf } = await load();
+    const b = (mergeModel(gltf.scene).object as Mesh).geometry.boundingBox!;
+    expect(b.min.y).toBeCloseTo(0, 3); // the piers stand on the water
+    expect(b.max.y).toBeGreaterThan(70);
+    expect(b.max.y).toBeLessThan(80);
+    expect(b.max.x - b.min.x).toBeLessThan(30);
+    expect(b.max.z - b.min.z).toBeGreaterThan(500);
+    expect(b.max.z - b.min.z).toBeLessThan(600);
+  });
+
+  it("leaves the river channel clear: nothing below the roadway between the river piers", async () => {
+    // The main span is 282 m; each river pier is 14 m long, so the channel is |z| < 134 m.
+    const { gltf } = await load();
+    const geometry = (mergeModel(gltf.scene).object as Mesh).geometry;
+    const pos = geometry.getAttribute("position");
+    let lowest = Infinity;
+    for (let i = 0; i < pos.count; i++) if (Math.abs(pos.getZ(i)) < 134) lowest = Math.min(lowest, pos.getY(i));
+    expect(lowest).toBeGreaterThanOrEqual(30); // a CityCat is under 6 m tall
+  });
+});
+
 describe("vehicle models", () => {
   it("are single geometries within the 2,000-triangle vehicle budget (§3.5)", () => {
     for (const geometry of [buildCityCat(), buildBus()]) {

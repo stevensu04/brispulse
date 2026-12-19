@@ -2,6 +2,15 @@
 
 Notable project changes, newest first. Planning and research entries are included until application code exists.
 
+## 2026-12-20
+
+### Ride mode M6.4 — Overlay and Story Bridge (in review)
+- The Ride view now tells the rider what is happening: a large **LIVE / ESTIMATED / STALE** label (the vehicle turns translucent when the position is estimated), the next stop and stops left, the arrival time with a range bar that widens when reports stop, and an on-time track bar with the vehicle (solid dot), where it would be on time (hollow dot) and "+3 min late".
+- Window-side cards: "Wheel of Brisbane · on your right", "Story Bridge · ahead", then "overhead".
+- Choose your stop to get "2 stops to go" and "Your stop is next" banners while the page is open.
+- Story Bridge stands over the river: a low-poly model built in code (2,484 triangles, 155 KB), replaceable by a Blender model.
+- Fixed: at phone width the Map and Ride views ran under the bottom navigation bar.
+
 ## 2026-12-19
 
 ### Shape pack refreshes itself
@@ -10,7 +19,7 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-11-30
 
-### Ride mode M6.3 — 3D scene (in review)
+### Ride mode M6.3 — 3D scene
 - New **Ride** view: a 3D camera follows one vehicle along its route over white-box building extrusions in fixed daytime light. Open it with the new **Ride** button in the map's vehicle details or on a running trip under Routes.
 - The Wheel of Brisbane and its boarding pavilion (the owner's first two Blender models; the pavilion is 24 triangles, 3.6 KB) stand at South Bank. Each is merged into one draw call and warmed up off screen at load, and the pavilion covers the map's canopy footprints under the Wheel.
 - The followed CityCat is a low-poly model built in code; a bus ride shows a simple bus.

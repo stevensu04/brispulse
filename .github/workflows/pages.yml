@@ -62,7 +62,8 @@ jobs:
         run: uv run python -m brispulse.tools.build_shape_pack --out ../dist-pages/shapes.json
 
       - name: Landmark models and manifest (landmarks/)
-        # The owner's Blender models (.glb) and landmarks/manifest.json, as committed. The
+        # The landmark models (.glb: the owner's Blender models, and Story Bridge built by
+        # landmarks/tools/build_story_bridge.mjs) and landmarks/manifest.json, as committed. The
         # Ride view loads them from here (Ride Mode design §3.5, §4.8).
         run: |
           mkdir -p dist-pages/landmarks
@@ -87,7 +88,7 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for path in shapes.json landmarks/manifest.json landmarks/wheel-of-brisbane.glb; do
+          for path in shapes.json landmarks/manifest.json landmarks/wheel-of-brisbane.glb landmarks/story-bridge.glb; do
             ok=""
             for attempt in 1 2 3 4 5 6 7 8 9 10; do
               if curl -fsS -o /dev/null "${PAGE_URL%/}/$path"; then
