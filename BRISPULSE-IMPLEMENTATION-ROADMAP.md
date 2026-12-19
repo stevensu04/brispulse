@@ -167,6 +167,7 @@ The first of M6's five pull requests (design plan §6). Nothing visible changes 
 - The version check only means something in the live-only deployment. With a database, `version_id` is a row ID and `trip_shapes` is left empty, so `shape_id` is `null` there (noted in `meta.notes`).
 - "`shapes.json` answers 200 on GitHub Pages after two pushes in a row" and the CORS header from GitHub Pages (§4.5, assumed `Access-Control-Allow-Origin: *`) can only be checked once this is merged and deployed; GitHub Pages caches files for 10 minutes.
 - Merging deploys GitHub Pages from `main` and **replaces the spike S3/S4 device-test page** at the site root. Its device tests are complete, so nothing is lost.
+- **Fixed 2026-12-19:** the Pages workflow ran only on a push or by hand, so the shape pack stayed on the 28 November schedule after TransLink published new ones from 2 December, and the daily smoke check failed every day from 2 to 18 December (the site itself passed every other check; live `static_version` 1797524009 against the pack's 1795881433 on 18 December). The workflow now also runs every 6 hours on a schedule, one run an hour before the smoke check.
 
 ## Ride mode M6.2 — Pure logic (built 2026-11-29, in review)
 The second of M6's five pull requests (design plan §6). TypeScript in `frontend/src/ride/`, with no map, three.js or UI: nothing in the web app imports it yet (M6.3 does). Built from spike S2's prototype (draft PR #8), moved into the product.

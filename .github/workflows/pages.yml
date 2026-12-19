@@ -6,11 +6,18 @@ name: Pages
 # partial upload from anywhere else would wipe the rest. Data is regenerated on every
 # deploy and never committed.
 #
-# To refresh the route shape pack after TransLink publishes a new schedule (the daily
-# smoke check fails when it is out of date): Actions -> Pages -> Run workflow, on main.
+# The route shape pack must follow TransLink's schedule, which the backend picks up by
+# itself (it checks every 6 hours). So this workflow also runs on a schedule, every 6
+# hours, with one run an hour before the daily smoke check (22:00 UTC). Between runs the
+# pack can be a few hours behind a new schedule; the Ride view then shows vehicles without
+# snapping them to the route. To refresh it at once: Actions -> Pages -> Run workflow, on
+# main. GitHub pauses scheduled workflows after 60 days without repository activity; the
+# smoke check's failure email is the reminder to re-enable it.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 3,9,15,21 * * *" # 13:00, 19:00, 01:00 and 07:00 Brisbane time
   workflow_dispatch:
 
 permissions:
