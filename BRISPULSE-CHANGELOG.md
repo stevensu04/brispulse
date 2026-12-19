@@ -2,6 +2,12 @@
 
 Notable project changes, newest first. Planning and research entries are included until application code exists.
 
+## 2026-12-19
+
+### Shape pack refreshes itself
+- The daily smoke check had failed every day since 2 December: TransLink published a new schedule, the live site switched to it, and the route shape pack on GitHub Pages stayed on the 28 November schedule because the Pages workflow ran only on a push or by hand. The site itself was healthy throughout.
+- The Pages workflow now also runs every 6 hours on a schedule, one run an hour before the smoke check, so the pack follows TransLink's schedule on its own.
+
 ## 2026-11-29
 
 ### Ride mode M6.1 — Backend and data pipeline (in review)

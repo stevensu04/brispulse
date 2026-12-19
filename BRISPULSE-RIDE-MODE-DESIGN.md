@@ -143,8 +143,8 @@ Measured on the 2026-11-28 schedule [V]:
 **Encoded as polylines, all 2,906 shapes take 5.1 MB, or 0.6 MB gzipped; a typical shape is 1.5 kB.**
 
 **Why a prebuilt file and not the backend:** parsing `shapes.txt` took 5.2 s on a development laptop, using 13 MB of memory at peak. Render's free plan has 0.1 CPU, so the same parse could add tens of seconds to every cold start [A: Phase 0 measures it]. A cold start already takes about 35 s to live data [V]. So a packing script builds the pack instead:
-- **M6:** one script (for example `python -m brispulse.tools.build_shape_pack`; the name is a suggestion) downloads the static GTFS and writes all 2,906 shapes to `shapes.json`, with the feed's `Last-Modified` (or `feed_info.txt` version) in a `version` field. It runs inside the single GitHub Pages workflow (§4.8) on every push to `main` and on its manual "Run workflow" button, so updating the pack is one click on GitHub.
-- **M7:** the same workflow also runs on a schedule, checks the zip's `Last-Modified` every 6 hours, writes `shapes.json` and `stops.json` under versioned folders, and keeps a `current.json` pointer.
+- **M6:** one script (for example `python -m brispulse.tools.build_shape_pack`; the name is a suggestion) downloads the static GTFS and writes all 2,906 shapes to `shapes.json`, with the feed's `Last-Modified` (or `feed_info.txt` version) in a `version` field. It runs inside the single GitHub Pages workflow (§4.8) on every push to `main`, **every 6 hours on a schedule** (added 2026-12-19, after the pack fell behind TransLink's 2 December schedule for 17 days), and on its manual "Run workflow" button, so updating the pack is one click on GitHub.
+- **M7:** the same workflow also writes `shapes.json` and `stops.json` under versioned folders, and keeps a `current.json` pointer.
 
 The backend gains one small change: it keeps each trip's `shape_id`, which live-only mode currently drops [V: not in the reference built at start-up]. There are only 2,906 distinct IDs, so they can be stored once and referenced.
 
@@ -200,7 +200,7 @@ The backend gains one small change: it keeps each trip's `shape_id`, which live-
 ### 3.8 Refresh cadence
 | What | When | How |
 | --- | --- | --- |
-| Shapes (M6) | Every deploy, or by hand when the daily smoke check reports a version mismatch | The Pages workflow (§4.8) |
+| Shapes (M6) | Every 6 hours, on every deploy, or by hand when the daily smoke check reports a version mismatch | The Pages workflow (§4.8), scheduled |
 | Shapes and stops (M7) | Every TransLink republish | Automatic, checked every 6 h |
 | OpenStreetMap tiles (V1) | January and July | Workflow started by hand; the diff is reviewed before publishing |
 | Terrain | Once; again only if a better free capture appears | By hand |
@@ -341,7 +341,7 @@ All changes follow the existing rules: `null` never `0`, freshness in `meta`, `C
 - its steps: check out → install Python and the backend → run the shape packing script into `dist-pages/` → `npm ci` and the replay build into `dist-pages/` → copy `landmarks/` and `replays/` from the repository → `actions/upload-pages-artifact` (path `dist-pages`) → `actions/deploy-pages`;
 - the repository's Pages source is set to **GitHub Actions**, with no `gh-pages` branch, so there is no second writer;
 - data is regenerated on each deploy and never committed, so it does not clutter the code history (which is why a separate data repository is not needed yet);
-- a nightly `schedule` can be added to the same workflow later; the daily smoke check already reports a stale pack.
+- the same workflow runs every 6 hours on a schedule, one run an hour before the daily smoke check, so the pack follows TransLink's schedule without a manual step; the smoke check reports it if it ever falls behind.
 
 ## 5. Performance budget and optimisation
 
