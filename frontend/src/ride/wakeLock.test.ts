@@ -4,12 +4,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { keepScreenOn, type WakeLockEnv, type WakeLockState } from "./wakeLock";
 
-function fakeEnv(options: { supported?: boolean; refuse?: boolean } = {}) {
+function fakeEnv(options: { supported?: boolean; refuse?: boolean | (() => boolean) } = {}) {
   let visible = true;
+  const gestures = new Set<() => void>();
   const listeners = new Set<() => void>();
   const sentinels: { released: boolean; fire(): void }[] = [];
   const request = vi.fn(async () => {
-    if (options.refuse) throw new Error("NotAllowedError");
+    const refuse = typeof options.refuse === "function" ? options.refuse() : options.refuse;
+    if (refuse) throw new Error("NotAllowedError");
     let onRelease: (() => void) | null = null;
     const sentinel = {
       released: false,
@@ -35,12 +37,24 @@ function fakeEnv(options: { supported?: boolean; refuse?: boolean } = {}) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
+    onNextGesture: (fn) => {
+      const once = () => {
+        gestures.delete(once);
+        fn();
+      };
+      gestures.add(once);
+      return () => gestures.delete(once);
+    },
+  };
+  /** The rider taps the page. */
+  const tap = () => {
+    for (const fn of [...gestures]) fn();
   };
   const setVisible = (value: boolean) => {
     visible = value;
     for (const fn of [...listeners]) fn();
   };
-  return { env, request, sentinels, setVisible, listeners };
+  return { env, request, sentinels, setVisible, listeners, gestures, tap };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -96,6 +110,45 @@ describe("keepScreenOn", () => {
     keepScreenOn({ env: fakeEnv({ refuse: true }).env, onChange: (s) => refused.push(s) });
     await flush();
     expect(refused).toEqual(["refused"]);
+  });
+
+  it("asks again inside the next tap after a refusal, as Safari wants (2026-12-20)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    let refuse = true;
+    const fake = fakeEnv({ refuse: () => refuse });
+    const states: WakeLockState[] = [];
+    const stop = keepScreenOn({ env: fake.env, onChange: (s) => states.push(s) });
+    await flush();
+    expect(states).toEqual(["refused"]);
+    expect(fake.gestures.size).toBe(1);
+
+    fake.tap(); // still refused: listens for the next tap again
+    await flush();
+    expect(fake.request).toHaveBeenCalledTimes(2);
+    expect(fake.gestures.size).toBe(1);
+
+    refuse = false;
+    fake.tap();
+    // The request is made inside the tap, before anything is awaited.
+    expect(fake.request).toHaveBeenCalledTimes(3);
+    await flush();
+    expect(states).toEqual(["refused", "refused", "held"]);
+    expect(fake.gestures.size).toBe(0);
+    fake.tap(); // a tap while it is held asks nothing
+    expect(fake.request).toHaveBeenCalledTimes(3);
+
+    stop();
+    expect(fake.listeners.size).toBe(0);
+  });
+
+  it("stops listening for taps when the ride ends", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fake = fakeEnv({ refuse: true });
+    const stop = keepScreenOn({ env: fake.env });
+    await flush();
+    expect(fake.gestures.size).toBe(1);
+    stop();
+    expect(fake.gestures.size).toBe(0);
   });
 
   it("releases a lock granted after the ride ended", async () => {

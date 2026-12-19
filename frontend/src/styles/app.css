@@ -1237,6 +1237,149 @@ button.list-item {
   color: #fff;
 }
 
+/* Keep-awake was refused: Safari grants it from a tap, and any tap asks again. */
+.ride-awake {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  margin-top: 2px;
+  padding: 2px 10px;
+  border: 1px solid rgba(11, 11, 11, 0.24);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ride-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* The sheet folds only on a phone (below). */
+.ride-sheet-more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ride-sheet-toggle,
+.ride-eta-delay {
+  display: none;
+}
+.ride-eta-delay {
+  font-weight: 800;
+  color: var(--ride-ink);
+}
+.ride-eta-delay[data-band="late"] {
+  color: var(--ride-late);
+}
+.ride-eta-delay[data-band="early"] {
+  color: var(--ride-early);
+}
+
+/* ---------- Ride on a phone (M6.5 follow-up) ----------
+ * Seen on the iPhone 13 Pro (2026-12-20): the title, the state label, a card and the
+ * sheet left the vehicle no room. Now the title and the label share one row, a card is
+ * one line, and the sheet starts folded, so the vehicle gets most of the map. */
+@media (max-width: 760px) {
+  .ride-layout .map-controls {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+  .ride-back {
+    align-self: flex-start;
+    padding: 0 10px;
+  }
+  .ride-back-word {
+    display: none;
+  }
+  .ride-title {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    padding: 6px 10px;
+  }
+  .ride-title-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.95rem;
+  }
+  .ride-chip-more {
+    display: none;
+  }
+  .ride-speed button {
+    min-height: 30px;
+  }
+  .ride-state {
+    flex: none;
+    align-self: flex-start;
+    max-width: 9.5rem;
+    padding: 5px 10px 6px;
+  }
+  .ride-state-word {
+    gap: 6px;
+    font-size: 1.15rem;
+  }
+  .ride-state-caption {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .ride-card {
+    max-width: 86%;
+    padding: 8px 12px;
+  }
+  .ride-card strong {
+    font-size: 0.95rem;
+  }
+  .ride-card span {
+    display: none;
+  }
+  .ride-card-arrow {
+    width: 22px;
+    height: 22px;
+  }
+  .ride-sheet {
+    gap: 8px;
+    padding: 8px 12px 10px;
+  }
+  .ride-next {
+    align-items: center;
+  }
+  .ride-next > div {
+    min-width: 0;
+  }
+  .ride-next-name {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 1.05rem;
+  }
+  .ride-sheet-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -6px -8px -6px -4px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ride-ink);
+    cursor: pointer;
+  }
+  .ride-sheet[data-open="false"] .ride-sheet-more {
+    display: none;
+  }
+  .ride-sheet[data-open="false"] .ride-eta-delay {
+    display: inline;
+  }
+}
+
 /* ---------- Replay page (M6.5) ---------- */
 .replay-page .topbar {
   gap: 6px;

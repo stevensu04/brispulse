@@ -7,12 +7,19 @@
 // The returned function stops it: the lock is released and no longer requested again.
 // Where the API is missing or refuses (Low Power Mode, an old browser), the ride goes on
 // with the screen's normal auto-lock; nothing else depends on it.
+//
+// Safari on the iPhone refused the request made when the Replay page opened (2026-12-20),
+// while spike S4, which asked from a button, was granted: Safari wants the page to have
+// been tapped first. So after a refusal the next tap anywhere asks again, from inside
+// that tap.
 
 /** The parts of the browser this needs, injectable for tests. */
 export interface WakeLockEnv {
   wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void>; addEventListener?(type: "release", fn: () => void): void }> };
   isVisible(): boolean;
   onVisibilityChange(fn: () => void): () => void;
+  /** Calls `fn` inside the next tap, click or key press, once. */
+  onNextGesture(fn: () => void): () => void;
 }
 
 export type WakeLockState = "unsupported" | "held" | "released" | "refused";
@@ -25,6 +32,16 @@ export function browserWakeLockEnv(): WakeLockEnv {
     onVisibilityChange: (fn) => {
       document.addEventListener("visibilitychange", fn);
       return () => document.removeEventListener("visibilitychange", fn);
+    },
+    onNextGesture: (fn) => {
+      const events = ["touchend", "click", "keydown"] as const;
+      const once = () => {
+        stop();
+        fn();
+      };
+      const stop = () => events.forEach((type) => document.removeEventListener(type, once, true));
+      events.forEach((type) => document.addEventListener(type, once, true));
+      return stop;
     },
   };
 }
@@ -42,11 +59,14 @@ export function keepScreenOn(
   let sentinel: { release(): Promise<void> } | null = null;
   let stopped = false;
   let pending = false;
+  let warned = false;
+  let unlistenGesture: (() => void) | null = null;
 
   const acquire = async () => {
     if (stopped || pending || sentinel || !env.wakeLock || !env.isVisible()) return;
     pending = true;
     try {
+      // Called before the first await, so a request from a tap is made inside the tap.
       const lock = await env.wakeLock.request("screen");
       if (stopped) {
         void lock.release().catch(() => {});
@@ -59,8 +79,16 @@ export function keepScreenOn(
       });
       report("held");
     } catch (error) {
-      console.warn("The screen may turn off during the ride: wake lock refused.", error);
+      if (!warned) console.warn("The screen may turn off during the ride: wake lock refused.", error);
+      warned = true;
       report("refused");
+      // Ask again from inside the next tap (Safari).
+      if (!stopped && !unlistenGesture) {
+        unlistenGesture = env.onNextGesture(() => {
+          unlistenGesture = null;
+          void acquire();
+        });
+      }
     } finally {
       pending = false;
     }
@@ -77,6 +105,8 @@ export function keepScreenOn(
   return () => {
     stopped = true;
     unlisten();
+    unlistenGesture?.();
+    unlistenGesture = null;
     const lock = sentinel;
     sentinel = null;
     void lock?.release().catch(() => {});

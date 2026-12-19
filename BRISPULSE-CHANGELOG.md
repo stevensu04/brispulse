@@ -4,13 +4,20 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-20
 
-### Ride mode M6.5 — Replay page (in review)
+### Ride mode on a phone: the vehicle stays in view (in review)
+- On the iPhone the Ride view's title, state label, landmark card and trip sheet covered the vehicle. Now the title and the LIVE / ESTIMATED / STALE label share one row, a landmark card is one line, and the trip sheet starts folded (next stop, arrival with its range bar, early or late); its chevron opens the on-time track and the stop picker. Wider screens are unchanged.
+- Keep-awake: Safari on the iPhone refused it when the Replay page opened, as it wants a tap first. After a refusal the next tap anywhere asks again, and a **Keep screen on** button says so.
+
+### Ride mode M6.4 and M6.5 merged
+- Both pull requests merged into `main` and deployed to GitHub Pages; the Replay page is live at https://stevensu04.github.io/brispulse/replay.html?trip=citycat-1 .
+
+### Ride mode M6.5 — Replay page
 - New **Replay page** on GitHub Pages (`replay.html?trip=citycat-1`): two recorded CityCat rides play in 3D at once, with no server to wake. Ride 2 shows a real gap in TransLink's feed. Every replay is labelled **REPLAY · recorded 2026-11-29**, and has a 1× / 4× switch.
 - The screen stays on during a ride where the browser allows it (Safari on iPhone), asked again each time you come back to the page; on return the view jumps to where the vehicle is now.
 - The Ride map credits TransLink's data.
 - The README opens with Ride mode, the Replay link and three measured numbers.
 
-### Ride mode M6.4 — Overlay and Story Bridge (in review)
+### Ride mode M6.4 — Overlay and Story Bridge
 - The Ride view now tells the rider what is happening: a large **LIVE / ESTIMATED / STALE** label (the vehicle turns translucent when the position is estimated), the next stop and stops left, the arrival time with a range bar that widens when reports stop, and an on-time track bar with the vehicle (solid dot), where it would be on time (hollow dot) and "+3 min late".
 - Window-side cards: "Wheel of Brisbane · on your right", "Story Bridge · ahead", then "overhead".
 - Choose your stop to get "2 stops to go" and "Your stop is next" banners while the page is open.

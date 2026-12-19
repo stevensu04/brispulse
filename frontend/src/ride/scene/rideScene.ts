@@ -86,9 +86,9 @@ const TRANSLINK_ATTRIBUTION =
 export const VEHICLE_OPACITY: Record<DataState, number> = { live: 1, estimated: 0.42, stale: 0.28 };
 /**
  * Room kept under the title and state label for one window-side card (px), so a card
- * never covers the vehicle.
+ * never covers the vehicle. On a phone a card is one line (about 44 px, plus the gap).
  */
-export const CARD_ROOM_PX = 84;
+export const CARD_ROOM_PX = 56;
 /** The vehicle always has at least this much height of map to sit in (px). */
 const MIN_FREE_PX = 140;
 /** Before the overlay is measured: the vehicle sits this far down the map, as in M6.3. */

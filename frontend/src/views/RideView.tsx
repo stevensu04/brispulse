@@ -3,7 +3,7 @@
 // M6.3 draws the scene; M6.4 adds the overlay (data-state label, ETA range, track bar,
 // window-side cards, destination banners) from `RideOverlay`.
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, SunMedium } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LiveTripSource } from "../ride/liveSource";
 import { parseRecording, recordingMode } from "../ride/recording";
@@ -161,7 +161,8 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
   const shapeNote = state.shape !== "pending" && state.shape !== "ok" && state.shape !== "unverified" ? "Route shapes outdated: showing reported positions." : null;
   const tierNote = state.tierReason ? TIER_NOTE[state.tierReason] : null;
   const overlay = state.overlay;
-  const screenNote = state.screen === "refused" ? "The screen may lock during the ride (keep-awake was refused)." : null;
+  // "REPLAY · recorded 2026-11-29": on a phone only "REPLAY" is kept, to leave room for the vehicle.
+  const [replayWord, ...replayMore] = (state.replayLabel ?? "").split(" · ");
 
   return (
     <div className="map-layout ride-layout" data-state={overlay?.state}>
@@ -170,16 +171,17 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
         {page === "app" ? (
           <a className="map-panel button ride-back" href={href("map")} aria-label="Leave the ride and go back to the map">
             <ArrowLeft size={18} aria-hidden="true" />
-            Map
+            <span className="ride-back-word">Map</span>
           </a>
         ) : null}
         <div className="map-panel ride-title" aria-live="polite">
-          <strong>{state.title ?? (tripId || replay ? "Ride" : "Ride mode")}</strong>
+          <strong className="ride-title-name">{state.title ?? (tripId || replay ? "Ride" : "Ride mode")}</strong>
           {state.replayLabel ? (
             <span className="ride-replay-row">
               {/* Always shown while a replay plays (§4.2), with the speed when sped up. */}
               <span className="ride-chip">
-                {state.replayLabel}
+                {replayWord}
+                {replayMore.length > 0 ? <span className="ride-chip-more"> · {replayMore.join(" · ")}</span> : null}
                 {state.replaySpeed === 4 ? " · 4×" : ""}
               </span>
               {session && state.replaySpeed !== null ? (
@@ -198,11 +200,19 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
               ) : null}
             </span>
           ) : null}
-          {[note, shapeNote, tierNote, screenNote].filter(Boolean).map((line) => (
+          {[note, shapeNote, tierNote].filter(Boolean).map((line) => (
             <span key={line} className="small secondary">
               {line}
             </span>
           ))}
+          {state.screen === "refused" ? (
+            // Safari grants keep-awake only from a tap: any tap asks again (wakeLock.ts), this
+            // button just says so.
+            <button type="button" className="ride-awake" title="The screen may lock: tap to keep it on">
+              <SunMedium size={16} aria-hidden="true" />
+              Keep screen on
+            </button>
+          ) : null}
         </div>
         {overlay ? <StateLabel state={overlay.state} reportAge={overlay.reportAge} /> : null}
         {/* In the same flow, so a card always sits just under the title and the label. */}
