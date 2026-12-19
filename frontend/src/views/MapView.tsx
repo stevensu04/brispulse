@@ -1,5 +1,5 @@
 import type { FeatureCollection } from "geojson";
-import { X } from "lucide-react";
+import { Navigation, X } from "lucide-react";
 import { type GeoJSONSource, Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 // The map's worker must be a file the bundler knows about; its default guess at the
@@ -131,11 +131,19 @@ function VehicleDetail({ vehicle, limits, onClose }: { vehicle: Vehicle; limits:
           This vehicle&rsquo;s trip is not in the current timetable, so it is not counted in any figure.
         </p>
       ) : null}
-      {vehicle.route_id ? (
-        <a className="button" href={href("routes", vehicle.route_id)}>
-          Route {vehicle.route_short_name ?? ""} details
-        </a>
-      ) : null}
+      <div className="row" style={{ gap: 8 }}>
+        {vehicle.trip_id && vehicle.matched ? (
+          <a className="button button-primary" href={href("ride", vehicle.trip_id)}>
+            <Navigation size={16} aria-hidden="true" />
+            Ride
+          </a>
+        ) : null}
+        {vehicle.route_id ? (
+          <a className="button" href={href("routes", vehicle.route_id)}>
+            Route {vehicle.route_short_name ?? ""} details
+          </a>
+        ) : null}
+      </div>
       {vehicle.trip_id && vehicle.matched ? <TripPanel tripId={vehicle.trip_id} showTitle={false} /> : null}
     </aside>
   );
