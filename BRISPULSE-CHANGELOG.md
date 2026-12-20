@@ -4,7 +4,11 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-21
 
-### Ride mode: the Wheel is in the picture when its card says so (in review)
+### Ride mode: the landmark card is a heads-up (in review)
+- The "Wheel of Brisbane · on your right" card now works like a guide's announcement: it comes up, the camera turns to the Wheel, and once the Wheel is in the picture the card goes (after at least 3 s), so it no longer covers it. The camera keeps the Wheel framed.
+- The camera no longer zooms out while it frames a landmark, so the Wheel and the ferry stay larger.
+
+### Ride mode: the Wheel is in the picture when its card says so (merged, PR #20)
 - On a phone the "Wheel of Brisbane · on your right" card came up while the Wheel was off the edge of the screen. Now, while a landmark's card is up, the camera turns round the ferry to bring the landmark into view on the side the card names, and pulls back a little so the card does not cover it.
 - On a phone the title panel folds to one row (route, REPLAY and a chevron); the 1× / 4× switch and "Keep screen on" come back with a tap.
 

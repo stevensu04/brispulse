@@ -5,7 +5,7 @@
 
 import { type Estimate, Estimator } from "../estimator";
 import { type LatLon, Polyline } from "../geo";
-import { type GuideCard, LandmarkGuide, type LandmarkManifest, parseManifest } from "../landmarks";
+import { type GuideCard, HeadsUp, LandmarkGuide, type LandmarkManifest, parseManifest } from "../landmarks";
 import { OverlayModel, type OverlayState, sameOverlay } from "../overlay";
 import { type ShapeCheck, type ShapePack, resolveShape } from "../shapes";
 import type { Mode, TripSnapshot } from "../snapshot";
@@ -13,7 +13,7 @@ import { ReplayTripSource, type ReplaySpeed } from "../replaySource";
 import type { SourceStatus, TripDataSource } from "../source";
 import type { StopRef } from "../tripProgress";
 import { keepScreenOn, type WakeLockState } from "../wakeLock";
-import { CameraRig, DistanceSmoother, FRAMING, followBearing, framingBearing, type RigTarget } from "./cameraRig";
+import { CameraRig, DistanceSmoother, followBearing, framingBearing, type RigTarget } from "./cameraRig";
 import { LANDMARKS_BASE, SHAPES_URL } from "./config";
 import { hiddenFootprints, loadLandmarkModels } from "./landmarkModels";
 import { type LocalPoint, localBearing, toLocal } from "./localFrame";
@@ -87,7 +87,11 @@ export class RideSession {
   private overlay: OverlayModel | null = null;
   private manifest: LandmarkManifest | null = null;
   private guide: LandmarkGuide | null = null;
+  /** The guide's cards: the camera frames their landmarks (`frameLandmark`). */
   private cards: GuideCard[] = [];
+  /** The cards the rider sees: a card goes once its landmark is on screen (`HeadsUp`). */
+  private shownCards: GuideCard[] = [];
+  private readonly headsUp = new HeadsUp();
   private lastOverlayAt = -Infinity;
   private releaseScreen: (() => void) | null = null;
   /** Set when the page comes back: the next frame jumps to the estimate instead of gliding. */
@@ -294,7 +298,7 @@ export class RideSession {
   private refreshOverlay(estimate: Estimate, shownS: number, time: number): void {
     if (!this.overlay) return;
     this.scene?.setVehicleState(estimate.state);
-    const overlay = this.overlay.update(this.source.latest(), estimate, shownS, this.cards, this.source.now(), time);
+    const overlay = this.overlay.update(this.source.latest(), estimate, shownS, this.shownCards, this.source.now(), time);
     if (!sameOverlay(overlay, this.state.overlay)) this.setState({ overlay });
   }
 
@@ -332,9 +336,10 @@ export class RideSession {
     scene.update(view, pose.vehicle);
     if (pose.estimate && pose.s !== null) {
       // The cards follow the vehicle as it is shown, so a card never runs ahead of the picture.
-      const cards = this.guide?.update(pose.s, this.source.now()) ?? [];
-      const changed = cards.length !== this.cards.length || cards.some((c, i) => c.label !== this.cards[i]?.label);
-      if (changed) this.cards = cards;
+      this.cards = this.guide?.update(pose.s, this.source.now()) ?? [];
+      const shown = this.headsUp.update(this.cards, time / 1000, (card) => this.landmarkOnScreen(card));
+      const changed = shown.length !== this.shownCards.length || shown.some((c, i) => c.label !== this.shownCards[i]?.label);
+      if (changed) this.shownCards = shown;
       if (changed || time - this.lastOverlayAt >= OVERLAY_EVERY_MS) {
         this.lastOverlayAt = time;
         this.refreshOverlay(pose.estimate, pose.s, time);
@@ -345,23 +350,29 @@ export class RideSession {
   /**
    * While a point landmark's card says left or right, the camera turns round the vehicle
    * to bring the landmark into the picture (`framingBearing`); otherwise it looks along
-   * the route. While framing it also pulls back to `FRAMING.maxZoom`, so the landmark shows
-   * below the card. Only in 3D: the 2D tier draws no landmarks. The rig's springs make
-   * both moves gentle.
+   * the route. It keeps framing after the card itself has gone (`HeadsUp`). Only in 3D:
+   * the 2D tier draws no landmarks. The rig's bearing spring makes both turns gentle.
    */
-  private frameLandmark(vehicle: LocalPoint, forward: number): { bearing: number; framing: boolean } {
-    const ahead = { bearing: forward, framing: false };
+  private frameLandmark(vehicle: LocalPoint, forward: number): number {
     const scene = this.scene;
-    if (!scene || scene.tier !== "high" || !this.manifest) return ahead;
+    if (!scene || scene.tier !== "high" || !this.manifest) return forward;
     for (const card of this.cards) {
       if (card.position !== "left" && card.position !== "right") continue;
       const landmark = this.manifest.landmarks.find((l) => l.id === card.landmarkId);
       if (landmark?.kind !== "point") continue;
       const camera = scene.cameraGeometry();
-      if (!camera) return ahead;
-      return { bearing: framingBearing(vehicle, toLocal(landmark.position), forward, card.position, camera), framing: true };
+      if (!camera) return forward;
+      return framingBearing(vehicle, toLocal(landmark.position), forward, card.position, camera);
     }
-    return ahead;
+    return forward;
+  }
+
+  /** Whether a point landmark's model is in the picture (3D only: in 2D the card is all there is). */
+  private landmarkOnScreen(card: GuideCard): boolean {
+    const scene = this.scene;
+    if (!scene || scene.tier !== "high" || !this.manifest) return false;
+    const landmark = this.manifest.landmarks.find((l) => l.id === card.landmarkId);
+    return landmark?.kind === "point" && scene.showsOnScreen(landmark.position);
   }
 
   /** Where the vehicle is now, and what the camera should follow. */
@@ -373,10 +384,8 @@ export class RideSession {
       const s = this.smoother.update(estimate.s, dt, estimate.speed);
       const point = toLocal(shape.pointAt(s));
       const heading = localBearing(toLocal(shape.pointAt(s - HEADING_CHORD_M)), toLocal(shape.pointAt(s + HEADING_CHORD_M)));
-      const framed = this.frameLandmark(point, followBearing(shape, s, this.mode));
-      const target: RigTarget = { point, lookBearing: framed.bearing, speed: this.smoother.speed };
-      if (framed.framing) target.maxZoom = FRAMING.maxZoom;
-      return { vehicle: { point, heading }, target, estimate, s };
+      const lookBearing = this.frameLandmark(point, followBearing(shape, s, this.mode));
+      return { vehicle: { point, heading }, target: { point, lookBearing, speed: this.smoother.speed }, estimate, s };
     }
     if (this.state.shape !== "pending" && this.latestReport) {
       const point = toLocal(this.latestReport.point);

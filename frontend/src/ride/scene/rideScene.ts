@@ -448,6 +448,19 @@ export class RideScene {
     };
   }
 
+  /**
+   * Whether a point on the ground shows in the open part of the map: on screen, at least
+   * `marginPx` below the top controls (so a tall landmark standing there is not cut off by
+   * them) and above the sheet.
+   */
+  showsOnScreen(p: LatLon, marginPx = 40): boolean {
+    const element = this.map.getContainer();
+    const { x, y } = this.map.project([p.lon, p.lat]);
+    const top = (this.topInset ?? 0) + marginPx;
+    const bottom = element.clientHeight - this.bottomInset;
+    return x >= 0 && x <= element.clientWidth && y >= top && y <= bottom;
+  }
+
   stats(): SceneStats {
     return {
       tier: this.tierValue,

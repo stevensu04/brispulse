@@ -182,6 +182,37 @@ export function sideOf(tangent: readonly [number, number], toLandmark: readonly 
 }
 
 /**
+ * A card is a heads-up, like a guide on the boat saying "coming up on your right, the
+ * Wheel" (the owner's rule, 2026-12-21): once the landmark is in the picture the card
+ * has done its job and would only cover it. Each card shows for at least this long, so
+ * it can be read, then goes as soon as its landmark is on screen, and stays gone until
+ * the guide drops the card.
+ */
+export const HEADS_UP = { minShownS: 3 } as const;
+
+export class HeadsUp {
+  private readonly shown = new Map<string, { since: number; done: boolean }>();
+
+  /**
+   * The cards to show now. `now` is in seconds of real time (a reader's time, whatever
+   * the replay speed); `inView` says whether a card's landmark is on screen.
+   */
+  update(cards: readonly GuideCard[], now: number, inView: (card: GuideCard) => boolean): GuideCard[] {
+    const live = new Set(cards.map((c) => c.landmarkId));
+    for (const id of [...this.shown.keys()]) if (!live.has(id)) this.shown.delete(id);
+    return cards.filter((card) => {
+      let entry = this.shown.get(card.landmarkId);
+      if (!entry) {
+        entry = { since: now, done: false };
+        this.shown.set(card.landmarkId, entry);
+      }
+      if (!entry.done && now - entry.since >= HEADS_UP.minShownS && inView(card)) entry.done = true;
+      return !entry.done;
+    });
+  }
+}
+
+/**
  * The side lock for one point landmark (§4.7): a card keeps its side for 8 s after it
  * appears, and stays up until the landmark has not qualified on that side for 8 s, so
  * jitter on a bend neither flips nor flickers it.
