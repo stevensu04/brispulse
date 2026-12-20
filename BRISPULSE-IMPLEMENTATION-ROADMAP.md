@@ -2,7 +2,7 @@
 
 The single record of actual progress. The product vision lives in the [Master Plan](BRISPULSE-MASTER-PLAN.md); the technical design in the [Architecture](BRISPULSE-ARCHITECTURE.md); notable changes in the [Changelog](BRISPULSE-CHANGELOG.md). Any model or developer working on BrisPulse updates **this** file rather than keeping a separate roadmap.
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-21
 
 ## Status at a glance
 
@@ -14,7 +14,7 @@ The single record of actual progress. The product vision lives in the [Master Pl
 | M3 Mobility Monitoring Dashboard | **Done and deployed** (2026-11-17) | Overview, live map, routes, trips, alerts, about. See the limits listed under M3 |
 | M4 Mobility Analytics | **Done, reduced** (2026-11-17) | Live analytics endpoint and "where the delays are now" on the overview. Trends and daily route statistics stay out: they need stored history (Amendment 1) |
 | M5 Production Readiness and Deployment | **Done** (2026-11-17) | Security headers, dependency audit, frontend linter, accessibility audit, daily smoke check, operations notes. Limits listed under M5 |
-| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) merged** 2026-11-30; **M6.4 (overlay and Story Bridge) merged** 2026-12-20; **M6.5 (Replay page, Wake Lock, README) merged** 2026-12-20; phone layout follow-up merged 2026-12-20 (PR #17, #18). **iPhone 13 Pro 30-minute replay: 60 fps, PASS** (2026-12-20); the camera fix for docked ferries it found is in review (see below). Left for M6 to be done: the remaining phone checks, one real ride and the demo video |
+| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) merged** 2026-11-30; **M6.4 (overlay and Story Bridge) merged** 2026-12-20; **M6.5 (Replay page, Wake Lock, README) merged** 2026-12-20; phone layout follow-up merged 2026-12-20 (PR #17, #18). **iPhone 13 Pro 30-minute replay: 60 fps, PASS** (2026-12-20); the camera fix for docked ferries it found merged 2026-12-21 (PR #19); framing the Wheel while its card is up, and a foldable title panel on a phone, in review (see below). Left for M6 to be done: the remaining phone checks, one real ride and the demo video |
 
 **What exists in code:** the backend skeleton, the static GTFS importer and the real-time collector (fetch, validation, freshness rules, fetch log), with tests. It also serves the live data through a JSON API (`/api/v1`) and records history (per-trip delay summaries, five-minute network samples with real-time coverage, alert history, daily per-route rollups). It now has a web app (overview, live map, routes, trips, alerts, about) served by the same container, and live analytics for the present moment (`/api/v1/analytics/now`). **Deployed:** live-only at https://brispulse.onrender.com from `main`, which includes M4 and M5 (PR #2, merged 2026-11-17). The history code is in the repository but switched off in that deployment.
 
@@ -275,7 +275,7 @@ The fourth of M6's five pull requests (design plan §6): everything the rider re
 - **Story Bridge is a code-built stand-in**, from published proportions rather than a survey; the anchor-arm length is estimated. The plan's hand-modelled landmark (§3.5) is still the owner's to make if wanted.
 - **Not yet checked on the phones**: "the states read clearly in a screen recording on a phone" (the M6.4 gate) is the owner's check with QuickTime on the iPhone, on the Replay page once M6.5 publishes it.
 - At the start of a replay (or after a backend cold start) the hollow dot can be missing for a vehicle running early, until the first stop drops (M6.2 known limit); the demo's late case shows it.
-- On a narrow phone the Wheel is often beside the vehicle and off the edge of the screen when its card is up; the card is right, the picture just does not show the Wheel then.
+- On a narrow phone the Wheel is often beside the vehicle and off the edge of the screen when its card is up; the card is right, the picture just does not show the Wheel then. **Fixed 2026-12-21** ("Framing the Wheel", below).
 - The overlay is in English only and uses fixed daytime colours whatever the app theme, like the scene.
 
 ## Ride mode M6.5 — Replay page and the last code (merged 2026-12-20)
@@ -331,7 +331,7 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
 - **A first attempt** ran Ride 2, whose recording ends 17.3 minutes after its start point; the ferry then stops and the scene goes still, so its later readings were discarded. Only Ride 1 (43.8 minutes from its start) covers 30 minutes at 1×.
 - **The `?hud=1` readout's second line** (draw calls, triangles, tier) was cut off on the phone: PR #18 kept the readout to one line there. Fixed in the same pull request as the camera (below): on a phone the first two lines now run together as one, `60 fps  16.7 ms · 3D 3 draws  1216 tris  high` (312 px wide at 375 px, one line, 21 px tall); the per-model and warm-up lines stay hidden there, and wider screens are unchanged. Memory is not in the readout; it needs Safari Web Inspector.
 
-### Camera at a ferry stop (fix built 2026-12-20, in review)
+### Camera at a ferry stop (merged 2026-12-21, PR #19)
 **Found on the phone:** docked at Riverside, the camera turned and sat inside the Eagle Street towers: a grey screen, a white wall, no ferry, until the ferry left. Reproduced in the built-in browser on the same replay (`docs/screenshots/camera-at-stops/riverside-before.jpg`).
 
 **Cause:** the camera looked along `tangent(s + 40 m)`. TransLink's ferry shapes are coarse (209 points over 21.6 km on F1) and dip into each pontoon, so 40 m ahead of a docked ferry the shape already points back out into the river. Within 80 m of each intermediate stop that direction swung **136° (median, up to 240°)** on the two replays, which swings a camera that sits behind the vehicle onto the land side.
@@ -341,9 +341,26 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
 - Tests: frontend **206** (200 before, 6 new: the swing near every stop of both replays, the match between stops, a bus keeping the tangent, both ends of a shape). ESLint and the TypeScript check pass.
 - The same pull request fits the `?hud=1` readout's second line on a phone (above); checked in the built-in browser at 375 × 667, 390 × 700 and 1280 × 800.
 
+### iPhone 13 Pro, after PR #19 (owner, 2026-12-21)
+- **Docked at Riverside: fixed.** The camera stays over the river with the towers to one side and the ferry in view.
+- **Leaving Riverside:** for a few seconds the towers hide part of the view. The camera looks at the ferry 30° above the horizon, so anything taller than about 0.6 × its distance behind the ferry on the camera's side is in the way: the 100 m+ Eagle Street towers while the ferry is still close to the bank. Left as a known limit (also North Quay, M6.5): avoiding buildings means hiding MapLibre's extrusions between camera and ferry, a larger change; a steeper pitch near stops would weaken the 3D look for the whole ride.
+- **`?hud=1` at Riverside: 60 fps, 3D 2 draws, 2,648 triangles, high** (the CityCat 164 + Story Bridge 2,484, already in view about 800 m downstream). The first draw-call reading on the phone.
+- **The Wheel card:** the owner saw "Wheel of Brisbane · on your right" for a long time without seeing the Wheel. Measured and fixed below.
+
+### Framing the Wheel while its card is up (built 2026-12-21, in review)
+**Measured** in the built-in browser at 390 × 700 on citycat-1 from 16 minutes, logging the `?hud=1` triangles every second (the Wheel adds 1,028 when it is inside the camera's view): the card was up for 39 s; the Wheel was in view for **7 s** with the PR #19 camera, only while docked and then under the overlay, and for 24 s with the earlier `tangent(s + 40 m)` camera, half off the right edge (`docs/screenshots/wheel-framing/before-off-screen.jpg`). **Cause:** an upright phone sees only about ±10.5° across, from a camera about 550 m behind the ferry, so a landmark 100-200 m to the side is 12-20° off the view; PR #19's longer look-ahead turned the camera a little further from South Bank on the approach.
+
+**Changes:**
+- **The camera turns to the landmark** (`framingBearing` in `cameraRig.ts`): while a point landmark's card says left or right, the camera turns round the ferry (which stays centred) so the landmark's foot shows half-way from the centre to that side of the screen, matching "on your right". The bearing comes in closed form from the camera's distance, pitch and field of view, read from the map each frame (`RideScene.cameraGeometry`); the turn is limited to 75° from the direction of travel, so a landmark left behind is let go; the rig's bearing spring makes the turn gentle. Only in 3D; Story Bridge (a line landmark the ferry heads straight for) is unchanged.
+- **It also pulls back to zoom 16.5** at most while framing (`FRAMING.maxZoom`), so a landmark 300-400 m away shows below the card instead of behind it. Tried 16.8 (the card covered the Wheel, the owner's screenshot `turned-card-covers.png`), 16 (clear, but the CityCat a speck) and 16.5.
+- **The title panel folds on a phone** (≤ 760 px), the owner's request: a chevron folds it to one row, the route name, REPLAY (always shown, §4.2) and the chevron; the 1× / 4× switch and "Keep screen on" come back with a tap. Notes (waking up, 2D, shapes outdated) always show. It starts open. Folded, the card moves up about 60 px and the camera's top inset follows (the existing `ResizeObserver`). Wider screens are unchanged.
+
+**Checked** in the built-in browser: at 390 × 700 the Wheel is in view for **the whole 39 s** of the card, below the card with the panel folded (`after-folded.jpg`) and just touching it with the panel open (`after-open.jpg`); at 1280 × 800 the Wheel sits right of centre and the toggle is hidden (`after-desktop.jpg`). **Not yet seen on the iPhone.**
+- Tests: frontend **212** (206 before, 6 new: the landmark lands half-way to its edge for distances 80-400 m and bearings 30°-120° on a phone and a desktop view, as far as it can when too close, the left side mirrored, the 75° limit, the zoom cap and its release). ESLint, the TypeScript check and both builds pass.
+
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
-- **Camera at a ferry stop:** review and merge the fix, then watch one docked stop on the iPhone (Riverside on Ride 1, about 14 minutes in), and read the draw calls from the one-line `?hud=1` readout.
+- **Framing the Wheel and the foldable title panel:** review and merge, then on the iPhone run Ride 1 from the start: fold the panel, and check that the camera turns so the Wheel is in the picture under its card while the CityCat approaches South Bank, then turns back. Also read the draw calls at South Bank (expect 3) and under Story Bridge (expect 2).
 - **Keep-awake on the iPhone:** with Auto-Lock back at 30 s, open the Replay page, tap once and check that the **Keep screen on** button disappears and the screen stays on.
 - **Optionally** replace the code-built `landmarks/story-bridge.glb` with a Blender model (same file name, origin at mid-span on the water, north = −Z).
 - **Ride mode M6, what is left of "Done when"** (design plan §6), after both merges and a Pages deploy:

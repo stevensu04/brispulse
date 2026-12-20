@@ -3,7 +3,7 @@
 // M6.3 draws the scene; M6.4 adds the overlay (data-state label, ETA range, track bar,
 // window-side cards, destination banners) from `RideOverlay`.
 
-import { ArrowLeft, SunMedium } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, SunMedium } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LiveTripSource } from "../ride/liveSource";
 import { parseRecording, recordingMode } from "../ride/recording";
@@ -80,6 +80,9 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
   const controls = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<RideSession | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Phone only (CSS): the title panel folds to its name and the REPLAY label, since the
+  // speed switch and "Keep screen on" are set once at most during a ride.
+  const [titleOpen, setTitleOpen] = useState(true);
   const flags = rideFlags();
   // The effect starts again only when what to play changes, so it depends on plain values.
   const replayUrl = replay?.url ?? null;
@@ -180,8 +183,26 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
             <span className="ride-back-word">Map</span>
           </a>
         ) : null}
-        <div className="map-panel ride-title" aria-live="polite">
-          <strong className="ride-title-name">{state.title ?? (tripId || replay ? "Ride" : "Ride mode")}</strong>
+        <div className="map-panel ride-title" aria-live="polite" data-open={titleOpen}>
+          <div className="ride-title-head">
+            <strong className="ride-title-name">{state.title ?? (tripId || replay ? "Ride" : "Ride mode")}</strong>
+            {/* Folded on a phone the REPLAY label moves up beside the name: it is always shown (§4.2). */}
+            {state.replayLabel ? (
+              <span className="ride-chip ride-chip-folded">
+                {replayWord}
+                {state.replaySpeed === 4 ? " · 4×" : ""}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className="ride-title-toggle"
+              aria-expanded={titleOpen}
+              aria-label={titleOpen ? "Fold the ride controls" : "Show the ride controls"}
+              onClick={() => setTitleOpen((value) => !value)}
+            >
+              {titleOpen ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
+            </button>
+          </div>
           {state.replayLabel ? (
             <span className="ride-replay-row">
               {/* Always shown while a replay plays (§4.2), with the speed when sped up. */}

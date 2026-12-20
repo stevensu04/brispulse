@@ -2,9 +2,15 @@
 
 Notable project changes, newest first. Planning and research entries are included until application code exists.
 
+## 2026-12-21
+
+### Ride mode: the Wheel is in the picture when its card says so (in review)
+- On a phone the "Wheel of Brisbane · on your right" card came up while the Wheel was off the edge of the screen. Now, while a landmark's card is up, the camera turns round the ferry to bring the landmark into view on the side the card names, and pulls back a little so the card does not cover it.
+- On a phone the title panel folds to one row (route, REPLAY and a chevron); the 1× / 4× switch and "Keep screen on" come back with a tap.
+
 ## 2026-12-20
 
-### Ride mode: the camera stays over the river at a ferry stop (in review)
+### Ride mode: the camera stays over the river at a ferry stop (merged, PR #19)
 - Docked at a city-side stop such as Riverside, the follow camera turned towards the shore and ended up inside the towers, hiding the ferry until it left. The ferry camera now looks along a longer stretch of the route (200 m behind to 300 m ahead), so it barely turns at a stop; buses are unchanged.
 - The `?hud=1` readout now fits on a phone in one line, with the draw calls, triangles and quality tier after the frame rate.
 

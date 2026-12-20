@@ -35,6 +35,66 @@ export function followBearing(shape: Polyline, s: number, mode: Mode): number {
   return localBearing({ x: 0, z: 0 }, { x: ahead[0], z: -ahead[1] });
 }
 
+/** What the camera sees, read from the map each frame. */
+export interface CameraGeometry {
+  /** From the camera to the point it looks at (the vehicle), metres. */
+  distanceM: number;
+  /** Degrees from straight down, as MapLibre's pitch. */
+  pitchDeg: number;
+  /** Half the horizontal field of view, degrees. */
+  halfFovXDeg: number;
+}
+
+/**
+ * While a point landmark's card is up (§4.7), the camera turns round the vehicle so the
+ * landmark is in the picture. On a phone held upright the view is only about ±10.5°
+ * wide, so a landmark "on your right" 100-200 m away was off the edge for most of the
+ * Wheel card on the replays (seen on the iPhone 13 Pro, 2026-12-20).
+ */
+export const FRAMING = {
+  /** Where the landmark's foot sits across the screen: 0 the centre, 1 the edge. */
+  screenShare: 0.5,
+  /** The camera never turns further than this from the direction of travel (degrees). */
+  maxTurnDeg: 75,
+  /**
+   * The camera also pulls back to at most this zoom (16.8 cruising, 17.5 stopped), so a
+   * landmark 300-400 m away shows below the card and the state label instead of behind
+   * them. Tried at 390 × 700 on citycat-1 (2026-12-21): at 16.8 the card covered the
+   * Wheel; 16 cleared it but left the CityCat a speck; 16.5 clears it with the title
+   * panel folded and just touches the card with it open.
+   */
+  maxZoom: 16.5,
+} as const;
+
+/**
+ * The bearing that puts `landmark` `FRAMING.screenShare` of the way from the centre to the
+ * `side` edge of the screen, with the camera still centred on `vehicle`. A point on the
+ * ground at bearing φ from the view direction and r metres from the vehicle shows at
+ * tan(x) = r·sin φ / (d + r·sin p·cos φ) across a camera d metres away at pitch p, which
+ * solves in closed form for φ. The turn is limited to `FRAMING.maxTurnDeg` from
+ * `forward`, so a landmark left behind is let go rather than followed backwards.
+ */
+export function framingBearing(
+  vehicle: LocalPoint,
+  landmark: LocalPoint,
+  forward: number,
+  side: "left" | "right",
+  camera: CameraGeometry,
+): number {
+  const r = Math.hypot(landmark.x - vehicle.x, landmark.z - vehicle.z);
+  if (r < 1) return forward;
+  const toLandmark = localBearing(vehicle, landmark);
+  const t = (side === "right" ? 1 : -1) * FRAMING.screenShare * Math.tan(camera.halfFovXDeg * RAD);
+  const sinPitch = Math.sin(camera.pitchDeg * RAD);
+  const a = r;
+  const b = t * r * sinPitch;
+  const phi = Math.atan2(b, a) + Math.asin(clamp((t * camera.distanceM) / Math.hypot(a, b), -1, 1));
+  const turn = clamp(unwrapNear(toLandmark - phi / RAD, forward) - forward, -FRAMING.maxTurnDeg, FRAMING.maxTurnDeg);
+  return (((forward + turn) % 360) + 360) % 360;
+}
+
+const RAD = Math.PI / 180;
+
 /** The follow camera's limits (§5.2): zoom 15.5-17.5, pitch about 60°. */
 export const RIG_LIMITS = { minZoom: 15.5, maxZoom: 17.5, pitch: 60 } as const;
 
@@ -71,6 +131,8 @@ export interface RigTarget {
   lookBearing: number;
   /** Metres per second along the route; null when unknown (keeps the current zoom). */
   speed: number | null;
+  /** At most this zoom, while a landmark is framed (`FRAMING.maxZoom`). */
+  maxZoom?: number;
 }
 
 export interface RigView {
@@ -151,7 +213,8 @@ export class CameraRig {
     stepSpring(this.x, target.point.x, o.centreOmega, step);
     stepSpring(this.z, target.point.z, o.centreOmega, step);
     stepSpring(this.bearing, unwrapNear(target.lookBearing, this.bearing.x), o.bearingOmega, step);
-    if (target.speed !== null) stepSpring(this.zoom, this.zoomFor(target.speed), o.zoomOmega, step);
+    const zoom = target.speed !== null ? this.zoomFor(target.speed) : target.maxZoom !== undefined ? this.zoom.x : null;
+    if (zoom !== null) stepSpring(this.zoom, Math.min(zoom, target.maxZoom ?? Infinity), o.zoomOmega, step);
     // Keep the unwrapped bearing small so it never loses precision on a long ride.
     if (Math.abs(this.bearing.x) > 3600) this.bearing.x = ((this.bearing.x % 360) + 360) % 360;
     return this.view();
