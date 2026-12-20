@@ -48,15 +48,21 @@ function Hud({ session }: { session: RideSession }) {
   if (!stats) return null;
   const scene = stats.scene;
   return (
+    // On a phone the first two lines run together as one (the break collapses to a space)
+    // and the per-model lines are hidden, so the readout fits the strip under the sheet.
     <pre className="ride-hud" aria-hidden="true">
-      {`${stats.fps.toFixed(0)} fps  ${stats.frameMs.toFixed(1)} ms\n`}
-      {`3D ${scene?.drawCalls ?? 0} draws  ${scene?.triangles ?? 0} tris  ${scene?.tier ?? ""}\n`}
-      {scene?.models.map((m) => `${m.id}: ${m.triangles} tris, ${m.sourceMeshes}→${m.drawCalls} draw${m.placeholder ? " (box)" : ""}`).join("\n")}
-      {scene && Object.keys(scene.warmUps).length > 0
-        ? `\nwarm-up ms ${Object.entries(scene.warmUps)
-            .map(([id, ms]) => `${id} ${ms}`)
-            .join(", ")}`
-        : ""}
+      {`${stats.fps.toFixed(0)} fps  ${stats.frameMs.toFixed(1)} ms`}
+      <span className="ride-hud-break">{"\n"}</span>
+      {`3D ${scene?.drawCalls ?? 0} draws  ${scene?.triangles ?? 0} tris  ${scene?.tier ?? ""}`}
+      <span className="ride-hud-more">
+        {"\n"}
+        {scene?.models.map((m) => `${m.id}: ${m.triangles} tris, ${m.sourceMeshes}→${m.drawCalls} draw${m.placeholder ? " (box)" : ""}`).join("\n")}
+        {scene && Object.keys(scene.warmUps).length > 0
+          ? `\nwarm-up ms ${Object.entries(scene.warmUps)
+              .map(([id, ms]) => `${id} ${ms}`)
+              .join(", ")}`
+          : ""}
+      </span>
     </pre>
   );
 }

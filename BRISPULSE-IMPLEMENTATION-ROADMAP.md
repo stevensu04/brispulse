@@ -329,7 +329,7 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
 - **Keep-awake: not shown by this run.** Auto-Lock was set to Never.
 - **Story Bridge card:** not watched on the phone. Checked in the built-in browser on the same replay instead (ahead, then overhead; below).
 - **A first attempt** ran Ride 2, whose recording ends 17.3 minutes after its start point; the ferry then stops and the scene goes still, so its later readings were discarded. Only Ride 1 (43.8 minutes from its start) covers 30 minutes at 1×.
-- **The `?hud=1` readout's second line** (draw calls, triangles, tier) is still cut off under the map attribution on the phone, so draw calls and memory are not recorded yet.
+- **The `?hud=1` readout's second line** (draw calls, triangles, tier) was cut off on the phone: PR #18 kept the readout to one line there. Fixed in the same pull request as the camera (below): on a phone the first two lines now run together as one, `60 fps  16.7 ms · 3D 3 draws  1216 tris  high` (312 px wide at 375 px, one line, 21 px tall); the per-model and warm-up lines stay hidden there, and wider screens are unchanged. Memory is not in the readout; it needs Safari Web Inspector.
 
 ### Camera at a ferry stop (fix built 2026-12-20, in review)
 **Found on the phone:** docked at Riverside, the camera turned and sat inside the Eagle Street towers: a grey screen, a white wall, no ferry, until the ferry left. Reproduced in the built-in browser on the same replay (`docs/screenshots/camera-at-stops/riverside-before.jpg`).
@@ -339,10 +339,11 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
 **Fix:** a ferry camera now looks along the chord from `point(s − 200 m)` to `point(s + 300 m)` (`followBearing` in `cameraRig.ts`). Near stops it swings **15° (median, up to 43-45°)**; between stops it stays within 3° (median, 11° at the 90th percentile) of the old direction. Buses keep `tangent(s + 40 m)`. The window-side guide (§4.7) still uses `tangent(s + 40 m)`, unchanged.
 - Checked in the built-in browser at 390 × 700 on citycat-1 from 29.8 minutes: docked at Riverside the camera stays over the river with the towers to one side and the ferry in view, steady for the whole stop; leaving, the Story Bridge card says ahead, then overhead (`riverside-after.jpg`, `story-bridge-overhead.jpg`). Not yet seen on the iPhone.
 - Tests: frontend **206** (200 before, 6 new: the swing near every stop of both replays, the match between stops, a bus keeping the tangent, both ends of a shape). ESLint and the TypeScript check pass.
+- The same pull request fits the `?hud=1` readout's second line on a phone (above); checked in the built-in browser at 375 × 667, 390 × 700 and 1280 × 800.
 
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
-- **Camera at a ferry stop:** review and merge the fix, then watch one docked stop on the iPhone (Riverside on Ride 1, about 14 minutes in).
+- **Camera at a ferry stop:** review and merge the fix, then watch one docked stop on the iPhone (Riverside on Ride 1, about 14 minutes in), and read the draw calls from the one-line `?hud=1` readout.
 - **Keep-awake on the iPhone:** with Auto-Lock back at 30 s, open the Replay page, tap once and check that the **Keep screen on** button disappears and the screen stays on.
 - **Optionally** replace the code-built `landmarks/story-bridge.glb` with a Blender model (same file name, origin at mid-span on the water, north = −Z).
 - **Ride mode M6, what is left of "Done when"** (design plan §6), after both merges and a Pages deploy:
@@ -352,6 +353,6 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
   4. Ride the Story Bridge downstream CityCat once with the live app's **Ride** button: no errors; the Wheel card says right, Story Bridge goes ahead → overhead → gone; turn on airplane mode for 2 minutes and check the ferry keeps moving, labelled ESTIMATED. Record it with QuickTime (iPhone as camera) so it can be used in the video.
   5. Check in that recording, or a recording of the Replay page, that LIVE / ESTIMATED / STALE read clearly on a phone (the M6.4 gate).
   6. Cut the demo video (§6 script) and put it where the README's comment marks it.
-  7. Write the measurements in the roadmap: frame rate and battery done (above); memory and draw calls wait for the `?hud=1` readout to fit or for Web Inspector.
+  7. Write the measurements in the roadmap: frame rate and battery done (above); draw calls from the `?hud=1` readout once the fix is deployed; memory from Safari Web Inspector.
 - **TransLink's reply** to the approval request sent on 2026-11-17. If they ask for different attribution wording or conditions, the text is in `backend/brispulse/api/views.py` and on the About page.
 - **GitHub commit email**: the merge commit `9925d34` (UQ address) is still reachable by its hash; left as is by the owner's decision of 2026-11-17.

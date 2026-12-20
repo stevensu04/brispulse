@@ -6,6 +6,7 @@ Notable project changes, newest first. Planning and research entries are include
 
 ### Ride mode: the camera stays over the river at a ferry stop (in review)
 - Docked at a city-side stop such as Riverside, the follow camera turned towards the shore and ended up inside the towers, hiding the ferry until it left. The ferry camera now looks along a longer stretch of the route (200 m behind to 300 m ahead), so it barely turns at a stop; buses are unchanged.
+- The `?hud=1` readout now fits on a phone in one line, with the draw calls, triangles and quality tier after the frame rate.
 
 ### iPhone 13 Pro: 60 fps for 30 minutes
 - The owner's 31-minute Ride 1 replay on the iPhone 13 Pro held 60 fps throughout and used 7 % of the battery; the phone stayed cool.
