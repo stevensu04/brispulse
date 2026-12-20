@@ -1378,18 +1378,30 @@ button.list-item {
   .ride-sheet[data-open="false"] .ride-eta-delay {
     display: inline;
   }
-  /* ?hud=1 on a phone: only the first line ("60 fps  16.7 ms"), in the strip under the
-     sheet, so the owner can read it through a 30-minute run without it covering anything. */
+  /* ?hud=1 on a phone: one line ("60 fps  16.7 ms · 3D 3 draws  1216 tris  high"), in
+     the strip under the sheet, so the owner can read it through a 30-minute run without it
+     covering anything. The per-model lines are hidden. */
   .ride-hud {
     top: auto;
     right: auto;
     bottom: 2px;
     left: 8px;
     max-width: calc(100% - 16px);
-    max-height: calc(1.35em + 6px);
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
     padding: 3px 8px;
     z-index: 11;
+  }
+  .ride-hud-break {
+    white-space: normal;
+  }
+  .ride-hud-break::before {
+    content: "·";
+    margin: 0 0.5em;
+  }
+  .ride-hud-more {
+    display: none;
   }
 }
 

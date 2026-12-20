@@ -2,13 +2,38 @@
 // moved every frame by critically damped springs, so it never snaps. A shaky camera
 // ruins a video.
 //
-// Each frame it is given `point(s)` (where the vehicle is) and the bearing of
-// `tangent(s + 40 m)` (where the route goes next), and returns the map's centre, bearing,
+// Each frame it is given `point(s)` (where the vehicle is) and the bearing the route
+// goes along there (`followBearing`), and returns the map's centre, bearing,
 // pitch and zoom. The centre is followed closely, the bearing more gently (a coarse
 // ferry shape turns in steps at its vertices; the spring rounds them off), and the zoom
 // slowly, from the vehicle's speed: close in at a stop, wider when cruising.
 
-import type { LocalPoint } from "./localFrame";
+import type { Polyline } from "../geo";
+import type { Mode } from "../snapshot";
+import { type LocalPoint, localBearing, toLocal } from "./localFrame";
+
+/** A bus camera looks along the route this far ahead (§4.3: `tangent(s + 40 m)`). */
+export const BUS_LOOK_AHEAD_M = 40;
+/**
+ * A ferry camera looks along the chord from this far behind the vehicle to this far ahead
+ * (m). TransLink's ferry shapes are coarse (about 100 m between points) and dip into each
+ * pontoon, so `tangent(s + 40 m)` swung 136° (median, up to 240°) within 80 m of a stop
+ * on the two replays and turned the camera into the city-side towers while the CityCat
+ * was docked (seen on the iPhone 13 Pro at Riverside, 2026-12-20). This chord swings 15°
+ * (median, up to 45°) there, and stays within 3° (median, 11° at the 90th percentile)
+ * of the old direction between stops.
+ */
+export const FERRY_LOOK = { behindM: 200, aheadM: 300 } as const;
+
+/** Compass bearing the follow camera looks along at distance `s` (degrees). */
+export function followBearing(shape: Polyline, s: number, mode: Mode): number {
+  if (mode === "ferry") {
+    return localBearing(toLocal(shape.pointAt(s - FERRY_LOOK.behindM)), toLocal(shape.pointAt(s + FERRY_LOOK.aheadM)));
+  }
+  const ahead = shape.tangentAt(s + BUS_LOOK_AHEAD_M);
+  // tangentAt is [east, north]; the local frame's z points south.
+  return localBearing({ x: 0, z: 0 }, { x: ahead[0], z: -ahead[1] });
+}
 
 /** The follow camera's limits (§5.2): zoom 15.5-17.5, pitch about 60°. */
 export const RIG_LIMITS = { minZoom: 15.5, maxZoom: 17.5, pitch: 60 } as const;
@@ -42,7 +67,7 @@ export const DEFAULT_RIG: RigOptions = {
 export interface RigTarget {
   /** The vehicle, `point(s)`, in local metres. */
   point: LocalPoint;
-  /** Compass bearing of `tangent(s + 40 m)`, degrees. */
+  /** Compass bearing to look along (`followBearing`), degrees. */
   lookBearing: number;
   /** Metres per second along the route; null when unknown (keeps the current zoom). */
   speed: number | null;
