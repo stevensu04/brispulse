@@ -1,7 +1,10 @@
 // @vitest-environment node
 // The camera rig (design plan §4.2): critically damped springs, zoom 15.5-17.5, no snapping.
 import { describe, expect, it } from "vitest";
-import { CameraRig, DistanceSmoother, RIG_LIMITS, type RigTarget, stepSpring, unwrapNear } from "./cameraRig";
+import { Polyline } from "../geo";
+import { shapeOf } from "../test/measure";
+import { loadReplay } from "../test/recordings";
+import { CameraRig, DistanceSmoother, followBearing, RIG_LIMITS, type RigTarget, stepSpring, unwrapNear } from "./cameraRig";
 
 const at = (x: number, z: number, lookBearing = 0, speed: number | null = 0): RigTarget => ({
   point: { x, z },
@@ -151,3 +154,68 @@ describe("the distance smoother", () => {
     expect(smoother.update(5000, 1 / 60)).toBe(5000);
   });
 });
+
+describe("the direction the camera looks along (followBearing)", () => {
+  const turn = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+  /** Bearings every 5 m within ±80 m of each stop but the first and last, unwrapped per stop. */
+  function swingsAtStops(file: string, look: (shape: Polyline, s: number) => number): number[] {
+    const rec = loadReplay(file);
+    const shape = shapeOf(rec);
+    return rec.stops.slice(1, -1).map((stop) => {
+      const s0 = shape.project({ lat: stop.lat, lon: stop.lon }).s;
+      const bearings: number[] = [];
+      for (let ds = -80; ds <= 80; ds += 5) {
+        const b = look(shape, s0 + ds);
+        const previous = bearings.at(-1);
+        bearings.push(previous === undefined ? b : unwrapNear(b, previous));
+      }
+      return Math.max(...bearings) - Math.min(...bearings);
+    });
+  }
+
+  for (const file of ["citycat-1.json", "citycat-2.json"]) {
+    it(`barely turns at a ferry stop, where the shape dips into the pontoon (${file})`, () => {
+      const swings = swingsAtStops(file, (shape, s) => followBearing(shape, s, "ferry"));
+      const old = swingsAtStops(file, (shape, s) => followBearing(shape, s, "bus"));
+      // Measured: the chord 15° median, 43-45° at most; tangent(s + 40 m) 136° median, up to 240°.
+      expect(Math.max(...swings)).toBeLessThan(60);
+      expect(median(swings)).toBeLessThan(25);
+      expect(median(old)).toBeGreaterThan(90);
+    });
+
+    it(`still follows the river between stops (${file})`, () => {
+      const rec = loadReplay(file);
+      const shape = shapeOf(rec);
+      const stops = rec.stops.map((stop) => shape.project({ lat: stop.lat, lon: stop.lon }).s);
+      const off: number[] = [];
+      for (let s = 0; s < shape.length; s += 20) {
+        if (stops.every((x) => Math.abs(s - x) > 200)) {
+          off.push(turn(followBearing(shape, s, "ferry"), followBearing(shape, s, "bus")));
+        }
+      }
+      off.sort((a, b) => a - b);
+      expect(off[Math.floor(off.length * 0.5)]).toBeLessThan(6);
+      expect(off[Math.floor(off.length * 0.9)]).toBeLessThan(20);
+    });
+  }
+
+  it("keeps tangent(s + 40 m) for a bus", () => {
+    const shape = new Polyline([
+      { lat: -27.47, lon: 153.02 },
+      { lat: -27.47, lon: 153.021 }, // about 99 m east
+      { lat: -27.471, lon: 153.021 }, // then south
+    ]);
+    expect(followBearing(shape, 70, "bus")).toBeCloseTo(180, 0); // 110 m is past the corner
+    expect(followBearing(shape, 20, "bus")).toBeCloseTo(90, 0);
+  });
+
+  it("stays defined at both ends of the shape", () => {
+    const shape = shapeOf(loadReplay("citycat-1.json"));
+    for (const s of [0, shape.length]) expect(Number.isFinite(followBearing(shape, s, "ferry"))).toBe(true);
+  });
+});
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] as number;
+}

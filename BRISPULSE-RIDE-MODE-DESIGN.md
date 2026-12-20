@@ -261,7 +261,7 @@ every 10-15 s (data loop)                      every frame (render loop)
 ─────────────────────────                      ─────────────────────────
 DataSource ── GET /trips/{id} ──▶ API          t = now
   (or the next sample of a replay file)        s, s_ghost, v, state = Positioning.at(t)
-   │ vehicle position + time, predictions      CameraRig.follow(point(s), tangent(s+40 m))
+   │ vehicle position + time, predictions      CameraRig.follow(point(s), look bearing)*
    ▼                                           LandmarkGuide.update(s, tangent)
 Positioning.correct(observation)               Scene: move vehicle to s
    │ project position onto the shape           (M7: sun from Brisbane time)
@@ -269,6 +269,8 @@ Positioning.correct(observation)               Scene: move vehicle to s
    ▼
 TripProgress.update() ──▶ UI (next stop, ETA range bar, LIVE/ESTIMATED/STALE, track bar, banners)
 ```
+
+\* The look bearing is `tangent(s + 40 m)` for a bus and, for a ferry, the chord from `point(s − 200 m)` to `point(s + 300 m)`: ferry shapes dip into each pontoon, and the tangent turned the camera into the city-side towers at a stop (changed 2026-12-20, see the roadmap).
 
 ### 4.4 Position estimator
 **State:** distance along the shape `s` (metres), speed `v` (m/s), time of the last observation, data state.
@@ -319,7 +321,7 @@ All changes follow the existing rules: `null` never `0`, freshness in `meta`, `C
 - **Alerts work only while the app is in the foreground.** iOS suspends a web page when the screen locks, and Safari has no vibration API [A]. Web Push could wake the phone, but it would need the server awake and sending, which conflicts with the free plan. So background alerts are **not promised** (owner decision, §8), and the app says so when the rider sets a destination. M6 shows banners only; a sound comes in M7.
 
 ### 4.7 Window-side guide rules (M6)
-- **Point landmarks** (the Wheel of Brisbane): the relative bearing is computed from the direction of travel, `tangent(s + 40 m)` (which the camera rig already computes), and the bearing from the vehicle to the landmark. The card appears when the landmark is within 400 m and its relative bearing is 30°-150° (right) or 210°-330° (left); the sign of the cross product decides the side. **The card stays for 8 seconds with its side locked**, so it does not flip on a bend.
+- **Point landmarks** (the Wheel of Brisbane): the relative bearing is computed from the direction of travel, `tangent(s + 40 m)` (also the bus camera's look direction), and the bearing from the vehicle to the landmark. The card appears when the landmark is within 400 m and its relative bearing is 30°-150° (right) or 210°-330° (left); the sign of the cross product decides the side. **The card stays for 8 seconds with its side locked**, so it does not flip on a bend.
 - **Line landmarks** (Story Bridge), using the manifest's `span`: once per trip, the route shape is intersected with the span to find the crossing point's distance along the route, `s_cross`. Each frame then only compares numbers:
   - `60 m < s_cross − s ≤ 400 m`: "Story Bridge · ahead";
   - `|s − s_cross| ≤ 60 m`: "Story Bridge · overhead" (measured 19-27 s at 4.4-6.2 m/s under the bridge: long enough for a screenshot and for screen-share lag) [V: S2];

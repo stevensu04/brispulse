@@ -13,7 +13,7 @@ import { ReplayTripSource, type ReplaySpeed } from "../replaySource";
 import type { SourceStatus, TripDataSource } from "../source";
 import type { StopRef } from "../tripProgress";
 import { keepScreenOn, type WakeLockState } from "../wakeLock";
-import { CameraRig, DistanceSmoother, type RigTarget } from "./cameraRig";
+import { CameraRig, DistanceSmoother, followBearing, type RigTarget } from "./cameraRig";
 import { LANDMARKS_BASE, SHAPES_URL } from "./config";
 import { hiddenFootprints, loadLandmarkModels } from "./landmarkModels";
 import { localBearing, toLocal } from "./localFrame";
@@ -22,8 +22,6 @@ import { NoWebGLError, RideScene, type SceneStats, type VehiclePose } from "./ri
 
 /** The vehicle faces along the route between these distances behind and ahead (m). */
 const HEADING_CHORD_M = 20;
-/** The camera looks along the route this far ahead (§4.3: `tangent(s + 40 m)`). */
-const LOOK_AHEAD_M = 40;
 /** The overlay is worked out this often (ms); the guide's cards are checked every frame. */
 const OVERLAY_EVERY_MS = 250;
 
@@ -81,6 +79,8 @@ export class RideSession {
   private readonly monitor = new TierMonitor();
   private estimator: Estimator | null = null;
   private shapeLine: Polyline | null = null;
+  /** The ride's mode, fixed with the shape: it decides how the camera looks ahead. */
+  private mode: Mode = "ferry";
   private readonly pending: TripSnapshot[] = [];
   private pack: Promise<ShapePack | null> | null = null;
   private latestReport: { point: LatLon; heading: number | null } | null = null;
@@ -251,6 +251,7 @@ export class RideSession {
   private useShape(shape: Polyline, status: ShapeCheck["status"]): void {
     this.shapeLine = shape;
     const mode = this.options.mode ?? this.pending[0]?.mode ?? "ferry";
+    this.mode = mode;
     this.estimator = new Estimator(shape, mode);
     this.overlay = new OverlayModel(this.estimator);
     this.makeGuide();
@@ -350,9 +351,7 @@ export class RideSession {
       const s = this.smoother.update(estimate.s, dt, estimate.speed);
       const point = toLocal(shape.pointAt(s));
       const heading = localBearing(toLocal(shape.pointAt(s - HEADING_CHORD_M)), toLocal(shape.pointAt(s + HEADING_CHORD_M)));
-      const ahead = shape.tangentAt(s + LOOK_AHEAD_M);
-      // tangentAt is [east, north]; the local frame's z points south.
-      const lookBearing = localBearing({ x: 0, z: 0 }, { x: ahead[0], z: -ahead[1] });
+      const lookBearing = followBearing(shape, s, this.mode);
       return { vehicle: { point, heading }, target: { point, lookBearing, speed: this.smoother.speed }, estimate, s };
     }
     if (this.state.shape !== "pending" && this.latestReport) {
