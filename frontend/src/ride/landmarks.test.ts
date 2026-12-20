@@ -4,7 +4,18 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Estimator } from "./estimator";
 import { type LatLon, Polyline } from "./geo";
-import { type CardPosition, LandmarkGuide, type LandmarkManifest, parseManifest, relativeBearing, SideLock, sideOf } from "./landmarks";
+import {
+  type CardPosition,
+  type GuideCard,
+  HEADS_UP,
+  HeadsUp,
+  LandmarkGuide,
+  type LandmarkManifest,
+  parseManifest,
+  relativeBearing,
+  SideLock,
+  sideOf,
+} from "./landmarks";
 import { recordingSnapshots } from "./recording";
 import { shapeOf } from "./test/measure";
 import { loadFixture, loadReplay } from "./test/recordings";
@@ -256,5 +267,40 @@ describe("the guide on a replayed ride", () => {
     // S2 measured 19-27 s "overhead" from the reports; the estimate gives a similar span.
     expect(overheadSeconds).toBeGreaterThanOrEqual(12);
     expect(overheadSeconds).toBeLessThanOrEqual(45);
+  });
+});
+
+describe("a card is a heads-up: it goes once its landmark is on screen (HeadsUp)", () => {
+  const wheel: GuideCard = { landmarkId: "wheel", name: "Wheel", description: "", position: "right", label: "Wheel · on your right" };
+  const bridge: GuideCard = { landmarkId: "bridge", name: "Bridge", description: "", position: "ahead", label: "Bridge · ahead" };
+  const ids = (cards: GuideCard[]) => cards.map((c) => c.landmarkId);
+
+  it("shows a card for the minimum time even with its landmark already on screen", () => {
+    const h = new HeadsUp();
+    expect(ids(h.update([wheel], 0, () => true))).toEqual(["wheel"]);
+    expect(ids(h.update([wheel], HEADS_UP.minShownS - 0.01, () => true))).toEqual(["wheel"]);
+    expect(ids(h.update([wheel], HEADS_UP.minShownS, () => true))).toEqual([]);
+  });
+
+  it("keeps a card up while its landmark is off screen, then lets it go", () => {
+    const h = new HeadsUp();
+    for (let t = 0; t <= 20; t++) expect(ids(h.update([wheel], t, () => false))).toEqual(["wheel"]);
+    expect(ids(h.update([wheel], 21, () => true))).toEqual([]);
+  });
+
+  it("stays gone for the rest of that card, even if the landmark leaves the picture", () => {
+    const h = new HeadsUp();
+    h.update([wheel], 0, () => true);
+    h.update([wheel], 5, () => true);
+    expect(ids(h.update([wheel], 6, () => false))).toEqual([]);
+    expect(ids(h.update([wheel], 30, () => false))).toEqual([]);
+  });
+
+  it("starts again when the guide shows the card anew, and treats each landmark apart", () => {
+    const h = new HeadsUp();
+    h.update([wheel, bridge], 0, (c) => c.landmarkId === "wheel");
+    expect(ids(h.update([wheel, bridge], 4, (c) => c.landmarkId === "wheel"))).toEqual(["bridge"]);
+    expect(ids(h.update([bridge], 5, () => false))).toEqual(["bridge"]); // the guide dropped the Wheel
+    expect(ids(h.update([wheel, bridge], 6, () => true))).toEqual(["wheel"]); // a new Wheel card; the bridge's time is up
   });
 });

@@ -292,22 +292,3 @@ describe("turning the camera to a landmark while its card is up (framingBearing)
     expect(framingBearing({ x: 0, z: 0 }, { x: 0, z: 0 }, 123, "right", phone)).toBe(123);
   });
 });
-
-describe("the rig's zoom while a landmark is framed (maxZoom)", () => {
-  it("pulls back to the cap, then returns when the cap goes", () => {
-    const rig = new CameraRig();
-    rig.reset(at(0, 0, 0, 0)); // stopped: 17.5
-    const framed = run(rig, 20, 60, () => ({ ...at(0, 0, 0, 0), maxZoom: FRAMING.maxZoom }));
-    expect(framed.at(-1)?.zoom).toBeCloseTo(FRAMING.maxZoom, 1);
-    const after = run(rig, 20, 60, () => at(0, 0, 0, 0));
-    expect(after.at(-1)?.zoom).toBeCloseTo(17.5, 1);
-    expect(FRAMING.maxZoom).toBeGreaterThanOrEqual(RIG_LIMITS.minZoom);
-  });
-
-  it("caps the zoom even when the speed is unknown", () => {
-    const rig = new CameraRig();
-    rig.reset(at(0, 0, 0, 0));
-    const views = run(rig, 20, 60, () => ({ ...at(0, 0, 0, null), maxZoom: FRAMING.maxZoom }));
-    expect(views.at(-1)?.zoom).toBeCloseTo(FRAMING.maxZoom, 1);
-  });
-});

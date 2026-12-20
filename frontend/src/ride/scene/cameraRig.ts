@@ -56,14 +56,6 @@ export const FRAMING = {
   screenShare: 0.5,
   /** The camera never turns further than this from the direction of travel (degrees). */
   maxTurnDeg: 75,
-  /**
-   * The camera also pulls back to at most this zoom (16.8 cruising, 17.5 stopped), so a
-   * landmark 300-400 m away shows below the card and the state label instead of behind
-   * them. Tried at 390 × 700 on citycat-1 (2026-12-21): at 16.8 the card covered the
-   * Wheel; 16 cleared it but left the CityCat a speck; 16.5 clears it with the title
-   * panel folded and just touches the card with it open.
-   */
-  maxZoom: 16.5,
 } as const;
 
 /**
@@ -131,8 +123,6 @@ export interface RigTarget {
   lookBearing: number;
   /** Metres per second along the route; null when unknown (keeps the current zoom). */
   speed: number | null;
-  /** At most this zoom, while a landmark is framed (`FRAMING.maxZoom`). */
-  maxZoom?: number;
 }
 
 export interface RigView {
@@ -213,8 +203,7 @@ export class CameraRig {
     stepSpring(this.x, target.point.x, o.centreOmega, step);
     stepSpring(this.z, target.point.z, o.centreOmega, step);
     stepSpring(this.bearing, unwrapNear(target.lookBearing, this.bearing.x), o.bearingOmega, step);
-    const zoom = target.speed !== null ? this.zoomFor(target.speed) : target.maxZoom !== undefined ? this.zoom.x : null;
-    if (zoom !== null) stepSpring(this.zoom, Math.min(zoom, target.maxZoom ?? Infinity), o.zoomOmega, step);
+    if (target.speed !== null) stepSpring(this.zoom, this.zoomFor(target.speed), o.zoomOmega, step);
     // Keep the unwrapped bearing small so it never loses precision on a long ride.
     if (Math.abs(this.bearing.x) > 3600) this.bearing.x = ((this.bearing.x % 360) + 360) % 360;
     return this.view();
