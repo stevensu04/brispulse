@@ -37,8 +37,8 @@ import {
 import type { DataState } from "../estimator";
 import type { LatLon } from "../geo";
 import type { Mode } from "../snapshot";
-import type { RigView } from "./cameraRig";
-import { fromLocal, localToMercatorMatrix, type LocalPoint, rotationYForBearing } from "./localFrame";
+import type { CameraGeometry, RigView } from "./cameraRig";
+import { fromLocal, localToMercatorMatrix, type LocalPoint, metreInMercator, rotationYForBearing } from "./localFrame";
 import type { PlacedModel } from "./landmarkModels";
 import type { Tier, TierReason } from "./qualityTier";
 import { buildBus, buildCityCat } from "./vehicleModels";
@@ -426,6 +426,26 @@ export class RideScene {
     const wanted = this.topInset === null ? (high ? Math.round(height * DEFAULT_TOP_SHARE) : 0) : this.topInset + CARD_ROOM_PX;
     const top = Math.max(0, Math.min(wanted, height - bottom - MIN_FREE_PX));
     return { top, bottom, left: 0, right: 0 };
+  }
+
+  /**
+   * What the camera sees now: its distance to the map centre (MapLibre's
+   * cameraToCenterDistance, 0.5·height / tan(fov / 2) pixels, in metres at the centre's
+   * latitude), its pitch and half its horizontal field of view. Null before layout.
+   */
+  cameraGeometry(): CameraGeometry | null {
+    const canvas = this.map.getCanvas();
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width <= 0 || height <= 0) return null;
+    const halfFov = (this.map.getVerticalFieldOfView() * Math.PI) / 360;
+    const worldPx = 512 * 2 ** this.map.getZoom();
+    const metresPerPx = 1 / (metreInMercator(this.map.getCenter().lat) * worldPx);
+    return {
+      distanceM: ((0.5 * height) / Math.tan(halfFov)) * metresPerPx,
+      pitchDeg: this.map.getPitch(),
+      halfFovXDeg: (Math.atan((Math.tan(halfFov) * width) / height) * 180) / Math.PI,
+    };
   }
 
   stats(): SceneStats {

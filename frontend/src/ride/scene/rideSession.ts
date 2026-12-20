@@ -13,10 +13,10 @@ import { ReplayTripSource, type ReplaySpeed } from "../replaySource";
 import type { SourceStatus, TripDataSource } from "../source";
 import type { StopRef } from "../tripProgress";
 import { keepScreenOn, type WakeLockState } from "../wakeLock";
-import { CameraRig, DistanceSmoother, followBearing, type RigTarget } from "./cameraRig";
+import { CameraRig, DistanceSmoother, FRAMING, followBearing, framingBearing, type RigTarget } from "./cameraRig";
 import { LANDMARKS_BASE, SHAPES_URL } from "./config";
 import { hiddenFootprints, loadLandmarkModels } from "./landmarkModels";
-import { localBearing, toLocal } from "./localFrame";
+import { type LocalPoint, localBearing, toLocal } from "./localFrame";
 import { type Tier, TierMonitor, type TierReason } from "./qualityTier";
 import { NoWebGLError, RideScene, type SceneStats, type VehiclePose } from "./rideScene";
 
@@ -342,6 +342,28 @@ export class RideSession {
     }
   };
 
+  /**
+   * While a point landmark's card says left or right, the camera turns round the vehicle
+   * to bring the landmark into the picture (`framingBearing`); otherwise it looks along
+   * the route. While framing it also pulls back to `FRAMING.maxZoom`, so the landmark shows
+   * below the card. Only in 3D: the 2D tier draws no landmarks. The rig's springs make
+   * both moves gentle.
+   */
+  private frameLandmark(vehicle: LocalPoint, forward: number): { bearing: number; framing: boolean } {
+    const ahead = { bearing: forward, framing: false };
+    const scene = this.scene;
+    if (!scene || scene.tier !== "high" || !this.manifest) return ahead;
+    for (const card of this.cards) {
+      if (card.position !== "left" && card.position !== "right") continue;
+      const landmark = this.manifest.landmarks.find((l) => l.id === card.landmarkId);
+      if (landmark?.kind !== "point") continue;
+      const camera = scene.cameraGeometry();
+      if (!camera) return ahead;
+      return { bearing: framingBearing(vehicle, toLocal(landmark.position), forward, card.position, camera), framing: true };
+    }
+    return ahead;
+  }
+
   /** Where the vehicle is now, and what the camera should follow. */
   private pose(dt: number): { vehicle: VehiclePose; target: RigTarget; estimate: Estimate | null; s: number | null } | null {
     const shape = this.shapeLine;
@@ -351,8 +373,10 @@ export class RideSession {
       const s = this.smoother.update(estimate.s, dt, estimate.speed);
       const point = toLocal(shape.pointAt(s));
       const heading = localBearing(toLocal(shape.pointAt(s - HEADING_CHORD_M)), toLocal(shape.pointAt(s + HEADING_CHORD_M)));
-      const lookBearing = followBearing(shape, s, this.mode);
-      return { vehicle: { point, heading }, target: { point, lookBearing, speed: this.smoother.speed }, estimate, s };
+      const framed = this.frameLandmark(point, followBearing(shape, s, this.mode));
+      const target: RigTarget = { point, lookBearing: framed.bearing, speed: this.smoother.speed };
+      if (framed.framing) target.maxZoom = FRAMING.maxZoom;
+      return { vehicle: { point, heading }, target, estimate, s };
     }
     if (this.state.shape !== "pending" && this.latestReport) {
       const point = toLocal(this.latestReport.point);

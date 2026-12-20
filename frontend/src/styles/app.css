@@ -1237,6 +1237,18 @@ button.list-item {
   color: #fff;
 }
 
+/* The title panel folds only on a phone (below). */
+.ride-title-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ride-title-toggle,
+.ride-chip-folded {
+  display: none;
+}
+
 /* Keep-awake was refused: Safari grants it from a tap, and any tap asks again. */
 .ride-awake {
   align-self: flex-start;
@@ -1307,6 +1319,33 @@ button.list-item {
     white-space: nowrap;
     text-overflow: ellipsis;
     font-size: 0.95rem;
+  }
+  .ride-title-head .ride-title-name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  /* Folded: one row, the name, REPLAY and the chevron; the speed switch and "Keep screen
+     on" come back with a tap. Notes (waking up, 2D, shapes outdated) always show. */
+  .ride-title-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px -10px -4px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ride-ink);
+    cursor: pointer;
+  }
+  .ride-title[data-open="false"] .ride-chip-folded {
+    display: inline-block;
+    flex: none;
+  }
+  .ride-title[data-open="false"] .ride-replay-row,
+  .ride-title[data-open="false"] .ride-awake {
+    display: none;
   }
   .ride-chip-more {
     display: none;

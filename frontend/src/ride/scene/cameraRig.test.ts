@@ -4,7 +4,19 @@ import { describe, expect, it } from "vitest";
 import { Polyline } from "../geo";
 import { shapeOf } from "../test/measure";
 import { loadReplay } from "../test/recordings";
-import { CameraRig, DistanceSmoother, followBearing, RIG_LIMITS, type RigTarget, stepSpring, unwrapNear } from "./cameraRig";
+import {
+  type CameraGeometry,
+  CameraRig,
+  DistanceSmoother,
+  FRAMING,
+  followBearing,
+  framingBearing,
+  RIG_LIMITS,
+  type RigTarget,
+  stepSpring,
+  unwrapNear,
+} from "./cameraRig";
+import { localBearing } from "./localFrame";
 
 const at = (x: number, z: number, lookBearing = 0, speed: number | null = 0): RigTarget => ({
   point: { x, z },
@@ -219,3 +231,83 @@ function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)] as number;
 }
+
+describe("turning the camera to a landmark while its card is up (framingBearing)", () => {
+  // An upright phone (390 × 700) at the follow zoom: about 550 m away, ±10.5° wide.
+  const phone: CameraGeometry = { distanceM: 640, pitchDeg: 60, halfFovXDeg: 10.5 };
+  const desktop: CameraGeometry = { distanceM: 470, pitchDeg: 60, halfFovXDeg: 28 };
+  const DEG = Math.PI / 180;
+  const vehicle = { x: 100, z: -50 };
+  /** Where a landmark shows across the screen: 0 the centre, ±1 the edges. */
+  function across(camera: CameraGeometry, bearing: number, landmark: { x: number; z: number }): number {
+    const r = Math.hypot(landmark.x - vehicle.x, landmark.z - vehicle.z);
+    const phi = (localBearing(vehicle, landmark) - bearing) * DEG;
+    const p = camera.pitchDeg * DEG;
+    const tanX = (r * Math.sin(phi)) / (camera.distanceM + r * Math.sin(p) * Math.cos(phi));
+    return tanX / Math.tan(camera.halfFovXDeg * DEG);
+  }
+  /** A landmark `r` m from the vehicle at `rel`° clockwise from a travel bearing of 40°. */
+  const at = (r: number, rel: number) => ({
+    x: vehicle.x + r * Math.sin((40 + rel) * DEG),
+    z: vehicle.z - r * Math.cos((40 + rel) * DEG),
+  });
+
+  for (const camera of [phone, desktop]) {
+    it(`puts the landmark half-way to the edge on its side (${camera.halfFovXDeg}° wide)`, () => {
+      for (const r of [80, 150, 250, 400]) {
+        for (const rel of [30, 60, 90, 120]) {
+          const right = framingBearing(vehicle, at(r, rel), 40, "right", camera);
+          const left = framingBearing(vehicle, at(r, -rel), 40, "left", camera);
+          // Close to the vehicle a landmark cannot reach that far across a wide view;
+          // it then goes as far towards its side as it can, still on screen.
+          const tan = FRAMING.screenShare * Math.tan(camera.halfFovXDeg * DEG);
+          const reachable = tan * camera.distanceM <= r * Math.hypot(1, tan * Math.sin(camera.pitchDeg * DEG));
+          for (const [bearing, landmark, sign] of [
+            [right, at(r, rel), 1],
+            [left, at(r, -rel), -1],
+          ] as const) {
+            if (Math.abs(unwrapNear(bearing, 40) - 40) >= FRAMING.maxTurnDeg - 1e-6) continue;
+            const x = across(camera, bearing, landmark);
+            if (reachable) expect(x).toBeCloseTo(sign * FRAMING.screenShare, 6);
+            else expect(sign * x).toBeGreaterThan(0.2);
+          }
+        }
+      }
+    });
+  }
+
+  it("needs a real turn on a phone: the Wheel abeam was off the edge", () => {
+    const wheel = at(150, 90);
+    expect(Math.abs(across(phone, 40, wheel))).toBeGreaterThan(1); // looking ahead: off screen
+    const turned = framingBearing(vehicle, wheel, 40, "right", phone);
+    expect(unwrapNear(turned, 40) - 40).toBeGreaterThan(30); // turned towards the right
+    expect(unwrapNear(turned, 40) - 40).toBeLessThanOrEqual(FRAMING.maxTurnDeg);
+  });
+
+  it("never turns more than the limit, and lets a landmark behind go", () => {
+    for (const rel of [140, 160, 179]) {
+      const b = framingBearing(vehicle, at(200, rel), 40, "right", phone);
+      expect(Math.abs(unwrapNear(b, 40) - 40)).toBeLessThanOrEqual(FRAMING.maxTurnDeg + 1e-9);
+    }
+    expect(framingBearing({ x: 0, z: 0 }, { x: 0, z: 0 }, 123, "right", phone)).toBe(123);
+  });
+});
+
+describe("the rig's zoom while a landmark is framed (maxZoom)", () => {
+  it("pulls back to the cap, then returns when the cap goes", () => {
+    const rig = new CameraRig();
+    rig.reset(at(0, 0, 0, 0)); // stopped: 17.5
+    const framed = run(rig, 20, 60, () => ({ ...at(0, 0, 0, 0), maxZoom: FRAMING.maxZoom }));
+    expect(framed.at(-1)?.zoom).toBeCloseTo(FRAMING.maxZoom, 1);
+    const after = run(rig, 20, 60, () => at(0, 0, 0, 0));
+    expect(after.at(-1)?.zoom).toBeCloseTo(17.5, 1);
+    expect(FRAMING.maxZoom).toBeGreaterThanOrEqual(RIG_LIMITS.minZoom);
+  });
+
+  it("caps the zoom even when the speed is unknown", () => {
+    const rig = new CameraRig();
+    rig.reset(at(0, 0, 0, 0));
+    const views = run(rig, 20, 60, () => ({ ...at(0, 0, 0, null), maxZoom: FRAMING.maxZoom }));
+    expect(views.at(-1)?.zoom).toBeCloseTo(FRAMING.maxZoom, 1);
+  });
+});
