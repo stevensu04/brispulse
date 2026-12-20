@@ -14,7 +14,7 @@ The single record of actual progress. The product vision lives in the [Master Pl
 | M3 Mobility Monitoring Dashboard | **Done and deployed** (2026-11-17) | Overview, live map, routes, trips, alerts, about. See the limits listed under M3 |
 | M4 Mobility Analytics | **Done, reduced** (2026-11-17) | Live analytics endpoint and "where the delays are now" on the overview. Trends and daily route statistics stay out: they need stored history (Amendment 1) |
 | M5 Production Readiness and Deployment | **Done** (2026-11-17) | Security headers, dependency audit, frontend linter, accessibility audit, daily smoke check, operations notes. Limits listed under M5 |
-| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) merged** 2026-11-30; **M6.4 (overlay and Story Bridge) merged** 2026-12-20; **M6.5 (Replay page, Wake Lock, README) merged** 2026-12-20; phone layout follow-up merged 2026-12-20 (PR #17, #18). **iPhone 13 Pro 30-minute replay: 60 fps, PASS** (2026-12-20); the camera fix for docked ferries it found merged 2026-12-21 (PR #19); framing the Wheel while its card is up and a foldable title panel on a phone merged 2026-12-21 (PR #20); the card as a heads-up that goes once the Wheel is on screen, in review (see below). Left for M6 to be done: the remaining phone checks, one real ride and the demo video |
+| M6-M8 Ride mode (3D ride-along, Brisbane character, Greater Brisbane) | **M6 in progress** (2026-11-29) | Design in the [Ride Mode Design Plan](BRISPULSE-RIDE-MODE-DESIGN.md); M6 is a CityCat vertical slice with a Replay page. **Phase 0 done (2026-11-29): GO**, with the plan corrected from the results. **M6.1 (backend and data pipeline) merged** 2026-11-29; **M6.2 (pure logic) merged** 2026-11-30; **M6.3 (3D scene) merged** 2026-11-30; **M6.4 (overlay and Story Bridge) merged** 2026-12-20; **M6.5 (Replay page, Wake Lock, README) merged** 2026-12-20; phone layout follow-up merged 2026-12-20 (PR #17, #18). **iPhone 13 Pro 30-minute replay: 60 fps, PASS** (2026-12-20); the camera fix for docked ferries it found merged 2026-12-21 (PR #19); framing the Wheel while its card is up and a foldable title panel on a phone merged 2026-12-21 (PR #20); the card as a heads-up that goes once the Wheel is on screen merged 2026-12-21 (PR #21). **iPhone 13 Pro checks after PR #21 (2026-12-21): Wheel heads-up, Story Bridge cards, keep-awake and draw calls all PASS.** Left for M6 to be done: the cold-start check, an iPhone 18 Pro smoke test, memory, one real ride and the demo video |
 
 **What exists in code:** the backend skeleton, the static GTFS importer and the real-time collector (fetch, validation, freshness rules, fetch log), with tests. It also serves the live data through a JSON API (`/api/v1`) and records history (per-trip delay summaries, five-minute network samples with real-time coverage, alert history, daily per-route rollups). It now has a web app (overview, live map, routes, trips, alerts, about) served by the same container, and live analytics for the present moment (`/api/v1/analytics/now`). **Deployed:** live-only at https://brispulse.onrender.com from `main`, which includes M4 and M5 (PR #2, merged 2026-11-17). The history code is in the repository but switched off in that deployment.
 
@@ -326,8 +326,8 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
 
 - **Frame rate: PASS.** At least 30 fps after 10 minutes warm, over 31 minutes of a moving ferry (M6 "Done when", and the M6.3 10-minute gate, run here on the Replay page rather than the live site: the same Ride view). The readout is a one-second average at four moments; the view stayed in 3D throughout, and the tier monitor would have switched it to 2D after any 5 s averaging under 30 fps, so no sustained drop happened between them. No Web Inspector timeline was recorded.
 - **Battery:** 7 % in 31 minutes (about 14 % an hour), not on a charger. The phone did not get noticeably warm.
-- **Keep-awake: not shown by this run.** Auto-Lock was set to Never.
-- **Story Bridge card:** not watched on the phone. Checked in the built-in browser on the same replay instead (ahead, then overhead; below).
+- **Keep-awake: not shown by this run.** Auto-Lock was set to Never. Checked on 2026-12-21 instead (below).
+- **Story Bridge card:** not watched on the phone. Checked in the built-in browser on the same replay instead (ahead, then overhead; below), and on the phone on 2026-12-21 (below).
 - **A first attempt** ran Ride 2, whose recording ends 17.3 minutes after its start point; the ferry then stops and the scene goes still, so its later readings were discarded. Only Ride 1 (43.8 minutes from its start) covers 30 minutes at 1×.
 - **The `?hud=1` readout's second line** (draw calls, triangles, tier) was cut off on the phone: PR #18 kept the readout to one line there. Fixed in the same pull request as the camera (below): on a phone the first two lines now run together as one, `60 fps  16.7 ms · 3D 3 draws  1216 tris  high` (312 px wide at 375 px, one line, 21 px tall); the per-model and warm-up lines stay hidden there, and wider screens are unchanged. Memory is not in the readout; it needs Safari Web Inspector.
 
@@ -355,10 +355,10 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
 - **It also pulled back to zoom 16.5** at most while framing (`FRAMING.maxZoom`; removed again by the heads-up change below), so a landmark 300-400 m away shows below the card instead of behind it. Tried 16.8 (the card covered the Wheel, the owner's screenshot `turned-card-covers.png`), 16 (clear, but the CityCat a speck) and 16.5.
 - **The title panel folds on a phone** (≤ 760 px), the owner's request: a chevron folds it to one row, the route name, REPLAY (always shown, §4.2) and the chevron; the 1× / 4× switch and "Keep screen on" come back with a tap. Notes (waking up, 2D, shapes outdated) always show. It starts open. Folded, the card moves up about 60 px and the camera's top inset follows (the existing `ResizeObserver`). Wider screens are unchanged.
 
-**Checked** in the built-in browser: at 390 × 700 the Wheel is in view for **the whole 39 s** of the card, below the card with the panel folded (`after-folded.jpg`) and just touching it with the panel open (`after-open.jpg`); at 1280 × 800 the Wheel sits right of centre and the toggle is hidden (`after-desktop.jpg`). **Not yet seen on the iPhone.**
+**Checked** in the built-in browser: at 390 × 700 the Wheel is in view for **the whole 39 s** of the card, below the card with the panel folded (`after-folded.jpg`) and just touching it with the panel open (`after-open.jpg`); at 1280 × 800 the Wheel sits right of centre and the toggle is hidden (`after-desktop.jpg`). Superseded on the phone by PR #21 below.
 - Tests: frontend **212** (206 before, 6 new: the landmark lands half-way to its edge for distances 80-400 m and bearings 30°-120° on a phone and a desktop view, as far as it can when too close, the left side mirrored, the 75° limit, the zoom cap and its release). ESLint, the TypeScript check and both builds pass.
 
-### The landmark card as a heads-up; no pull-back (built 2026-12-21, in review)
+### The landmark card as a heads-up; no pull-back (merged 2026-12-21, PR #21)
 **The owner's rule:** the card is a heads-up, like a guide on the boat saying "coming up on your right, the Wheel"; once the Wheel is in the picture the card has done its job and only covers it (seen in the desktop app's browser pane after PR #20).
 
 **Changes:**
@@ -366,21 +366,43 @@ The owner's run on the iPhone 13 Pro in Safari, on the live Replay page (`replay
 - **"On screen"** (`RideScene.showsOnScreen`): the landmark's ground point projects inside the map, at least 40 px below the top controls (so a tall landmark there is not cut off) and above the sheet. 3D only: in 2D the card is the only cue, so it stays. Story Bridge (a line landmark) keeps its card as before.
 - **The zoom pull-back is removed** (`FRAMING.maxZoom`, `RigTarget.maxZoom`): it only kept the Wheel clear of the card, and without it the Wheel and the CityCat are about 1.5 times larger.
 
-**Checked** in the built-in browser on citycat-1 from 16 minutes, logging the card every 250 ms. At 390 × 700, panel open: the card came up while the camera still faced ahead (Wheel off screen, `1 draws`), the camera turned, and the card went 3.5 s after it appeared with the Wheel fully in view (`docs/screenshots/wheel-heads-up/1-card-before-turn.jpg`, `2-wheel-in-view-card-gone.jpg`). Panel folded: the same, the Wheel's rim touching the LIVE label for a moment while the camera turns (`3-folded-no-pull-back.jpg`). At 1280 × 800 the card goes and the Wheel stands right of centre; only the `?hud=1` debug readout sits over it there (`4-desktop-wheel.png`). **Not yet seen on the iPhone.**
+**Checked** in the built-in browser on citycat-1 from 16 minutes, logging the card every 250 ms. At 390 × 700, panel open: the card came up while the camera still faced ahead (Wheel off screen, `1 draws`), the camera turned, and the card went 3.5 s after it appeared with the Wheel fully in view (`docs/screenshots/wheel-heads-up/1-card-before-turn.jpg`, `2-wheel-in-view-card-gone.jpg`). Panel folded: the same, the Wheel's rim touching the LIVE label for a moment while the camera turns (`3-folded-no-pull-back.jpg`). At 1280 × 800 the card goes and the Wheel stands right of centre; only the `?hud=1` debug readout sits over it there (`4-desktop-wheel.png`). **Seen on the iPhone on 2026-12-21: PASS** (below).
 - Tests: frontend **214** (212 before; 4 new for `HeadsUp`: the minimum time, staying up while off screen, staying gone, each landmark apart and a card shown anew; 2 removed with the pull-back). ESLint, the TypeScript check and both builds pass.
+
+### iPhone 13 Pro, after PR #21 (owner, 2026-12-21)
+The owner's run in Safari on the live Replay page with `&hud=1`, Auto-Lock at 1 minute, read from screenshots.
+
+| Check | Result |
+| --- | --- |
+| Wheel card as a heads-up (Ride 1 from 16 min) | **PASS.** The card came up while the Wheel was half off the right edge; once the Wheel was fully in the picture the card was gone and the Wheel stayed framed (06:50, 06:56). Past South Bank the camera turned back along the route (07:00, `1 draws 164 tris`) |
+| Story Bridge cards (`&from=32.5`) | **PASS.** "ahead" after leaving Riverside (07:04), "overhead" as the CityCat passed under (07:05), then gone; the truss hid the CityCat for a few seconds just after, as expected (M6.5) |
+| Keep-awake (PR #17) | **PASS.** One tap on the page and the **Keep screen on** button was gone; the screen did not dim from 06:56 to 07:00, four times the 1-minute Auto-Lock, the phone left alone |
+| Docked at Riverside (PR #19) | The camera stayed over the river with the ferry in view (07:03) |
+| Frame rate | 59-60 fps throughout, tier `high` |
+
+**Draw calls on the phone** (`?hud=1`, three.js layer only):
+
+| Where | Draws | Triangles | What is drawn |
+| --- | --- | --- | --- |
+| Mid-river, no landmark in view | 1 | 164 | the CityCat |
+| South Bank | 3 | 1,216 | the CityCat, the Wheel 1,028, the pavilion 24 |
+| Riverside to under Story Bridge | 2 | 2,648 | the CityCat, Story Bridge 2,484 |
+
+All far inside the §5.1 budget (≤ 40 draws, ≤ 150,000 triangles). The same numbers as in the built-in browser.
+
+**Tip for testing a later part of a ride:** the Replay page takes `&from=<minutes into the recording>`; on citycat-1 the CityCat is docked at Riverside from 30.0 to 33.3 minutes and passes under Story Bridge at about 34.5. Tapping the **Ride 1** tab goes back to its default start (16 minutes).
 
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
-- **The Wheel card as a heads-up:** review and merge, then on the iPhone run Ride 1 from the start: the card should come up, the camera turn until the Wheel is in the picture, and the card go after about 3 s while the Wheel stays framed; try it with the title panel open and folded. Also read the draw calls at South Bank (expect 3) and under Story Bridge (expect 2).
-- **Keep-awake on the iPhone:** with Auto-Lock back at 30 s, open the Replay page, tap once and check that the **Keep screen on** button disappears and the screen stays on.
 - **Optionally** replace the code-built `landmarks/story-bridge.glb` with a Blender model (same file name, origin at mid-span on the water, north = −Z).
 - **Ride mode M6, what is left of "Done when"** (design plan §6), after both merges and a Pages deploy:
   1. With Render asleep (idle 15 minutes or more), open https://stevensu04.github.io/brispulse/replay.html?trip=citycat-1 on the iPhone 13 Pro: it should play within 10 s, with no request to `onrender.com` (Safari Web Inspector, Network).
   2. ~~After two pushes to `main` in a row, `shapes.json`, `landmarks/manifest.json` and `replay.html` still answer 200~~ **done 2026-12-20**: three pushes in a row (`38a3645`, `d3c91f0`, `4cb1d5f`) deployed, and all seven Pages files answer 200; the daily smoke check passed again on 2026-12-19.
   3. ~~iPhone 13 Pro, 30-minute replay at least 30 fps after 10 minutes warm~~ **done 2026-12-20** (60 fps, above). Still to do: a smoke test on the iPhone 18 Pro.
+     Also done on the iPhone 13 Pro on 2026-12-21: the Wheel heads-up card, the Story Bridge cards and keep-awake (above).
   4. Ride the Story Bridge downstream CityCat once with the live app's **Ride** button: no errors; the Wheel card says right, Story Bridge goes ahead → overhead → gone; turn on airplane mode for 2 minutes and check the ferry keeps moving, labelled ESTIMATED. Record it with QuickTime (iPhone as camera) so it can be used in the video.
-  5. Check in that recording, or a recording of the Replay page, that LIVE / ESTIMATED / STALE read clearly on a phone (the M6.4 gate).
+  5. Check in that recording, or a recording of the Replay page, that LIVE / ESTIMATED / STALE read clearly on a phone (the M6.4 gate). LIVE is seen clearly in every phone screenshot so far; ESTIMATED is easiest on Ride 2 as it starts (the feed gap begins at 43.6 minutes and ESTIMATED shows about 1.5 minutes later, so about 2.5 minutes after the 42.5-minute start), STALE on the real ride.
   6. Cut the demo video (§6 script) and put it where the README's comment marks it.
-  7. Write the measurements in the roadmap: frame rate and battery done (above); draw calls from the `?hud=1` readout once the fix is deployed; memory from Safari Web Inspector.
+  7. Write the measurements in the roadmap: frame rate, battery and draw calls done (above); memory still to measure with Safari Web Inspector.
 - **TransLink's reply** to the approval request sent on 2026-11-17. If they ask for different attribution wording or conditions, the text is in `backend/brispulse/api/views.py` and on the About page.
 - **GitHub commit email**: the merge commit `9925d34` (UQ address) is still reachable by its hash; left as is by the owner's decision of 2026-11-17.

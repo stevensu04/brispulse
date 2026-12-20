@@ -4,7 +4,10 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-21
 
-### Ride mode: the landmark card is a heads-up (in review)
+### iPhone 13 Pro: the new Ride behaviour checked on the phone
+- On the owner's iPhone 13 Pro the Wheel card now comes up as a heads-up and goes once the Wheel is in view, the Story Bridge cards say ahead then overhead, and the screen stays on after one tap with Auto-Lock at 1 minute. 59-60 fps throughout; at most 3 draw calls for the 3D layer.
+
+### Ride mode: the landmark card is a heads-up (merged, PR #21)
 - The "Wheel of Brisbane · on your right" card now works like a guide's announcement: it comes up, the camera turns to the Wheel, and once the Wheel is in the picture the card goes (after at least 3 s), so it no longer covers it. The camera keeps the Wheel framed.
 - The camera no longer zooms out while it frames a landmark, so the Wheel and the ferry stay larger.
 
