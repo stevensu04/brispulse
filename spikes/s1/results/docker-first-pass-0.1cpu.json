@@ -1,0 +1,192 @@
+{
+  "label": "docker-cpus0.1-mem512m",
+  "python": "3.12.16",
+  "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.41",
+  "cpu_count": 8,
+  "runs_per_variant": 5,
+  "zip_bytes": 47374332,
+  "results": [
+    {
+      "variant": "baseline",
+      "build_s": 13.602270797942765,
+      "build_cpu_s": 1.351891483,
+      "rss_before_mib": 59.23828125,
+      "rss_after_mib": 103.51171875,
+      "rss_held_mib": 44.2734375,
+      "peak_rss_mib": 110.59765625,
+      "trips": 182570,
+      "trips_with_shape": 0,
+      "distinct_shapes": 0,
+      "distinct_shape_objects": 0,
+      "trip_shapes_deep_mib": 6.103515625e-05,
+      "run": 1
+    },
+    {
+      "variant": "shapes",
+      "build_s": 17.20539321610704,
+      "build_cpu_s": 1.7198378300000001,
+      "rss_before_mib": 59.24609375,
+      "rss_after_mib": 111.01171875,
+      "rss_held_mib": 51.765625,
+      "peak_rss_mib": 117.92578125,
+      "trips": 182570,
+      "trips_with_shape": 182570,
+      "distinct_shapes": 2922,
+      "distinct_shape_objects": 2922,
+      "trip_shapes_deep_mib": 7.468630790710449,
+      "run": 1
+    },
+    {
+      "variant": "shapes",
+      "build_s": 16.89819179906044,
+      "build_cpu_s": 1.688699256,
+      "rss_before_mib": 59.23828125,
+      "rss_after_mib": 111.02734375,
+      "rss_held_mib": 51.7890625,
+      "peak_rss_mib": 118.05078125,
+      "trips": 182570,
+      "trips_with_shape": 182570,
+      "distinct_shapes": 2922,
+      "distinct_shape_objects": 2922,
+      "trip_shapes_deep_mib": 7.468630790710449,
+      "run": 2
+    },
+    {
+      "variant": "baseline",
+      "build_s": 12.301271921955049,
+      "build_cpu_s": 1.232364696,
+      "rss_before_mib": 59.24609375,
+      "rss_after_mib": 103.515625,
+      "rss_held_mib": 44.26953125,
+      "peak_rss_mib": 110.42578125,
+      "trips": 182570,
+      "trips_with_shape": 0,
+      "distinct_shapes": 0,
+      "distinct_shape_objects": 0,
+      "trip_shapes_deep_mib": 6.103515625e-05,
+      "run": 2
+    },
+    {
+      "variant": "baseline",
+      "build_s": 12.306468381080776,
+      "build_cpu_s": 1.237625911,
+      "rss_before_mib": 59.2421875,
+      "rss_after_mib": 103.5078125,
+      "rss_held_mib": 44.265625,
+      "peak_rss_mib": 110.1953125,
+      "trips": 182570,
+      "trips_with_shape": 0,
+      "distinct_shapes": 0,
+      "distinct_shape_objects": 0,
+      "trip_shapes_deep_mib": 6.103515625e-05,
+      "run": 3
+    },
+    {
+      "variant": "shapes",
+      "build_s": 15.103679049061611,
+      "build_cpu_s": 1.5131371949999999,
+      "rss_before_mib": 59.23046875,
+      "rss_after_mib": 111.0078125,
+      "rss_held_mib": 51.77734375,
+      "peak_rss_mib": 118.08984375,
+      "trips": 182570,
+      "trips_with_shape": 182570,
+      "distinct_shapes": 2922,
+      "distinct_shape_objects": 2922,
+      "trip_shapes_deep_mib": 7.468630790710449,
+      "run": 3
+    },
+    {
+      "variant": "shapes",
+      "build_s": 12.900683797895908,
+      "build_cpu_s": 1.2917460790000002,
+      "rss_before_mib": 59.23046875,
+      "rss_after_mib": 111.00390625,
+      "rss_held_mib": 51.7734375,
+      "peak_rss_mib": 117.72265625,
+      "trips": 182570,
+      "trips_with_shape": 182570,
+      "distinct_shapes": 2922,
+      "distinct_shape_objects": 2922,
+      "trip_shapes_deep_mib": 7.468630790710449,
+      "run": 4
+    },
+    {
+      "variant": "baseline",
+      "build_s": 12.80053746397607,
+      "build_cpu_s": 1.2802437469999999,
+      "rss_before_mib": 59.25,
+      "rss_after_mib": 103.5234375,
+      "rss_held_mib": 44.2734375,
+      "peak_rss_mib": 110.359375,
+      "trips": 182570,
+      "trips_with_shape": 0,
+      "distinct_shapes": 0,
+      "distinct_shape_objects": 0,
+      "trip_shapes_deep_mib": 6.103515625e-05,
+      "run": 4
+    },
+    {
+      "variant": "baseline",
+      "build_s": 13.498845005990006,
+      "build_cpu_s": 1.3456913710000002,
+      "rss_before_mib": 59.24609375,
+      "rss_after_mib": 103.515625,
+      "rss_held_mib": 44.26953125,
+      "peak_rss_mib": 110.56640625,
+      "trips": 182570,
+      "trips_with_shape": 0,
+      "distinct_shapes": 0,
+      "distinct_shape_objects": 0,
+      "trip_shapes_deep_mib": 6.103515625e-05,
+      "run": 5
+    },
+    {
+      "variant": "shapes",
+      "build_s": 14.600457257009111,
+      "build_cpu_s": 1.4619670369999997,
+      "rss_before_mib": 59.25,
+      "rss_after_mib": 111.01171875,
+      "rss_held_mib": 51.76171875,
+      "peak_rss_mib": 117.76953125,
+      "trips": 182570,
+      "trips_with_shape": 182570,
+      "distinct_shapes": 2922,
+      "distinct_shape_objects": 2922,
+      "trip_shapes_deep_mib": 7.468630790710449,
+      "run": 5
+    }
+  ],
+  "summary": {
+    "median": {
+      "baseline": {
+        "build_s": 12.80053746397607,
+        "build_cpu_s": 1.2802437469999999,
+        "rss_after_mib": 103.515625,
+        "rss_held_mib": 44.26953125,
+        "peak_rss_mib": 110.42578125
+      },
+      "shapes": {
+        "build_s": 15.103679049061611,
+        "build_cpu_s": 1.5131371949999999,
+        "rss_after_mib": 111.01171875,
+        "rss_held_mib": 51.7734375,
+        "peak_rss_mib": 117.92578125
+      }
+    },
+    "delta_shapes_minus_baseline": {
+      "build_s": 2.303141585085541,
+      "build_cpu_s": 0.232893448,
+      "rss_after_mib": 7.49609375,
+      "rss_held_mib": 7.50390625,
+      "peak_rss_mib": 7.5
+    },
+    "counts": {
+      "trips": 182570,
+      "trips_with_shape": 182570,
+      "distinct_shapes": 2922,
+      "distinct_shape_objects": 2922
+    },
+    "trip_shapes_deep_mib": 7.468630790710449
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "results": [
+    {
+      "image": "brispulse:s1-main",
+      "http_s": 23.886140665970743,
+      "schedule_s": 42.378301499877125,
+      "live_s": 49.04868400003761,
+      "mem_mib": 115.8,
+      "variant": "baseline",
+      "run": 1,
+      "schedule_after_http_s": 18.492160833906382
+    },
+    {
+      "image": "brispulse:s1-dictreader",
+      "http_s": 22.76429474982433,
+      "schedule_s": 42.099782292032614,
+      "live_s": 46.67347979196347,
+      "mem_mib": 123.3,
+      "variant": "shapes_dictreader",
+      "run": 1,
+      "schedule_after_http_s": 19.335487542208284
+    },
+    {
+      "image": "brispulse:s1",
+      "http_s": 20.77571054198779,
+      "schedule_s": 35.43935374985449,
+      "live_s": 39.68062929203734,
+      "mem_mib": 119.7,
+      "variant": "shapes",
+      "run": 1,
+      "schedule_after_http_s": 14.663643207866699
+    },
+    {
+      "image": "brispulse:s1-dictreader",
+      "http_s": 22.987064375076443,
+      "schedule_s": 43.84533808310516,
+      "live_s": 47.38011408294551,
+      "mem_mib": 123.1,
+      "variant": "shapes_dictreader",
+      "run": 2,
+      "schedule_after_http_s": 20.85827370802872
+    },
+    {
+      "image": "brispulse:s1",
+      "http_s": 22.51256158389151,
+      "schedule_s": 38.4410216670949,
+      "live_s": 40.94605354196392,
+      "mem_mib": 123.5,
+      "variant": "shapes",
+      "run": 2,
+      "schedule_after_http_s": 15.92846008320339
+    },
+    {
+      "image": "brispulse:s1-main",
+      "http_s": 23.036107499850914,
+      "schedule_s": 38.208216124912724,
+      "live_s": 47.046196499839425,
+      "mem_mib": 112.0,
+      "variant": "baseline",
+      "run": 2,
+      "schedule_after_http_s": 15.17210862506181
+    },
+    {
+      "image": "brispulse:s1",
+      "http_s": 23.46839899988845,
+      "schedule_s": 39.46170387486927,
+      "live_s": 42.04601062485017,
+      "mem_mib": 123.2,
+      "variant": "shapes",
+      "run": 3,
+      "schedule_after_http_s": 15.993304874980822
+    },
+    {
+      "image": "brispulse:s1-main",
+      "http_s": 23.200153208104894,
+      "schedule_s": 41.64716245816089,
+      "live_s": 45.3726408330258,
+      "mem_mib": 115.7,
+      "variant": "baseline",
+      "run": 3,
+      "schedule_after_http_s": 18.447009250056
+    },
+    {
+      "image": "brispulse:s1-dictreader",
+      "http_s": 22.12095558294095,
+      "schedule_s": 41.74433391587809,
+      "live_s": 44.385424291016534,
+      "mem_mib": 125.3,
+      "variant": "shapes_dictreader",
+      "run": 3,
+      "schedule_after_http_s": 19.623378332937136
+    },
+    {
+      "image": "brispulse:s1-main",
+      "http_s": 23.86809404217638,
+      "schedule_s": 42.11522691720165,
+      "live_s": 45.99823850020766,
+      "mem_mib": 112.4,
+      "variant": "baseline",
+      "run": 4,
+      "schedule_after_http_s": 18.247132875025272
+    },
+    {
+      "image": "brispulse:s1-dictreader",
+      "http_s": 22.38407866610214,
+      "schedule_s": 43.254639458144084,
+      "live_s": 50.13795516616665,
+      "mem_mib": 119.6,
+      "variant": "shapes_dictreader",
+      "run": 4,
+      "schedule_after_http_s": 20.870560792041942
+    },
+    {
+      "image": "brispulse:s1",
+      "http_s": 23.79399145813659,
+      "schedule_s": 40.401384708005935,
+      "live_s": 44.10493933293037,
+      "mem_mib": 125.0,
+      "variant": "shapes",
+      "run": 4,
+      "schedule_after_http_s": 16.607393249869347
+    },
+    {
+      "image": "brispulse:s1-dictreader",
+      "http_s": 22.19693229207769,
+      "schedule_s": 42.87653208291158,
+      "live_s": 50.357945250114426,
+      "mem_mib": 119.6,
+      "variant": "shapes_dictreader",
+      "run": 5,
+      "schedule_after_http_s": 20.67959979083389
+    },
+    {
+      "image": "brispulse:s1",
+      "http_s": 22.608001583022997,
+      "schedule_s": 38.17922991607338,
+      "live_s": 42.27938920794986,
+      "mem_mib": 122.8,
+      "variant": "shapes",
+      "run": 5,
+      "schedule_after_http_s": 15.571228333050385
+    },
+    {
+      "image": "brispulse:s1-main",
+      "http_s": 22.38214079197496,
+      "schedule_s": 41.428907041903585,
+      "live_s": 52.242177333915606,
+      "mem_mib": 115.6,
+      "variant": "baseline",
+      "run": 5,
+      "schedule_after_http_s": 19.046766249928623
+    }
+  ],
+  "summary": {
+    "median": {
+      "baseline": {
+        "http_s": 23.200153208104894,
+        "schedule_s": 41.64716245816089,
+        "schedule_after_http_s": 18.447009250056,
+        "live_s": 47.046196499839425,
+        "mem_mib": 115.6
+      },
+      "shapes_dictreader": {
+        "http_s": 22.38407866610214,
+        "schedule_s": 42.87653208291158,
+        "schedule_after_http_s": 20.67959979083389,
+        "live_s": 47.38011408294551,
+        "mem_mib": 123.1
+      },
+      "shapes": {
+        "http_s": 22.608001583022997,
+        "schedule_s": 38.4410216670949,
+        "schedule_after_http_s": 15.92846008320339,
+        "live_s": 42.04601062485017,
+        "mem_mib": 123.2
+      }
+    },
+    "delta": {
+      "shapes_dictreader_minus_baseline": {
+        "http_s": -0.8160745420027524,
+        "schedule_s": 1.2293696247506887,
+        "schedule_after_http_s": 2.232590540777892,
+        "live_s": 0.33391758310608566,
+        "mem_mib": 7.5
+      },
+      "shapes_minus_baseline": {
+        "http_s": -0.5921516250818968,
+        "schedule_s": -3.206140791065991,
+        "schedule_after_http_s": -2.5185491668526083,
+        "live_s": -5.000185874989256,
+        "mem_mib": 7.6000000000000085
+      }
+    }
+  }
+}
