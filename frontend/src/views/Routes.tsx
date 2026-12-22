@@ -55,11 +55,11 @@ export function Routes() {
                   />
                 </label>
                 <ModeFilter value={mode} onChange={setMode} />
-                <div className="row" role="group" aria-label="Which routes to show">
-                  <button type="button" className="chip chip-button" aria-pressed={activeOnly} onClick={() => setActiveOnly(true)}>
+                <div className="segments" role="group" aria-label="Which routes to show">
+                  <button type="button" aria-pressed={activeOnly} onClick={() => setActiveOnly(true)}>
                     With vehicles now
                   </button>
-                  <button type="button" className="chip chip-button" aria-pressed={!activeOnly} onClick={() => setActiveOnly(false)}>
+                  <button type="button" aria-pressed={!activeOnly} onClick={() => setActiveOnly(false)}>
                     All routes
                   </button>
                 </div>

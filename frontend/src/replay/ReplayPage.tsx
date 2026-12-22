@@ -3,6 +3,7 @@
 // else is the same Ride view the live app uses, fed by the replay data source.
 
 import { ExternalLink } from "lucide-react";
+import { Brand } from "../components/Brand";
 import { RideView } from "../views/RideView";
 import { REPLAYS, replayFromSearch } from "./replays";
 
@@ -22,11 +23,8 @@ export function ReplayPage({ search }: { search: string }) {
   return (
     <div className="shell replay-page">
       <header className="topbar">
-        <a className="brand" href={SOURCE} aria-label="BrisPulse source code on GitHub">
-          <span className="brand-dot" aria-hidden="true" />
-          BrisPulse
-        </a>
-        <nav className="replay-nav" aria-label="Recorded rides">
+        <Brand href={SOURCE} label="BrisPulse source code on GitHub" />
+        <nav className="replay-nav segments" aria-label="Recorded rides">
           {REPLAYS.map((r) => (
             <a key={r.name} href={linkTo(r.name)} aria-current={r.name === choice.name ? "page" : undefined} title={r.summary}>
               {r.title}

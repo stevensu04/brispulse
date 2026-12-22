@@ -423,6 +423,23 @@ All far inside the §5.1 budget (≤ 40 draws, ≤ 150,000 triangles). The same 
 
 **Tests:** 217 frontend tests (214 before). The channel test now looks at whole triangles: the old one looked only at corners, so it could not see a beam that crosses the channel. New: the outline (peaks over the piers, sagging curve, ends down to the deck) and the main piers' positions; the size, outline, pier and bearing tests fail on the stand-in. One more checks that no truss member shows under the deck: in the first version the feet of the verticals, diagonals and end posts ran on to the bottom chords and showed as two rows of loose pieces from the river. They now end inside the slab.
 
+## Logo and navigation redesign (2026-12-22)
+The owner supplied the dolphin logo and a picture of the header; the rest was agreed in a numbered table before any code changed.
+
+| | Before | After |
+| --- | --- | --- |
+| Logo | teal dot | dolphin, 40 px in the header (32 px on the Replay page on a phone) |
+| Browser tab, home screen | inline SVG dot; none | `favicon.png` 48 px; `apple-touch-icon.png` 180 px |
+| Navigation | a line icon beside every word, mint block | text only, filled block |
+| Accent, light / dark | `#0F766E` / `#2FBFA5` | `#04142E` / `#F0EFEC` |
+| Header, light / dark | `#FCFCFB` / `#1A1A19` | `#FFFFFF` / `#1B1B1B` |
+| Mode, route and alert filters | separate pills with icons | one joined row, `.segments` in `app.css` |
+
+- **Decisions:** the logo's blue (`#0A63F7`) is close to the map's early blue (`#2A78D6`), and its cyan is too pale for text on white, so neither is used in the interface. The font stays the system font. The Ride view keeps its own teal, now a separate token from the accent.
+- **Checked in Chrome** with live data at 375 and 1280 px in both themes: no page errors and no sideways scrolling, and none on the Replay page and main screens at 320, 360 and 390 px. axe-core with contrast on: 0 violations on Overview, Map, Routes, a route and Alerts. About has one older finding, not from this change: the "Data feeds right now" section and the table in it share a name. Before and after images: `docs/screenshots/dolphin-redesign/`.
+- **Tests:** 225 frontend tests (217 before). New: `tokens.test.ts` computes 4.5:1 contrast for the brand, links and selected blocks in both themes, and that the two dark-theme blocks agree.
+- **Known limit:** the artwork is a 2,000 px picture, not a vector. At 16 px the pulse line on the forehead blurs.
+
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
 - **Story Bridge (Blender model):** after the merge, look at it once on the iPhone 13 Pro (`replay.html?trip=citycat-1&from=33.6&hud=1`): the frame rate should stay near 60 fps with 2 draws and 4,484 triangles. The editable file is `blender-refs/story-bridge.blend`, outside this repository.

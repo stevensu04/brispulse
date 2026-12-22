@@ -76,11 +76,11 @@ export function Alerts() {
             <>
               {query.data ? <FreshnessLine meta={query.data.meta} /> : null}
               <Notes notes={notes} />
-              <div className="row" role="group" aria-label="Which alerts to show">
-                <button type="button" className="chip chip-button" aria-pressed={activeOnly} onClick={() => setActiveOnly(true)}>
+              <div className="segments" role="group" aria-label="Which alerts to show">
+                <button type="button" aria-pressed={activeOnly} onClick={() => setActiveOnly(true)}>
                   Active now ({alerts.filter((alert) => alert.active).length})
                 </button>
-                <button type="button" className="chip chip-button" aria-pressed={!activeOnly} onClick={() => setActiveOnly(false)}>
+                <button type="button" aria-pressed={!activeOnly} onClick={() => setActiveOnly(false)}>
                   All in the feed ({alerts.length})
                 </button>
               </div>
