@@ -491,7 +491,17 @@ The live test showed two things to change. The owner chose the size from picture
 - **Size:** the vehicle is at least 90 px long before the camera's tilt shortens it (`VEHICLE_MIN_PX`), and never smaller than life. At its true size a moving bus was about 23 px, smaller than a stop's dot. It is now about 3.8 times its true size while moving and 2.7 times at a stop; a CityCat is about 1.6 times while moving.
 - **Cost:** a vehicle is longer than the real one, so its front reaches a stop's dot a little early. Its centre and the distance in the sheet are unchanged.
 - **Map credits:** on a phone the sheet covered the whole line with TransLink's licence credit. The sheet now sits above the credits, whose height is measured, since they take one to three lines. Measured at nine sizes from 320 to 1280 px wide.
-- **Checked in Chrome:** the made-up M1 bus and the CityCat recording at 12 points, on a phone and a computer screen: at platforms, terminals and under the Story Bridge the larger vehicle fits. Image: `docs/screenshots/ride-vehicle-size/`. Not checked: a live ride at the new size.
+- **Checked in Chrome:** the made-up M1 bus and the CityCat recording at 12 points, on a phone and a computer screen: at platforms, terminals and under the Story Bridge the larger vehicle fits. Image: `docs/screenshots/ride-vehicle-size/`.
+
+- **After the merge (2026-12-22):** the owner opened a live route 130 bus and a live F24 ferry on an iPhone: 60 fps, the size reads well, and the TransLink credit is in view.
+
+## Ride view: bus model and stop names (2026-12-22)
+At the larger size the bus looked like a plain grey box with two equal ends, and long stop names were cut off. The owner chose the bus from pictures of three: the plain one, realistic details, or a blue front with an arrow on the roof. They chose the realistic details.
+- **Bus:** still one mesh in code and one draw call, 204 triangles (36 before; the budget is 2,000). The follow camera sees the roof and the back, so the detail is there. The front is a band of dark glass on the roof.
+- **ESTIMATED and STALE:** a vehicle made of many blocks looked like an X-ray when translucent. It is now drawn once into the depth buffer first, so only its outside shows (one more draw call in these states).
+- **Checked in Chrome:** the bus in both themes, from behind and from the side, solid and translucent; the CityCat in the real signal gap of citycat-2. The translucent bus was forced by a script, since no recorded bus ride has a gap. Images: `docs/screenshots/ride-bus-model/`. Not checked: a live ride with the new bus.
+- **Stop names:** `stopNameParts` leaves out "ferry terminal" and splits off what follows the last comma. The map shows the name; the sheet shows the name, with the platform or stop number on the line above. Checked against 597 stop names from the live API. The list for choosing a stop and the alert keep the full names.
+- **Known limit:** a few long street names, such as "Fig Tree Pocket Rd at Thiesfield Street", are still cut off on a phone.
 
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).

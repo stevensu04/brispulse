@@ -1125,6 +1125,10 @@ button.list-item {
   font-size: 0.85rem;
   text-transform: none;
 }
+.ride-next-detail {
+  font-size: 0.8rem;
+  text-transform: none;
+}
 .ride-next {
   display: flex;
   align-items: flex-end;
@@ -1495,7 +1499,13 @@ button.list-item {
     align-items: center;
   }
   .ride-next > div {
+    flex: 1;
     min-width: 0;
+  }
+  .ride-next .ride-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .ride-next-name {
     display: block;

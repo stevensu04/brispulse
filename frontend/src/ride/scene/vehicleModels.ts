@@ -75,6 +75,9 @@ const NAVY = rgb(0x1d3b63);
 const BLUE = rgb(0x2b6cb0);
 const GLASS = rgb(0x26313d);
 const GREY = rgb(0xb8bec4);
+const PALE = rgb(0xdfe4e8);
+const RED = rgb(0xd23b34);
+const LAMP = rgb(0xfff3c4);
 
 /**
  * A CityCat in low poly: twin hulls, a deck, a two-tone cabin with a window band and a
@@ -142,17 +145,38 @@ export function buildCityCat(): BufferGeometry {
   return b.build();
 }
 
-/** A 12.5 m rigid bus in low poly, for the bus rides that share the same code. */
+/** A rectangle in plan, for the bus's blocks. */
+const rect = (x0: number, x1: number, z0: number, z1: number): Outline => [
+  [x0, z0],
+  [x1, z0],
+  [x1, z1],
+  [x0, z1],
+];
+
+/**
+ * A 12.5 m rigid bus in low poly. The camera follows from behind and above, so the roof and
+ * the back carry the detail: dark glass at the front of the roof shows which way it faces.
+ */
 export function buildBus(): BufferGeometry {
   const b = new Builder();
-  const body: Outline = [
-    [-1.25, 6.25],
-    [1.25, 6.25],
-    [1.25, -6.25],
-    [-1.25, -6.25],
-  ];
-  b.prism(body, 0.3, 1.2, BLUE);
-  b.prism(body, 1.2, 2.5, GLASS);
-  b.prism(body, 2.5, 3.1, WHITE, 0.03);
+  const side = 1.25;
+  const end = 6.25;
+  for (const z of [-3.7, 3.4]) b.prism(rect(-1.3, 1.3, z - 0.5, z + 0.5), 0, 1, GLASS); // wheels
+  b.prism(rect(-side, side, -end, end), 0.3, 1.3, BLUE);
+  // The windows, with white posts between them and a white back.
+  b.prism(rect(-1.22, 1.22, -6.2, 6.2), 1.3, 2.4, GLASS);
+  for (const z of [-3, -0.4, 2.2]) b.prism(rect(-side, side, z - 0.12, z + 0.12), 1.3, 2.4, WHITE);
+  b.prism(rect(-side, side, 5.2, end), 1.3, 2.4, WHITE);
+  b.prism(rect(-side, side, -end, end), 2.4, 2.95, WHITE, 0.03);
+  // On the back a window and the tail lights, on the front the headlights.
+  b.prism(rect(-0.95, 0.95, 6.2, 6.31), 1.5, 2.3, GLASS);
+  for (const x of [-0.92, 0.92]) {
+    b.prism(rect(x - 0.24, x + 0.24, 6.2, 6.33), 0.75, 1.15, RED);
+    b.prism(rect(x - 0.24, x + 0.24, -6.33, -6.2), 0.75, 1.1, LAMP);
+  }
+  // On the roof the glass at the front, a hatch and the air conditioner.
+  b.prism(rect(-1.12, 1.12, -6.05, -4.5), 2.95, 2.99, GLASS);
+  b.prism(rect(-0.4, 0.4, -1.6, -0.8), 2.95, 3.05, PALE);
+  b.prism(rect(-1.05, 1.05, 1.9, 4.6), 2.95, 3.25, PALE, 0.08);
   return b.build();
 }

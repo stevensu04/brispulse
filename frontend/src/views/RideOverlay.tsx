@@ -24,7 +24,7 @@ import {
 import { type ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import type { DataState } from "../ride/estimator";
 import type { GuideCard } from "../ride/landmarks";
-import { delayText, distanceText, type OverlayState, stopKey, type TrackView } from "../ride/overlay";
+import { delayText, distanceText, type OverlayState, stopKey, stopNameParts, type TrackView } from "../ride/overlay";
 import type { StopRef } from "../ride/tripProgress";
 import { formatClock, formatDuration } from "../lib/format";
 
@@ -170,6 +170,7 @@ export function RideOverlay({
     return () => observer.disconnect();
   }, [onSheetHeight]);
   const remaining = overlay.stopsRemaining;
+  const next = overlay.nextStop?.name ? stopNameParts(overlay.nextStop.name) : null;
   return (
     <>
       {overlay.banner ? (
@@ -190,8 +191,9 @@ export function RideOverlay({
             <span className="ride-label">
               Next stop
               {overlay.nextStopM !== null ? <span className="ride-next-distance"> · {distanceText(overlay.nextStopM)}</span> : null}
+              {next?.detail ? <span className="ride-next-detail"> · {next.detail}</span> : null}
             </span>
-            <strong className="ride-next-name">{overlay.nextStop?.name ?? (remaining === 0 ? "Arrived" : "–")}</strong>
+            <strong className="ride-next-name">{next?.name ?? (remaining === 0 ? "Arrived" : "–")}</strong>
           </div>
           {remaining !== null ? (
             <span className="ride-remaining">
@@ -215,7 +217,7 @@ export function RideOverlay({
           <div className="ride-eta">
             <div className="ride-eta-head">
               <span className="ride-label">
-                {destination && eta.stopName ? `Arrives at ${eta.stopName}` : "Arrives"}
+                {destination && eta.stopName ? `Arrives at ${stopNameParts(eta.stopName).name}` : "Arrives"}
                 {/* Folded on a phone, the track bar's early / late text moves up here. */}
                 {delay ? (
                   <span
