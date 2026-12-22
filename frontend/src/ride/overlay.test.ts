@@ -6,6 +6,7 @@ import { Estimator } from "./estimator";
 import {
   BANNER_MS,
   delayText,
+  distanceText,
   ETA_SCALE_S,
   etaView,
   OverlayModel,
@@ -13,6 +14,7 @@ import {
   rangeText,
   sameOverlay,
   stopKey,
+  stopMarks,
   TRACK_VEHICLE_AT,
   TRACK_WINDOW_M,
   trackView,
@@ -109,6 +111,10 @@ describe("overlay wording", () => {
     expect(delayText(null)).toBeNull();
   });
 
+  it("reads the distance to the next stop in metres, then in kilometres", () => {
+    expect([0, 50, 950, 1000, 2650].map(distanceText)).toEqual(["under 50 m", "50 m", "950 m", "1.0 km", "2.6 km"]);
+  });
+
   it("keys a stop by its sequence, or by its ID without one", () => {
     expect(stopKey({ seq: 7, stopId: "x", name: null })).toBe("seq:7");
     expect(stopKey({ seq: null, stopId: "x", name: null })).toBe("id:x");
@@ -147,7 +153,55 @@ function ride(
   return out;
 }
 
+describe("the stops on the map", () => {
+  const placed = [1, 2, 3, 4].map((seq) => ({ seq, s: seq * 500, name: `Stop ${seq}` }));
+  const kinds = (seq: number | null, stopsRemaining: number | null) =>
+    stopMarks(placed, { nextStop: seq === null ? null : { seq, stopId: "x", name: null }, stopsRemaining }).map((m) => m.kind);
+
+  it("marks every stop, and which one is next", () => {
+    expect(kinds(3, 2)).toEqual(["passed", "passed", "next", "ahead"]);
+    expect(stopMarks(placed, { nextStop: null, stopsRemaining: null })[0]).toEqual({ s: 500, name: "Stop 1", kind: "ahead" });
+  });
+
+  it("marks them all as passed at the end, and none while the next stop is unknown", () => {
+    expect(kinds(null, 0)).toEqual(["passed", "passed", "passed", "passed"]);
+    expect(kinds(null, null)).toEqual(["ahead", "ahead", "ahead", "ahead"]);
+  });
+});
+
 describe("the overlay on a replayed ride", () => {
+  it("counts the distance down to each stop, then starts again for the one after", () => {
+    const frames = ride("citycat-1.json", { from: 10 * 60, to: 40 * 60 }).filter((f) => f.overlay.state === "live");
+    let stopsReached = 0;
+    for (let k = 1; k < frames.length; k++) {
+      const [before, now] = [frames[k - 1]!.overlay, frames[k]!.overlay];
+      expect(now.nextStopM! % 50).toBe(0);
+      if (now.nextStop!.seq === before.nextStop!.seq) expect(now.nextStopM!).toBeLessThanOrEqual(before.nextStopM!);
+      else {
+        stopsReached += 1;
+        expect(before.nextStopM!).toBeLessThanOrEqual(100);
+      }
+    }
+    expect(stopsReached).toBeGreaterThan(2);
+  });
+
+  it("gives no distance once the position is Stale", () => {
+    const rec = loadReplay("citycat-1.json");
+    const est = new Estimator(shapeOf(rec), "ferry");
+    const model = new OverlayModel(est);
+    const first = recordingSnapshots(rec)[0]!;
+    est.ingest(first);
+    model.ingest(first);
+    const at = (t: number) => {
+      const estimate = est.at(t);
+      return model.update(first, estimate, estimate.s, [], t, 0);
+    };
+    expect(at(first.receivedAt + 5).nextStopM).not.toBeNull();
+    const later = at(first.receivedAt + 3600);
+    expect(later.state).toBe("stale");
+    expect(later.nextStopM).toBeNull();
+  });
+
   it("citycat-2's real 265 s gap: LIVE turns ESTIMATED, the next stop stays and the ETA range widens", () => {
     // The gap starts 43.6 min into the recording (17:19:37).
     const frames = ride("citycat-2.json", { from: 40 * 60, to: 50 * 60 });

@@ -466,7 +466,27 @@ The owner asked for colours like Apple Maps or Google Maps, saw three light pale
 - **Checked in Chrome** at 390 × 844 on citycat-1: everything blocked, a style that never answers, tiles failing, the index failing, and everything but the style failing. All five show the route line and the marker. With nothing blocked the ride is still in 3D.
 - **Tests:** four new ones in `rideScene.test.ts` run the real MapLibre with WebGL, the workers and the network faked. Three of them fail on the old code; the fourth covers lost tiles, which already worked.
 
+## Ride view: stops, buildings and dark theme (2026-12-22)
+The owner chose from pictures of the real scene (now, warm buildings, warm buildings with a stronger route, dark), then asked for the stops to be marked as TransLink's app does.
+
+| | Before | Light | Dark |
+| --- | --- | --- | --- |
+| Buildings, low / 60 m / 150 m | `#D4D7D9` / `#E6E8E9` / `#F6F7F7` | `#F0EBE0` / `#F5F1E8` / `#FAF8F2` | `#3D4752` / `#4A5663` / `#5A6877` |
+| Shading of the walls (MapLibre light intensity) | 0.35 | 0.18 | 0.3 |
+| Route line at zoom 17 | `#0F766E` at 45 %, 6 px | `#0F766E`, 9 px, white edge | `#2FBFA5`, 9 px, dark edge |
+| Stops | none | white dot, route-coloured ring | dark dot, route-coloured ring |
+| Cards | white in both themes | white | `#1B1B1B`, off-white text |
+
+- **Stops:** passed ones are small, the next one is large and named without its platform. They are drawn where the route passes them, over the buildings (most busway stations have a roof) and under the vehicle. A ride opened midway shows only the stops TransLink still lists, and the last one passed.
+- **Distance to the next stop:** along the route from the vehicle as drawn, rounded to 50 m. It is hidden while the state is STALE.
+- **Theme change during a ride:** one three.js layer lasts the whole ride, so the vehicle and the landmarks stay. If the other theme's style cannot be fetched, the map stays as it was in 3D. OpenFreeMap's dark style has labels between its roads, so the ride's layers go under the labels on top, not under the first label.
+- **Checked in Chrome** at 1280 × 800 and 390 × 844 in both themes: a bus on the M1 busway (a made-up ride on the real route shape, since no bus is recorded), both CityCat recordings, ESTIMATED in the real signal gap, nine quick theme changes, a lost and restored WebGL context, OpenFreeMap blocked, and the Replay page with the system in dark mode. Images: `docs/screenshots/ride-dark-and-stops/`.
+- **Tests:** 247 frontend tests (235 before): stop marks, distance, theme changes on the real MapLibre, and contrast of the Ride view's colours in both themes.
+- **Not checked:** a live ride, and the frame rate on the iPhone 13 Pro.
+- **Known limits:** a vehicle behind or under a building is still hidden, as before. A bus is drawn at its true size, so it is small on a computer screen.
+
 ## Open owner actions
+- **Ride view, stops and dark theme:** after the merge, open a live bus ride on the iPhone 13 Pro in both themes, and check that the frame rate stays near 60 fps (`?hud=1`).
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
 - **Story Bridge (Blender model):** after the merge, look at it once on the iPhone 13 Pro (`replay.html?trip=citycat-1&from=33.6&hud=1`): the frame rate should stay near 60 fps with 2 draws and 4,484 triangles. The editable file is `blender-refs/story-bridge.blend`, outside this repository.
 - **Ride mode M6, what is left of "Done when"** (design plan §6), after both merges and a Pages deploy:

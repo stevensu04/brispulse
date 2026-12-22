@@ -779,7 +779,18 @@ button.list-item {
   border-bottom: 0;
 }
 .ride-layout .map-canvas {
-  background: #fbfaf4; /* the map's land colour (basemap.ts), until the tiles arrive */
+  background: var(--ride-land);
+}
+/* MapLibre's own box for the map credits is white. */
+:root[data-theme="dark"] .ride-layout .maplibregl-ctrl-attrib {
+  background: var(--ride-paper);
+  color: var(--ride-ink-2);
+}
+:root[data-theme="dark"] .ride-layout .maplibregl-ctrl-attrib a {
+  color: var(--ride-ink-2);
+}
+:root[data-theme="dark"] .ride-layout .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }
 .ride-back {
   min-height: 44px;
@@ -819,7 +830,7 @@ button.list-item {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--ride-teal);
+  background: var(--ride-band);
   border: 3px solid #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
@@ -830,7 +841,37 @@ button.list-item {
   top: -11px;
   transform: translateX(-50%);
   border: 7px solid transparent;
-  border-bottom: 9px solid var(--ride-teal);
+  border-bottom: 9px solid var(--ride-band);
+}
+
+/* The next stop's name on the map, its point on the stop's dot. */
+.ride-stop-name {
+  padding-bottom: 20px;
+  pointer-events: none;
+}
+.ride-stop-name span {
+  display: block;
+  max-width: 240px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--ride-band);
+  color: var(--ride-on-band);
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+.ride-stop-name::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-bottom-width: 0;
+  border-top-color: var(--ride-band);
 }
 
 /* The 2D marker fades with the data state, as the 3D vehicle does. */
@@ -842,21 +883,56 @@ button.list-item {
 }
 
 /* ---------- ride overlay (M6.4) ----------
- * Fixed daytime colours whatever the app theme, like the scene under it: the overlay
- * is read against a light map, and in a compressed phone video. */
+ * Its own colours, stronger than the app's: it is read against a moving map, and in a
+ * compressed phone video. The dark ones follow the dark map under it. */
 
 .ride-layout {
+  --ride-land: #fbfaf4; /* the map's land colour (basemap.ts), until the tiles arrive */
   --ride-ink: #0b0b0b;
   --ride-ink-2: #45443f;
+  --ride-on-ink: #ffffff; /* text on a block of ink: a card, REPLAY, the chosen speed */
+  --ride-on-ink-2: #d9d8d2;
+  --ride-on-ink-mark: #5eead4;
   --ride-paper: rgba(255, 255, 255, 0.96);
+  --ride-field: #ffffff;
+  --ride-line: rgba(11, 11, 11, 0.12);
+  --ride-line-strong: rgba(11, 11, 11, 0.24);
+  --ride-groove: #e6e5e0;
+  --ride-track: #c9c8c1;
+  --ride-tick: #8f8e87;
   --ride-live: #0b7a0b;
   --ride-estimated: #a46100;
   --ride-stale: #5f5e58;
   --ride-late: #c62828;
   --ride-early: #1f63b8;
   --ride-teal: #0f766e;
+  /* The route's colour in this theme: the arrival range, the 2D marker, the next stop's name. */
+  --ride-band: var(--ride-teal);
+  --ride-on-band: #ffffff;
+  --ride-band-estimated: var(--ride-estimated);
+  --ride-band-stale: var(--ride-stale);
 }
-/* The panels stay white in the dark theme, where the focus colour is off-white. */
+:root[data-theme="dark"] .ride-layout {
+  --ride-land: #1c1f22;
+  --ride-ink: #f0efec;
+  --ride-ink-2: #c3c2b7;
+  --ride-on-ink: #0b0b0b;
+  --ride-on-ink-2: #45443f;
+  --ride-on-ink-mark: #0f766e;
+  --ride-paper: rgba(27, 27, 27, 0.96);
+  --ride-field: #222220;
+  --ride-line: rgba(255, 255, 255, 0.12);
+  --ride-line-strong: rgba(255, 255, 255, 0.24);
+  --ride-groove: #3a3a37;
+  --ride-track: #5f5e58;
+  --ride-tick: #98968f;
+  --ride-late: #e66767;
+  --ride-early: #6ba3ee;
+  --ride-band: #2fbfa5;
+  --ride-on-band: #0b0b0b;
+  --ride-band-estimated: #e09a2b;
+  --ride-band-stale: #98968f;
+}
 .ride-layout :focus-visible {
   outline-color: var(--ride-ink);
 }
@@ -865,14 +941,14 @@ button.list-item {
 .ride-layout .ride-back {
   background: var(--ride-paper);
   color: var(--ride-ink);
-  border-color: rgba(11, 11, 11, 0.12);
+  border-color: var(--ride-line);
 }
 .ride-layout .ride-title .secondary {
   color: var(--ride-ink-2);
 }
 .ride-layout .ride-chip {
   background: var(--ride-ink);
-  color: #fff;
+  color: var(--ride-on-ink);
 }
 
 .ride-state {
@@ -927,7 +1003,7 @@ button.list-item {
   padding: 10px 14px;
   border-radius: 14px;
   background: var(--ride-ink);
-  color: #fff;
+  color: var(--ride-on-ink);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
   animation: ride-pop 0.35s ease-out;
 }
@@ -942,11 +1018,11 @@ button.list-item {
 }
 .ride-card span {
   font-size: 0.8rem;
-  color: #d9d8d2;
+  color: var(--ride-on-ink-2);
 }
 .ride-card-arrow {
   flex: none;
-  color: #5eead4;
+  color: var(--ride-on-ink-mark);
 }
 .ride-card[data-position="right"] {
   align-self: flex-end;
@@ -959,6 +1035,10 @@ button.list-item {
 }
 .ride-card[data-position="overhead"] {
   background: var(--ride-teal);
+  color: #fff;
+}
+.ride-card[data-position="overhead"] span {
+  color: #d9d8d2;
 }
 .ride-card[data-position="overhead"] .ride-card-arrow {
   color: #fff;
@@ -1036,6 +1116,11 @@ button.list-item {
   text-transform: uppercase;
   color: var(--ride-ink-2);
 }
+.ride-next-distance {
+  color: var(--ride-ink);
+  font-size: 0.85rem;
+  text-transform: none;
+}
 .ride-next {
   display: flex;
   align-items: flex-end;
@@ -1084,23 +1169,23 @@ button.list-item {
   height: 12px;
   margin-top: 5px;
   border-radius: 6px;
-  background: #e6e5e0;
+  background: var(--ride-groove);
 }
 .ride-eta-band {
   position: absolute;
   top: 0;
   bottom: 0;
   border-radius: 6px;
-  background: var(--ride-teal);
+  background: var(--ride-band);
   transition:
     left 0.25s linear,
     right 0.25s linear;
 }
 .ride-layout[data-state="estimated"] .ride-eta-band {
-  background: var(--ride-estimated);
+  background: var(--ride-band-estimated);
 }
 .ride-layout[data-state="stale"] .ride-eta-band {
-  background: var(--ride-stale);
+  background: var(--ride-band-stale);
 }
 .ride-eta-mid {
   position: absolute;
@@ -1130,7 +1215,7 @@ button.list-item {
   top: 9px;
   height: 4px;
   border-radius: 2px;
-  background: #c9c8c1;
+  background: var(--ride-track);
 }
 .ride-track-tick {
   position: absolute;
@@ -1138,7 +1223,7 @@ button.list-item {
   width: 2px;
   height: 12px;
   margin-left: -1px;
-  background: #8f8e87;
+  background: var(--ride-tick);
   transition: left 0.25s linear;
 }
 .ride-track-vehicle,
@@ -1152,11 +1237,11 @@ button.list-item {
 }
 .ride-track-vehicle {
   background: var(--ride-ink);
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 3px var(--ride-field);
 }
 .ride-track-ghost {
   border: 3px solid var(--ride-ink);
-  background: #fff;
+  background: var(--ride-field);
   transition: left 0.25s linear;
 }
 .ride-track-off {
@@ -1208,9 +1293,9 @@ button.list-item {
   min-width: 0;
   min-height: 36px;
   padding: 4px 8px;
-  border: 1px solid rgba(11, 11, 11, 0.24);
+  border: 1px solid var(--ride-line-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--ride-field);
   color: var(--ride-ink);
   font: inherit;
 }
@@ -1229,7 +1314,7 @@ button.list-item {
 }
 .ride-speed {
   display: inline-flex;
-  border: 1px solid rgba(11, 11, 11, 0.24);
+  border: 1px solid var(--ride-line-strong);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -1238,7 +1323,7 @@ button.list-item {
   min-height: 32px;
   padding: 0 10px;
   border: 0;
-  background: #fff;
+  background: var(--ride-field);
   color: var(--ride-ink);
   font: inherit;
   font-size: 0.85rem;
@@ -1247,7 +1332,7 @@ button.list-item {
 }
 .ride-speed button[aria-pressed="true"] {
   background: var(--ride-ink);
-  color: #fff;
+  color: var(--ride-on-ink);
 }
 
 /* The title panel folds only on a phone (below). */
@@ -1271,9 +1356,9 @@ button.list-item {
   min-height: 28px;
   margin-top: 2px;
   padding: 2px 10px;
-  border: 1px solid rgba(11, 11, 11, 0.24);
+  border: 1px solid var(--ride-line-strong);
   border-radius: 999px;
-  background: #fff;
+  background: var(--ride-field);
   color: var(--ride-ink);
   font: inherit;
   font-size: 0.78rem;

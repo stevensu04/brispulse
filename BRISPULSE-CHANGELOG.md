@@ -4,6 +4,11 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-22
 
+### Ride view: stops on the map, warmer buildings and a dark theme
+- Every stop of the trip is a dot on the route. The next one is larger and has its name above it, and the card at the bottom says how far it is ("Next stop · 450 m").
+- Buildings are a warm off-white near the colour of the ground, with softer shading, instead of grey. The route line is solid and thicker.
+- The Ride view now follows the app's light or dark theme, and changes during a ride without losing the vehicle: map, buildings, route, landmarks and cards. The Replay page stays light.
+
 ### Ride view: the route is drawn when the map is unavailable
 - When OpenFreeMap cannot be reached, the Ride view now shows the route line and the vehicle marker on a plain background, as its note says. Before, the line was missing.
 - It also changes to this 2D view when only OpenFreeMap's tile index fails. Before, it could stay in 3D with no map under the vehicle.

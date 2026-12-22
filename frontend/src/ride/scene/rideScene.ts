@@ -1,19 +1,21 @@
 // The Ride view's scene (design plan §4.2 "Scene"): OpenFreeMap's map with white-box
 // building extrusions, and a three.js custom layer drawing the landmarks and the
-// followed vehicle in local metres (§3.7), in fixed daytime light (M6). It owns the
+// followed vehicle in local metres (§3.7), in the app's light or dark theme. It owns the
 // quality tier: High, or 2D when three.js cannot start, the frames are too slow, or the
 // map tiles fail (§5.4).
 
-import type { Feature } from "geojson";
+import type { Feature, FeatureCollection } from "geojson";
 import {
   type CustomLayerInterface,
   type CustomRenderMethodInput,
   type ExpressionSpecification,
   type FilterSpecification,
   type GeoJSONSource,
+  type LineLayerSpecification,
   Map as MapLibreMap,
   Marker,
   type StyleSpecification,
+  type StyleSwapOptions,
   setWorkerUrl,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -35,7 +37,9 @@ import {
   WebGLRenderTarget,
 } from "three";
 import type { DataState } from "../estimator";
+import type { StopMark } from "../overlay";
 import { BASEMAP, BASEMAP_URL, recolourBasemap } from "../../lib/basemap";
+import type { Theme } from "../../lib/theme";
 import type { LatLon } from "../geo";
 import type { Mode } from "../snapshot";
 import type { CameraGeometry, RigView } from "./cameraRig";
@@ -46,15 +50,52 @@ import { buildBus, buildCityCat } from "./vehicleModels";
 
 setWorkerUrl(workerUrl);
 
-/** Fixed daytime (M6): the light map, whatever the app's theme. */
-const STYLE_URL = BASEMAP_URL.light;
 const START: [number, number] = [153.0275, -27.4725];
 
+interface Look {
+  /** Buildings on the ground, at 60 m and at 150 m: one tint near the land's, lighter with height. */
+  buildings: [string, string, string];
+  /** How much darker a wall turned from the sun is (0 to 1). */
+  shading: number;
+  route: string;
+  /** The middle of a stop's dot; its ring is the route's colour. */
+  stop: string;
+  /** A thin edge that keeps the route apart from the roads it runs along. */
+  routeEdge: string;
+  /** The three.js lights, for the landmarks and the vehicle. */
+  ambient: number;
+  sun: number;
+}
+
 /**
- * The art style board's day palette for buildings: one light grey, brighter with height,
- * so the city reads as a white-box model (§3.4).
+ * The ground is the app's map in the same theme (`basemap.ts`). The buildings stay close
+ * to it, so the route, the vehicle and the landmarks stand out.
  */
-const BUILDING_COLOUR: ExpressionSpecification = ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0], 0, "#d4d7d9", 60, "#e6e8e9", 150, "#f6f7f7"];
+const LOOK: Record<Theme, Look> = {
+  light: {
+    buildings: ["#f0ebe0", "#f5f1e8", "#faf8f2"],
+    shading: 0.18,
+    route: "#0f766e",
+    stop: "#ffffff",
+    routeEdge: "#ffffff",
+    ambient: 1.05,
+    sun: 1.9,
+  },
+  dark: {
+    buildings: ["#3d4752", "#4a5663", "#5a6877"],
+    shading: 0.3,
+    route: "#2fbfa5",
+    stop: "#0c0f12",
+    routeEdge: "#0c0f12",
+    ambient: 0.8,
+    sun: 1.5,
+  },
+};
+
+function buildingColour(theme: Theme): ExpressionSpecification {
+  const [low, mid, high] = LOOK[theme].buildings;
+  return ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0], 0, low, 60, mid, 150, high];
+}
 
 /**
  * The sun, fixed: from the north-north-east and high, as at a Brisbane midday. The map's
@@ -69,13 +110,42 @@ const STYLE_TIMEOUT_MS = 15_000;
 /** This many lost tiles before any tile arrived: the tiles are down. */
 const TILE_FAILURES = 6;
 
-const FALLBACK_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {},
-  layers: [{ id: "background", type: "background", paint: { "background-color": BASEMAP.light.land } }],
-};
+function fallbackStyle(theme: Theme): StyleSpecification {
+  return {
+    version: 8,
+    sources: {},
+    layers: [{ id: "background", type: "background", paint: { "background-color": BASEMAP[theme].land } }],
+  };
+}
+/**
+ * Without its own `transformStyle`, setStyle takes the constructor's, and MapLibre then
+ * waits for the previous style to load before it swaps, which never happens when that
+ * style is the one that failed. The fallback needs no transform, and replaces the old
+ * style whole (no diff).
+ */
+const FALLBACK_SWAP: StyleSwapOptions = { diff: false, transformStyle: undefined };
 
 const ROUTE_SOURCE = "ride-route";
+const STOPS_SOURCE = "ride-stops";
+/**
+ * Radius of a stop's dot (px) at zoom 12 and at zoom 17, without its ring. The dots face
+ * the rider: lying on the ground, a stop far ahead would be a thin line.
+ */
+const STOP_RADIUS = { passed: [1.5, 3.5], ahead: [2.5, 6], next: [4, 9] } as const;
+const STOP_RING = [1.5, 4] as const;
+
+function stopRadius(extra: number): ExpressionSpecification {
+  const at = (i: 0 | 1): ExpressionSpecification => [
+    "match",
+    ["get", "kind"],
+    "passed",
+    STOP_RADIUS.passed[i] + extra,
+    "next",
+    STOP_RADIUS.next[i] + extra,
+    STOP_RADIUS.ahead[i] + extra,
+  ];
+  return ["interpolate", ["linear"], ["zoom"], 12, at(0), 17, at(1)];
+}
 const TRANSLINK_ATTRIBUTION =
   'Contains <a href="https://translink.com.au/about-translink/open-data">Translink data</a> © State of Queensland (CC BY 4.0)';
 
@@ -95,6 +165,10 @@ const MIN_FREE_PX = 140;
 /** Before the overlay is measured: the vehicle sits this far down the map, as in M6.3. */
 const DEFAULT_TOP_SHARE = 0.3;
 
+export interface SceneStop extends Pick<StopMark, "name" | "kind"> {
+  point: LatLon;
+}
+
 export interface VehiclePose {
   point: LocalPoint;
   /** Compass bearing the bow faces, degrees. */
@@ -113,6 +187,7 @@ export interface SceneStats {
 
 export interface RideSceneOptions {
   container: HTMLElement;
+  theme?: Theme;
   /** Start in 2D (development `?tier=2d`). */
   forceTier?: Tier | null;
   onTierChange?: (tier: Tier, reason: TierReason | null) => void;
@@ -134,6 +209,8 @@ class ThreeLayer implements CustomLayerInterface {
   readonly renderingMode = "3d" as const;
 
   readonly scene = new Scene();
+  private readonly ambient = new AmbientLight(0xffffff);
+  private readonly sun = new DirectionalLight(0xffffff);
   private readonly camera = new Camera();
   private readonly localToMerc = new Matrix4().fromArray(localToMercatorMatrix());
   private renderer: WebGLRenderer | null = null;
@@ -145,16 +222,21 @@ class ThreeLayer implements CustomLayerInterface {
   triangles = 0;
 
   constructor(private readonly onFailure: (error: unknown) => void) {
-    this.scene.add(new AmbientLight(0xffffff, 1.05));
-    const sun = new DirectionalLight(0xffffff, 1.9);
     const az = (SUN_AZIMUTH * Math.PI) / 180;
     const el = ((90 - SUN_POLAR) * Math.PI) / 180;
     // Local frame: x east, y up, z south.
-    sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(500);
-    this.scene.add(sun);
+    this.sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(500);
+    this.scene.add(this.ambient, this.sun);
+  }
+
+  setTheme(theme: Theme): void {
+    this.ambient.intensity = LOOK[theme].ambient;
+    this.sun.intensity = LOOK[theme].sun;
   }
 
   onAdd(map: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext): void {
+    // A new map style adds the same layer again: the models are already on the GPU.
+    if (this.renderer) return;
     try {
       this.renderer = new WebGLRenderer({ canvas: map.getCanvas(), context: gl });
       this.renderer.autoClear = false;
@@ -220,6 +302,8 @@ class ThreeLayer implements CustomLayerInterface {
 
 export class RideScene {
   readonly map: MapLibreMap;
+  private theme: Theme;
+  /** One for the whole ride: a new map style keeps it, with the vehicle and the models in it. */
   private three: ThreeLayer | null = null;
   private tierValue: Tier = "high";
   private reason: TierReason | null = null;
@@ -234,18 +318,22 @@ export class RideScene {
   private topInset: number | null = null;
   private models: PlacedModel[] = [];
   private route: LatLon[] | null = null;
+  private stops: SceneStop[] = [];
+  /** The next stop's name, as an element: the plain background has no fonts for map labels. */
+  private nextStop: Marker | null = null;
   private hidden: number[] = [];
   private marker: Marker | null = null;
   private styleTimer: ReturnType<typeof setTimeout> | null = null;
   private tileFailures = 0;
   private tileArrived = false;
   private usingFallbackStyle = false;
-  /** Between a style's "style.load" and the next setStyle: layers can be added. */
+  /** From a style's "style.load" until another one starts to load: layers can be added. */
   private styleReady = false;
   private destroyed = false;
 
   constructor(options: RideSceneOptions) {
     this.onTierChange = options.onTierChange;
+    this.theme = options.theme ?? "light";
     if (options.forceTier === "2d") {
       this.tierValue = "2d";
       this.reason = "forced";
@@ -253,7 +341,7 @@ export class RideScene {
     try {
       this.map = new MapLibreMap({
         container: options.container,
-        style: STYLE_URL,
+        style: BASEMAP_URL[this.theme],
         center: START,
         zoom: 15.5,
         pitch: this.tierValue === "high" ? 60 : 0,
@@ -265,9 +353,12 @@ export class RideScene {
         // road-shield layers are dropped: Brisbane has none, and their filters print a
         // console warning for every road without a number.
         validateStyle: false,
+        // MapLibre uses this for every later style too, so it reads the theme each time.
+        // After a lost WebGL context it gets the style with the ride's own layers in it:
+        // onStyle adds those.
         transformStyle: (_previous, next) => {
-          const style = recolourBasemap(next, "light");
-          return { ...style, layers: style.layers.filter((layer) => !/shield/.test(layer.id)) };
+          const style = recolourBasemap(next, this.theme);
+          return { ...style, layers: style.layers.filter((layer) => !/shield|^ride-/.test(layer.id)) };
         },
         // The camera rig drives the view; a touch must not fight it.
         interactive: false,
@@ -278,6 +369,9 @@ export class RideScene {
     const map = this.map;
     // Development only: the map in the browser console, for inspection.
     if (import.meta.env.DEV) (window as unknown as { __rideMap?: MapLibreMap }).__rideMap = map;
+    map.on("styledataloading", () => {
+      this.styleReady = false;
+    });
     map.on("style.load", () => this.onStyle());
     map.on("sourcedata", (event) => {
       if (event.sourceId === "openmaptiles" && event.tile) this.tileArrived = true;
@@ -291,7 +385,8 @@ export class RideScene {
         // No tile on the event: the index that says where the tiles are failed. MapLibre
         // asks for it once, so no tile will come.
         if (!tile || ++this.tileFailures >= TILE_FAILURES) this.useFallbackStyle();
-      } else if (!sourceId && !map.isStyleLoaded()) {
+      } else if (!sourceId && !this.styleReady) {
+        // With a style in place, one that fails later (a change of theme) leaves it there.
         this.useFallbackStyle();
       }
     });
@@ -304,6 +399,14 @@ export class RideScene {
     return this.tierValue;
   }
 
+  /** The app's theme changed: the ground, the buildings, the route and the light follow. */
+  setTheme(theme: Theme): void {
+    if (this.destroyed || theme === this.theme) return;
+    this.theme = theme;
+    if (this.usingFallbackStyle) this.map.setStyle(fallbackStyle(theme), FALLBACK_SWAP);
+    else this.map.setStyle(BASEMAP_URL[theme]);
+  }
+
   /** Drops to 2D for the rest of the ride (never back up, §5.4). */
   dropTo2d(reason: TierReason): void {
     if (this.destroyed || (this.tierValue === "2d" && reason !== "tiles")) return;
@@ -311,6 +414,7 @@ export class RideScene {
     this.tierValue = "2d";
     this.reason = this.reason === "tiles" ? "tiles" : reason;
     if (this.map.getLayer("ride-three")) this.map.removeLayer("ride-three");
+    this.three?.onRemove(); // if a style was still loading, the map did not have the layer
     if (this.map.getLayer("ride-buildings")) this.map.removeLayer("ride-buildings");
     this.three = null;
     this.vehicle = null;
@@ -323,6 +427,25 @@ export class RideScene {
   setRoute(points: LatLon[] | null): void {
     this.route = points;
     this.drawRoute();
+  }
+
+  /** The trip's stops, marked on the route; the next one is larger and named. */
+  setStops(stops: SceneStop[]): void {
+    this.stops = stops;
+    this.drawStops();
+    this.nextStop?.remove();
+    this.nextStop = null;
+    const next = stops.find((stop) => stop.kind === "next");
+    if (!next?.name || this.destroyed) return;
+    const element = document.createElement("div");
+    element.className = "ride-stop-name";
+    // The sheet under the map says the same.
+    element.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    // "South Bank station, platform 1": the sheet gives the platform.
+    name.textContent = next.name.split(",")[0] ?? next.name;
+    element.append(name);
+    this.nextStop = new Marker({ element, anchor: "bottom" }).setLngLat([next.point.lon, next.point.lat]).addTo(this.map);
   }
 
   setModels(models: PlacedModel[], hideFootprints: number[]): void {
@@ -486,18 +609,20 @@ export class RideScene {
     this.destroyed = true;
     if (this.styleTimer) clearTimeout(this.styleTimer);
     this.marker?.remove();
+    this.nextStop?.remove();
     this.map.remove();
   }
 
-  /** Every style load (the first, or the fallback) drops custom layers: add them again. */
+  /** Every style load (the first, a change of theme, or the fallback): add the ride's layers. */
   private onStyle(): void {
     if (this.styleTimer) clearTimeout(this.styleTimer);
     const map = this.map;
     this.styleReady = true;
     this.drawRoute();
     if (this.tierValue === "high" && !this.usingFallbackStyle) {
-      map.setLight({ anchor: "map", position: [1.15, SUN_AZIMUTH, SUN_POLAR], color: "#ffffff", intensity: 0.35 });
-      const firstSymbol = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+      const look = LOOK[this.theme];
+      map.setLight({ anchor: "map", position: [1.15, SUN_AZIMUTH, SUN_POLAR], color: "#ffffff", intensity: look.shading });
+      const labels = this.firstLabel();
       map.addLayer(
         {
           id: "ride-buildings",
@@ -507,26 +632,43 @@ export class RideScene {
           minzoom: 14,
           filter: this.buildingFilter(),
           paint: {
-            "fill-extrusion-color": BUILDING_COLOUR,
+            "fill-extrusion-color": buildingColour(this.theme),
             "fill-extrusion-height": ["coalesce", ["get", "render_height"], 0],
             "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
             "fill-extrusion-opacity": 1,
           },
         },
-        firstSymbol,
+        labels,
       );
-      const three = new ThreeLayer((error) => {
-        console.error("3D layer failed; continuing in 2D:", error);
-        // Leave MapLibre's render pass before changing its layers.
-        setTimeout(() => this.dropTo2d("three"), 0);
-      });
-      this.three = three;
-      map.addLayer(three, firstSymbol);
-      for (const model of this.models) three.add(model.id, model.object);
-      this.ensureVehicle();
+      if (!this.three) {
+        this.three = new ThreeLayer((error) => {
+          console.error("3D layer failed; continuing in 2D:", error);
+          // Leave MapLibre's render pass before changing its layers.
+          setTimeout(() => this.dropTo2d("three"), 0);
+        });
+        for (const model of this.models) this.three.add(model.id, model.object);
+        this.ensureVehicle();
+      }
+      this.three.setTheme(this.theme);
+      // MapLibre keeps a custom layer when it can turn the old style into the new one.
+      if (map.getLayer("ride-three")) map.moveLayer("ride-three", labels);
+      else map.addLayer(this.three, labels);
+      this.drawStops();
     } else {
+      this.drawStops();
       this.ensureMarker();
     }
+  }
+
+  /**
+   * The first of the labels on top of the map: the ride's layers go under them, over all
+   * the rest. The dark style also has labels between its roads, which do not count.
+   */
+  private firstLabel(): string | undefined {
+    const layers = this.map.getStyle().layers.filter((layer) => !layer.id.startsWith("ride-"));
+    let first = layers.length;
+    while (layers[first - 1]?.type === "symbol") first -= 1;
+    return layers[first]?.id;
   }
 
   private buildingFilter(): FilterSpecification {
@@ -543,21 +685,55 @@ export class RideScene {
       geometry: { type: "LineString", coordinates: (this.route ?? []).map((p) => [p.lon, p.lat]) },
     };
     const source = map.getSource(ROUTE_SOURCE) as GeoJSONSource | undefined;
-    if (source) {
-      source.setData(data);
-      return;
-    }
-    map.addSource(ROUTE_SOURCE, { type: "geojson", data });
-    const firstSymbol = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+    if (source) source.setData(data);
+    else map.addSource(ROUTE_SOURCE, { type: "geojson", data });
+    if (map.getLayer("ride-route")) return;
+    // A live ride's route can arrive after the buildings: it still goes under them.
+    const before = map.getLayer("ride-buildings") ? "ride-buildings" : this.firstLabel();
+    const { route, routeEdge } = LOOK[this.theme];
+    const line = (id: string, colour: string, thin: number, thick: number): LineLayerSpecification => ({
+      id,
+      type: "line",
+      source: ROUTE_SOURCE,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": colour, "line-width": ["interpolate", ["linear"], ["zoom"], 12, thin, 17, thick] },
+    });
+    map.addLayer(line("ride-route-edge", routeEdge, 5, 14), before);
+    map.addLayer(line("ride-route", route, 3, 9), before);
+  }
+
+  /** The stops' dots: over the buildings, since most stations have a roof, and under the vehicle. */
+  private drawStops(): void {
+    const map = this.map;
+    if (!this.styleReady) return;
+    const data: FeatureCollection = {
+      type: "FeatureCollection",
+      features: this.stops.map(({ point, kind }) => ({
+        type: "Feature",
+        properties: { kind },
+        geometry: { type: "Point", coordinates: [point.lon, point.lat] },
+      })),
+    };
+    const source = map.getSource(STOPS_SOURCE) as GeoJSONSource | undefined;
+    if (source) source.setData(data);
+    else map.addSource(STOPS_SOURCE, { type: "geojson", data });
+    if (map.getLayer("ride-stops")) return;
+    const before = map.getLayer("ride-three") ? "ride-three" : this.firstLabel();
+    const { route, routeEdge, stop } = LOOK[this.theme];
+    const [thin, thick] = STOP_RING;
+    const ring: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 12, thin, 17, thick];
+    map.addLayer(
+      { id: "ride-stops-edge", type: "circle", source: STOPS_SOURCE, paint: { "circle-color": routeEdge, "circle-pitch-scale": "viewport", "circle-radius": stopRadius(6) } },
+      before,
+    );
     map.addLayer(
       {
-        id: "ride-route",
-        type: "line",
-        source: ROUTE_SOURCE,
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#0f766e", "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 17, 6] },
+        id: "ride-stops",
+        type: "circle",
+        source: STOPS_SOURCE,
+        paint: { "circle-color": stop, "circle-pitch-scale": "viewport", "circle-radius": stopRadius(0), "circle-stroke-color": route, "circle-stroke-width": ring },
       },
-      firstSymbol,
+      before,
     );
   }
 
@@ -567,10 +743,7 @@ export class RideScene {
     this.usingFallbackStyle = true;
     this.dropTo2d("tiles");
     this.styleReady = false;
-    // Without its own `transformStyle`, setStyle takes the constructor's, and MapLibre then
-    // waits for the previous style to load before it swaps: here that never happens. The
-    // fallback needs no transform, and replaces the old style whole (no diff).
-    this.map.setStyle(FALLBACK_STYLE, { diff: false, transformStyle: undefined });
+    this.map.setStyle(fallbackStyle(this.theme), FALLBACK_SWAP);
   }
 
   /** The 2D vehicle: a marker pointing along the route. */

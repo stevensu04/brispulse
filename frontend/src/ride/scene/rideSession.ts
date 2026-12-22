@@ -4,9 +4,10 @@
 // loop never waits on a render.
 
 import { type Estimate, Estimator } from "../estimator";
+import type { Theme } from "../../lib/theme";
 import { type LatLon, Polyline } from "../geo";
 import { type GuideCard, HeadsUp, LandmarkGuide, type LandmarkManifest, parseManifest } from "../landmarks";
-import { OverlayModel, type OverlayState, sameOverlay } from "../overlay";
+import { OverlayModel, type OverlayState, sameOverlay, stopMarks } from "../overlay";
 import { type ShapeCheck, type ShapePack, resolveShape } from "../shapes";
 import type { Mode, TripSnapshot } from "../snapshot";
 import { ReplayTripSource, type ReplaySpeed } from "../replaySource";
@@ -60,6 +61,7 @@ export interface RideSessionOptions {
   replayLabel?: string | null;
   /** Known up front for a replay; a live ride learns it from the first snapshot. */
   mode?: Mode;
+  theme?: Theme;
   forceTier?: Tier | null;
 }
 
@@ -93,6 +95,8 @@ export class RideSession {
   private shownCards: GuideCard[] = [];
   private readonly headsUp = new HeadsUp();
   private lastOverlayAt = -Infinity;
+  /** What the map's stops were last drawn from, to draw them again only when it changes. */
+  private stopsShown = "";
   private releaseScreen: (() => void) | null = null;
   /** Set when the page comes back: the next frame jumps to the estimate instead of gliding. */
   private snapNext = false;
@@ -134,6 +138,7 @@ export class RideSession {
     try {
       this.scene = new RideScene({
         container: this.options.container,
+        theme: this.options.theme,
         forceTier: this.forceTier,
         onTierChange: (tier, reason) => this.setState({ tier, tierReason: reason }),
       });
@@ -186,6 +191,10 @@ export class RideSession {
     if (!(this.source instanceof ReplayTripSource) || this.source.speed === speed) return;
     this.source.setSpeed(speed);
     this.setState({ replaySpeed: speed });
+  }
+
+  setTheme(theme: Theme): void {
+    this.scene?.setTheme(theme);
   }
 
   stop(): void {
@@ -300,6 +309,18 @@ export class RideSession {
     this.scene?.setVehicleState(estimate.state);
     const overlay = this.overlay.update(this.source.latest(), estimate, shownS, this.shownCards, this.source.now(), time);
     if (!sameOverlay(overlay, this.state.overlay)) this.setState({ overlay });
+    this.showStops(overlay);
+  }
+
+  /** Every stop on the route line, where the route passes it rather than at its kerb. */
+  private showStops(overlay: OverlayState): void {
+    const shape = this.shapeLine;
+    if (!shape || !this.estimator) return;
+    const marks = stopMarks(this.estimator.placedStops, overlay);
+    const key = JSON.stringify(marks);
+    if (key === this.stopsShown) return;
+    this.stopsShown = key;
+    this.scene?.setStops(marks.map(({ s, name, kind }) => ({ point: shape.pointAt(s), name, kind })));
   }
 
   /** Without a shape, the vehicle stands at its last reported position, facing its last move. */
