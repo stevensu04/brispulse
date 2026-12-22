@@ -109,6 +109,7 @@ vi.mock("three", async (original) => {
 
 describe("RideScene", () => {
   let RideScene: typeof RideSceneType;
+  let vehicleScale: typeof import("./rideScene").vehicleScale;
   let scene: RideSceneType | null = null;
 
   beforeEach(async () => {
@@ -122,7 +123,7 @@ describe("RideScene", () => {
     });
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    ({ RideScene } = await import("./rideScene"));
+    ({ RideScene, vehicleScale } = await import("./rideScene"));
   });
 
   afterEach(() => {
@@ -260,6 +261,25 @@ describe("RideScene", () => {
       expectRouteIn2d(ride);
       expect(land(ride)).toBe(BASEMAP.light.land);
     });
+  });
+
+  it("draws a bus larger than life when the camera is far, and less so as it comes nearer", async () => {
+    renderers.fake = true;
+    const { scene: ride } = start(online);
+    ride.setVehicleMode("bus");
+    await vi.waitFor(() => expect(ride.map.getLayer("ride-three")).toBeDefined());
+    const mesh = () => (ride as unknown as { vehicle: { scale: { x: number; y: number; z: number } } }).vehicle;
+    const scaleAt = (zoom: number) => {
+      const point = { x: 0, z: 0 };
+      ride.update({ centre: point, bearing: 0, pitch: 60, zoom }, { point, heading: 90 });
+      const { x, y, z } = mesh().scale;
+      expect([y, z]).toEqual([x, x]);
+      return x;
+    };
+    expect(scaleAt(17)).toBeCloseTo(3.8, 1);
+    expect(scaleAt(17.5)).toBeCloseTo(2.7, 1);
+    // Never smaller than its true size.
+    expect(vehicleScale(25, 19, -27.47)).toBe(1);
   });
 
   it("names the next stop on the map, without its platform", () => {

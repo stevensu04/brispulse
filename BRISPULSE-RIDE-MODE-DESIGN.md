@@ -195,7 +195,7 @@ The backend gains one small change: it keeps each trip's `shape_id`, which live-
   - GDA2020 (EPSG:7856 or EPSG:7844) is treated as equal to WGS84. In 2026 the two differ by about 0.4 m [A: about 7 cm a year of plate motion since 2020], which does not show in a low-poly city.
   - **GDA94 inputs** (EPSG:28356 or EPSG:4283) are about 2 m off and **must be transformed with the published GDA94→GDA2020 grid**. The pipeline refuses a GDA94 input unless it has been transformed.
 - **three.js works in local metres around one origin**: (153.0275, −27.4725), the centre of the MVP zone. Large coordinates in 32-bit floats make models shake, so each model's matrix is built relative to that origin.
-- Web mercator stretches distances by about 1.13 at Brisbane's latitude. MapLibre's conversion from metres to mercator units handles this; models must never be scaled by hand.
+- Web mercator stretches distances by about 1.13 at Brisbane's latitude. MapLibre's conversion from metres to mercator units handles this; models must never be scaled by hand. The one exception is the followed vehicle, which is drawn at least 90 px long so that it can be found on a phone (owner's choice, 2026-12-22).
 
 ### 3.8 Refresh cadence
 | What | When | How |
