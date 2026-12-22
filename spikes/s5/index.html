@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S5 footprint filter</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.18.0/dist/maplibre-gl.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #e9e9e6; font: 13px/1.4 system-ui, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  #panel {
+    position: absolute; top: 8px; left: 8px; z-index: 1; max-width: 340px;
+    background: rgba(255,255,255,.92); border-radius: 6px; padding: 8px 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  }
+  #panel h1 { font-size: 14px; margin: 0 0 4px; }
+  #panel code { font-size: 12px; word-break: break-all; }
+  #panel button { margin: 4px 4px 0 0; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>S5: hide landmark footprints by ID</h1>
+  <div>View: <b id="view"></b> · filter <b id="state"></b></div>
+  <div>Hidden IDs: <code id="ids"></code></div>
+  <div id="picked">Click a building to see its feature ID.</div>
+  <button id="toggle">Toggle filter</button>
+  <button id="wheel">Wheel</button>
+  <button id="bridge">Story Bridge</button>
+</div>
+<script type="module">
+import * as maplibregl from"https://cdn.jsdelivr.net/npm/maplibre-gl@6.18.0/dist/maplibre-gl.mjs";
+
+// The lists are what the landmark manifest's "footprints to hide" would hold.
+// Only single-building features can be listed: an ID ending in 2 is one OSM
+// way (ID / 10). IDs ending in 0 are merged features holding many unrelated
+// buildings, so hiding one removes all of them (see REPORT.md).
+const HIDE = {
+  wheel: [5895336052],   // OSM way 589533605, "The Wheel of Brisbane Ticket Office"
+  bridge: [],            // every footprint touching the deck is in a merged feature
+};
+
+const VIEWS = {
+  wheel:  { center: [153.02090, -27.47532], zoom: 18.6, pitch: 55, bearing: -20 },
+  bridge: { center: [153.0358, -27.4660], zoom: 16.2, pitch: 55, bearing: 20 },
+};
+
+const params = new URLSearchParams(location.search);
+let view = params.get("view") in VIEWS ? params.get("view") : "wheel";
+let filterOn = params.get("filter") !== "off";
+const extraIds = (params.get("hide") || "").split(",").filter(Boolean).map(Number);
+const markIds = (params.get("mark") || "").split(",").filter(Boolean).map(Number);
+const hiddenIds = () => [...HIDE.wheel, ...HIDE.bridge, ...extraIds];
+for (const [k, v] of ["zoom", "pitch", "bearing"].map((k) => [k, params.get(k)])) {
+  if (v !== null) VIEWS[view][k] = Number(v);
+}
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/positron",
+  ...VIEWS[view],
+  canvasContextAttributes: { preserveDrawingBuffer: true },
+});
+window.map = map; // for inspection from the console
+
+function buildingFilter() {
+  const base = ["!=", ["get", "hide_3d"], true];
+  if (!filterOn) return base;
+  return ["all", base, ["!", ["in", ["id"], ["literal", hiddenIds()]]]];
+}
+
+function refreshPanel() {
+  document.getElementById("view").textContent = view;
+  document.getElementById("state").textContent = filterOn ? "ON" : "OFF";
+  document.getElementById("ids").textContent = hiddenIds().join(", ") || "(none)";
+}
+
+map.on("load", () => {
+  map.addLayer({
+    id: "s5-buildings-3d",
+    type: "fill-extrusion",
+    source: "openmaptiles",
+    "source-layer": "building",
+    minzoom: 13,
+    filter: buildingFilter(),
+    paint: {
+      // Features listed for hiding are drawn orange while the filter is off,
+      // so before/after screenshots can be compared; ?mark= IDs are violet.
+      "fill-extrusion-color": [
+        "case",
+        ["in", ["id"], ["literal", hiddenIds()]], "#e8590c",
+        ["in", ["id"], ["literal", markIds]], "#7048e8",
+        ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0],
+          0, "#d8d8d4", 60, "#f4f4f1", 200, "#ffffff"],
+      ],
+      "fill-extrusion-height": ["coalesce", ["get", "render_height"], 0],
+      "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+      "fill-extrusion-opacity": 0.95,
+    },
+  });
+  // The positron style's flat building fill would still draw the footprint
+  // on the ground, so it gets the same ID filter.
+  for (const layer of map.getStyle().layers) {
+    if (layer["source-layer"] === "building" && layer.id !== "s5-buildings-3d") {
+      map.setFilter(layer.id, filterOn
+        ? ["all", ...(layer.filter ? [layer.filter] : []), ["!", ["in", ["id"], ["literal", hiddenIds()]]]]
+        : (layer.filter ?? null));
+      window.__s5FlatLayer = window.__s5FlatLayer || { id: layer.id, filter: layer.filter ?? null };
+    }
+  }
+  refreshPanel();
+});
+
+function applyFilter() {
+  map.setFilter("s5-buildings-3d", buildingFilter());
+  const flat = window.__s5FlatLayer;
+  if (flat) {
+    map.setFilter(flat.id, filterOn
+      ? ["all", ...(flat.filter ? [flat.filter] : []), ["!", ["in", ["id"], ["literal", hiddenIds()]]]]
+      : flat.filter);
+  }
+  refreshPanel();
+}
+
+document.getElementById("toggle").onclick = () => { filterOn = !filterOn; applyFilter(); };
+for (const v of Object.keys(VIEWS)) {
+  document.getElementById(v).onclick = () => { view = v; map.jumpTo(VIEWS[v]); refreshPanel(); };
+}
+
+map.on("click", (e) => {
+  const f = map.queryRenderedFeatures(e.point, { layers: ["s5-buildings-3d"] })[0];
+  const out = document.getElementById("picked");
+  if (!f) { out.textContent = "No building here."; return; }
+  const osm = Math.floor(f.id / 10), kind = { 1: "node", 2: "way", 3: "relation" }[f.id % 10] || "?";
+  out.innerHTML = `Feature <code>${f.id}</code> → OSM ${kind} <code>${osm}</code>, ` +
+    `height ${f.properties.render_height ?? "?"} m (min ${f.properties.render_min_height ?? 0})`;
+});
+
+// Story Bridge deck outline: OSM ways 502370129 (south approach) and
+// 507264554 (main span), both man_made=bridge, read 2026-11-29.
+const STORY_BRIDGE = [
+  [[153.0359346,-27.4657012],[153.0359511,-27.4661981],[153.0359763,-27.4671726],[153.0360007,-27.4680525],
+   [153.0360228,-27.468673],[153.0360385,-27.4690939],[153.0360306,-27.4694858],[153.0360061,-27.4698323],
+   [153.0359227,-27.4703529],[153.0358896,-27.4706428],[153.035598,-27.4706037],[153.0356471,-27.4702993],
+   [153.0357259,-27.4698264],[153.0357688,-27.4690747],[153.0357539,-27.4685369],[153.0357138,-27.4673088],
+   [153.0356793,-27.4657709],[153.0356603,-27.4657069],[153.0359346,-27.4657012]],
+  [[153.0356603,-27.4657069],[153.0355563,-27.4617111],[153.0358297,-27.4617055],[153.0359346,-27.4657012],
+   [153.0356603,-27.4657069]],
+];
+const WHEEL = [153.0208953, -27.4753229]; // OSM node 2512789117, attraction=big_wheel
+
+// Lists the rendered buildings whose footprint lies within `buffer` metres of
+// a shape (a point, or a list of rings). Every polygon part of a feature is
+// reported, because one feature can hold many unrelated buildings (see
+// REPORT.md). It reads only what normal viewing already rendered
+// (queryRenderedFeatures), so it fetches nothing.
+function footprintsTouching(shape, buffer) {
+  const lat0 = Array.isArray(shape[0]) ? shape[0][0][1] : shape[1];
+  const kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110574;
+  const xy = ([x, y]) => [x * kx, y * ky];
+  const rings = (Array.isArray(shape[0]) ? shape : [[shape]]).map((r) => r.map(xy));
+  const inside = ([px, py], ring) => {
+    let c = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [x1, y1] = ring[i], [x2, y2] = ring[j];
+      if ((y1 > py) !== (y2 > py) && px < (x2 - x1) * (py - y1) / (y2 - y1) + x1) c = !c;
+    }
+    return c;
+  };
+  const segDist = ([px, py], [ax, ay], [bx, by]) => {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  };
+  const ringDist = (a, b) => {
+    if (a.some((p) => b.length > 2 && inside(p, b)) || b.some((p) => a.length > 2 && inside(p, a))) return 0;
+    let d = Infinity;
+    for (const p of a) for (let i = 1; i < b.length; i++) d = Math.min(d, segDist(p, b[i - 1], b[i]));
+    for (const p of b) for (let i = 1; i < a.length; i++) d = Math.min(d, segDist(p, a[i - 1], a[i]));
+    if (b.length === 1) for (const p of a) d = Math.min(d, Math.hypot(p[0] - b[0][0], p[1] - b[0][1]));
+    return d;
+  };
+  const out = new Map();
+  for (const f of map.queryRenderedFeatures({ layers: ["s5-buildings-3d"] })) {
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const entry = out.get(f.id) || { id: f.id, ...f.properties, partsInView: 0, touching: new Map() };
+    entry.partsInView += polys.length;
+    for (const poly of polys) {
+      const outer = poly[0].map(xy);
+      const d = Math.min(...rings.map((r) => ringDist(outer, r)));
+      if (d <= buffer) {
+        const c = poly[0].reduce((s, p) => [s[0] + p[0] / poly[0].length, s[1] + p[1] / poly[0].length], [0, 0]);
+        entry.touching.set(c.map((v) => v.toFixed(5)).join(","), Math.round(d));
+      }
+    }
+    out.set(f.id, entry);
+  }
+  return [...out.values()].filter((e) => e.touching.size)
+    .map((e) => ({ ...e, touching: [...e.touching].map(([centroid, d]) => ({ centroid, d })) }));
+}
+window.footprintsTouching = footprintsTouching;
+window.nearWheel = (buffer = 40) => footprintsTouching(WHEEL, buffer);
+window.underStoryBridge = (buffer = 5) => footprintsTouching(STORY_BRIDGE, buffer);
+</script>
+</body>
+</html>
