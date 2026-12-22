@@ -62,9 +62,9 @@ jobs:
         run: uv run python -m brispulse.tools.build_shape_pack --out ../dist-pages/shapes.json
 
       - name: Landmark models and manifest (landmarks/)
-        # The landmark models (.glb: the owner's Blender models, and Story Bridge built by
-        # landmarks/tools/build_story_bridge.mjs) and landmarks/manifest.json, as committed. The
-        # Ride view loads them from here (Ride Mode design §3.5, §4.8).
+        # The landmark models (.glb: the owner's Blender models, and Story Bridge from the
+        # Blender script landmarks/tools/story_bridge.py) and landmarks/manifest.json, as
+        # committed. The Ride view loads them from here (Ride Mode design §3.5, §4.8).
         run: |
           mkdir -p dist-pages/landmarks
           cp landmarks/manifest.json landmarks/*.glb dist-pages/landmarks/

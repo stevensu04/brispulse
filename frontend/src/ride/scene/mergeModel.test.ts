@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Merging a model's meshes into one draw call per material (design plan §3.5), on
-// synthetic models and on the owner's Wheel of Brisbane.
+// synthetic models, on the owner's Wheel of Brisbane and on Story Bridge.
 import { readFileSync } from "node:fs";
 import { Box3, BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -112,11 +112,25 @@ describe("the Wheel's boarding pavilion model", () => {
   });
 });
 
-describe("the Story Bridge model (built in code, M6.4)", () => {
+describe("the Story Bridge model (landmarks/tools/story_bridge.py)", () => {
+  const PANEL = 38.5 * 0.3048; // the trusses are 7 + 24 + 7 panels of 38 ft 6 in
+  const MAIN_PIER = 12 * PANEL; // half of the 281.7 m main span
+  const TRUSS_END = 19 * PANEL; // and the 82.1 m anchor arm
+
   async function load() {
     const bytes = readFileSync(new URL("../../../../landmarks/story-bridge.glb", import.meta.url));
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     return { size: bytes.byteLength, gltf: await new GLTFLoader().parseAsync(buffer, "") };
+  }
+
+  /** Every triangle of the merged model, as its three corners. */
+  async function triangles(): Promise<Vector3[][]> {
+    const { gltf } = await load();
+    const merged = (mergeModel(gltf.scene).object as Mesh).geometry;
+    const pos = (merged.getIndex() ? merged.toNonIndexed() : merged).getAttribute("position");
+    return Array.from({ length: pos.count / 3 }, (_, t) =>
+      [0, 1, 2].map((k) => new Vector3().fromBufferAttribute(pos, t * 3 + k)),
+    );
   }
 
   it("is one draw call within the landmark budget (§3.5: ≤ 15,000 triangles, ≤ 300 KB)", async () => {
@@ -128,25 +142,60 @@ describe("the Story Bridge model (built in code, M6.4)", () => {
     expect((result.object as Mesh).geometry.getAttribute("color")).toBeDefined();
   });
 
-  it("has the bridge's proportions: about 545 m of truss along -Z/+Z, 74 m high, 24 m wide", async () => {
+  it("has the bridge's size: 446 m of truss and 93 m of southern approach, 74 m high, 27 m wide", async () => {
     const { gltf } = await load();
     const b = (mergeModel(gltf.scene).object as Mesh).geometry.boundingBox!;
     expect(b.min.y).toBeCloseTo(0, 3); // the piers stand on the water
-    expect(b.max.y).toBeGreaterThan(70);
-    expect(b.max.y).toBeLessThan(80);
-    expect(b.max.x - b.min.x).toBeLessThan(30);
-    expect(b.max.z - b.min.z).toBeGreaterThan(500);
-    expect(b.max.z - b.min.z).toBeLessThan(600);
+    expect(b.max.y).toBeGreaterThan(73);
+    expect(b.max.y).toBeLessThan(75);
+    // The deck is 27 m wide; the rock under the north end reaches a little further.
+    expect(b.max.x - b.min.x).toBeGreaterThan(27);
+    expect(b.max.x - b.min.x).toBeLessThan(36);
+    expect(-b.min.z).toBeGreaterThan(TRUSS_END); // north, with its abutment
+    expect(-b.min.z).toBeLessThan(TRUSS_END + 20);
+    expect(b.max.z).toBeCloseTo(TRUSS_END + 93, 0); // south
   });
 
-  it("leaves the river channel clear: nothing below the roadway between the river piers", async () => {
-    // The main span is 282 m; each river pier is 14 m long, so the channel is |z| < 134 m.
-    const { gltf } = await load();
-    const geometry = (mergeModel(gltf.scene).object as Mesh).geometry;
-    const pos = geometry.getAttribute("position");
-    let lowest = Infinity;
-    for (let i = 0; i < pos.count; i++) if (Math.abs(pos.getZ(i)) < 134) lowest = Math.min(lowest, pos.getY(i));
-    expect(lowest).toBeGreaterThanOrEqual(30); // a CityCat is under 6 m tall
+  it("has Story Bridge's outline: peaks over the main piers, shallow at mid-span, down to the deck at the ends", async () => {
+    const all = await triangles();
+    /** The highest point of a slice across the bridge at z. */
+    const topAt = (z: number) => {
+      let top = -Infinity;
+      for (const t of all) {
+        for (let i = 0; i < 3; i++) {
+          const [p, q] = [t[i]!, t[(i + 1) % 3]!];
+          if ((p.z - z) * (q.z - z) > 0 || p.z === q.z) continue;
+          top = Math.max(top, p.y + ((z - p.z) / (q.z - p.z)) * (q.y - p.y));
+        }
+      }
+      return top;
+    };
+    const deck = 34.7;
+    for (const side of [-1, 1]) {
+      const peak = topAt(side * MAIN_PIER);
+      expect(peak).toBeGreaterThan(73);
+      // The curve sags: half-way from the pier to mid-span it is well under the straight line.
+      expect(topAt((side * MAIN_PIER) / 2)).toBeLessThan((peak + topAt(0)) / 2 - 5);
+      expect(topAt(side * TRUSS_END) - deck).toBeLessThan(3); // only the parapet is left
+    }
+    expect(topAt(0) - deck).toBeGreaterThan(7);
+    expect(topAt(0) - deck).toBeLessThan(12);
+  });
+
+  it("leaves the river channel clear: nothing below 30 m between the main piers", async () => {
+    // Whole triangles, not corners: a long beam has no corner in the channel it crosses.
+    // Each main pier is under 10 m long at its foot, so the channel is |z| < 134 m.
+    const over = (await triangles()).filter((t) => Math.min(...t.map((c) => c.z)) < 134 && Math.max(...t.map((c) => c.z)) > -134);
+    expect(over.length).toBeGreaterThan(1000);
+    expect(Math.min(...over.flat().map((c) => c.y))).toBeGreaterThanOrEqual(30); // a CityCat is under 6 m tall
+  });
+
+  it("stands on both main piers, 281.7 m apart", async () => {
+    const feet = (await triangles()).flat().filter((c) => c.y < 0.01 && Math.abs(c.z) < TRUSS_END - 10);
+    for (const side of [-1, 1]) {
+      const z = feet.filter((c) => Math.sign(c.z) === side).map((c) => c.z);
+      expect((Math.min(...z) + Math.max(...z)) / 2).toBeCloseTo(side * MAIN_PIER, 1);
+    }
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "format": "brispulse-landmarks/1",
-  "attribution": "Positions © OpenStreetMap contributors, ODbL 1.0. Models by the BrisPulse author.",
+  "attribution": "Positions © OpenStreetMap contributors, ODbL 1.0. Wheel of Brisbane models by the BrisPulse author; Story Bridge modelled by Claude with a Blender script.",
   "landmarks": [
     {
       "id": "wheel-of-brisbane",
@@ -46,7 +46,7 @@
           "file": "story-bridge.glb",
           "anchor": { "lat": -27.4637062, "lon": 153.035745 },
           "elevation": 0,
-          "rotation": 2.15,
+          "rotation": 358.66,
           "scale": 1,
           "hideFootprints": []
         }
