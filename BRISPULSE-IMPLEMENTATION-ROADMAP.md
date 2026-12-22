@@ -266,7 +266,7 @@ The fourth of M6's five pull requests (design plan §6): everything the rider re
 | Ride chunk, gzipped | 169.5 kB | **174.3 kB** | |
 | JavaScript for a Ride visit, gzipped | 555 kB | **560 kB** | ≤ 600 kB: **met** |
 | Landmark data on the first visit | 81 KB | **236 KB** (+155 KB Story Bridge) | ≤ 600 kB for two landmarks: **met** |
-| Triangles drawn by three.js near Story Bridge | — | 2,648 (bridge 2,484, CityCat 164); 4,486 since 2026-12-22 | ≤ 150,000 |
+| Triangles drawn by three.js near Story Bridge | — | 2,648 (bridge 2,484, CityCat 164); 4,484 since 2026-12-22 | ≤ 150,000 |
 | Draw calls added by three.js near Story Bridge | — | 2 | ≤ 40 |
 
 - Tests: frontend **189** (172 before, 17 new: the track bar window, the ETA range bar and its wording, the delay wording, the overlay on both recordings (citycat-2's gap keeps a next stop and an ETA while the range widens about 60 s by 2 minutes; citycat-1 with a destination fires "2 stops to go" then "Your stop is next" once each, and a banner lasts 10 s), the Story Bridge model (one draw call, budget, proportions, clear channel) and its manifest placement); backend 463, unchanged. ESLint, the TypeScript check and the production build pass.
@@ -386,7 +386,7 @@ The owner's run in Safari on the live Replay page with `&hud=1`, Auto-Lock at 1 
 | --- | --- | --- | --- |
 | Mid-river, no landmark in view | 1 | 164 | the CityCat |
 | South Bank | 3 | 1,216 | the CityCat, the Wheel 1,028, the pavilion 24 |
-| Riverside to under Story Bridge | 2 | 2,648 (4,486 since the Blender model of 2026-12-22) | the CityCat 164, Story Bridge 2,484 (now 4,322) |
+| Riverside to under Story Bridge | 2 | 2,648 (4,484 since the Blender model of 2026-12-22) | the CityCat 164, Story Bridge 2,484 (now 4,320) |
 
 All far inside the §5.1 budget (≤ 40 draws, ≤ 150,000 triangles). The same numbers as in the built-in browser.
 
@@ -399,7 +399,7 @@ All far inside the §5.1 budget (≤ 40 draws, ≤ 150,000 triangles). The same 
 
 | | Stand-in | Blender model |
 | --- | --- | --- |
-| Triangles / file | 2,484 / 155 KB | **4,322 / 277 KB** (limits 15,000 / 300 KB) |
+| Triangles / file | 2,484 / 155 KB | **4,320 / 277 KB** (limits 15,000 / 300 KB) |
 | Draw calls | 1 | 1 (14 parts, one material, merged at load) |
 | Landmark data on the first visit | 236 KB | **359 KB** (budget 600 KB) |
 | Truss | 529 m: anchor arms 123 m, ends 10 m deep | 446 m: anchor arms 82.1 m, ends down to the deck |
@@ -415,17 +415,17 @@ All far inside the §5.1 budget (≤ 40 draws, ≤ 150,000 triangles). The same 
 - S5 suspected that OSM way 507264554 ran only from the north end to the south river pier, which would put mid-span about 80 m further south. It does not: the way is the outline of the whole main bridge. It is 443 m long; anchor + main + anchor span is 445.9 m. Its middle is within 0.1 m of the manifest's anchor, OSM's two navigation lights for the channel hang within 3 m of it along the bridge, and the river banks cross the centre line at 129 m north and 120 m south, so main piers 140.9 m either side stand just inside both banks, as in the photos. **The anchor is unchanged.**
 - The manifest's `span` joins two opposite corners of that 27 m wide outline, so its direction is 3.5° off the bridge's. The model was turned to it, which moved each end of the truss about 13 m sideways. It now follows the centre line (1.34° west of north; the mapped roadway gives 1.4°). **The `span` is unchanged:** on citycat-1 the route meets it 3.6 m from where it meets the centre line, small beside the cards' 60 m window.
 
-**Checked in the built-in browser** on citycat-1 at 390 × 844 and 1500 × 900 (`docs/screenshots/story-bridge/`): approaching, under and leaving. The bridge lies along the map's Bradfield Highway, both main piers stand on the banks, the CityCat passes about 45 m north of mid-span, well clear of both piers, and the page logs no errors. No flicker was seen, and a check of every pair of faces found none that overlap in one plane with different colours. **Frame rate still to check on the phone:** the browser pane was in the background, where both models stall. Before a stall the same moment ran at 56 fps with the stand-in and 53 fps with this model.
+**Checked in the built-in browser** on citycat-1 at 390 × 844 and 1500 × 900 (`docs/screenshots/story-bridge/`): approaching, under and leaving. The bridge lies along the map's Bradfield Highway, both main piers stand on the banks, the CityCat passes about 45 m north of mid-span, well clear of both piers, and the page logs no errors. Seen from below, only the chords, floor beams, approach trusses and piers show under the deck, along the whole bridge. No flicker was seen, and a check of every pair of faces found none that overlap in one plane with different colours. **Frame rate still to check on the phone:** the browser pane was in the background, where both models stall. Before a stall the same moment ran at 56 fps with the stand-in and 53 fps with this model.
 
 **Known limits**
 - The southern approach stops after its 93 m steel part, on a solid pier: the ground is flat here, and the concrete spans climb onto Kangaroo Point. To redo with M7's terrain, together with the stub of cliff at the north end.
 - The deck is level; the real one is slightly arched.
 
-**Tests:** 216 frontend tests (214 before). The channel test now looks at whole triangles: the old one looked only at corners, so it could not see a beam that crosses the channel. New: the outline (peaks over the piers, sagging curve, ends down to the deck) and the main piers' positions; the size, outline, pier and bearing tests fail on the stand-in.
+**Tests:** 217 frontend tests (214 before). The channel test now looks at whole triangles: the old one looked only at corners, so it could not see a beam that crosses the channel. New: the outline (peaks over the piers, sagging curve, ends down to the deck) and the main piers' positions; the size, outline, pier and bearing tests fail on the stand-in. One more checks that no truss member shows under the deck: in the first version the feet of the verticals, diagonals and end posts ran on to the bottom chords and showed as two rows of loose pieces from the river. They now end inside the slab.
 
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
-- **Story Bridge (Blender model):** after the merge, look at it once on the iPhone 13 Pro (`replay.html?trip=citycat-1&from=33.6&hud=1`): the frame rate should stay near 60 fps with 2 draws and 4,486 triangles. The editable file is `blender-refs/story-bridge.blend`, outside this repository.
+- **Story Bridge (Blender model):** after the merge, look at it once on the iPhone 13 Pro (`replay.html?trip=citycat-1&from=33.6&hud=1`): the frame rate should stay near 60 fps with 2 draws and 4,484 triangles. The editable file is `blender-refs/story-bridge.blend`, outside this repository.
 - **Ride mode M6, what is left of "Done when"** (design plan §6), after both merges and a Pages deploy:
   1. With Render asleep (idle 15 minutes or more), open https://stevensu04.github.io/brispulse/replay.html?trip=citycat-1 on the iPhone 13 Pro: it should play within 10 s, with no request to `onrender.com` (Safari Web Inspector, Network).
   2. ~~After two pushes to `main` in a row, `shapes.json`, `landmarks/manifest.json` and `replay.html` still answer 200~~ **done 2026-12-20**: three pushes in a row (`38a3645`, `d3c91f0`, `4cb1d5f`) deployed, and all seven Pages files answer 200; the daily smoke check passed again on 2026-12-19.
