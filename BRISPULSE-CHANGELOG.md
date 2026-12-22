@@ -4,6 +4,10 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-22
 
+### Ride view: the route is drawn when the map is unavailable
+- When OpenFreeMap cannot be reached, the Ride view now shows the route line and the vehicle marker on a plain background, as its note says. Before, the line was missing.
+- It also changes to this 2D view when only OpenFreeMap's tile index fails. Before, it could stay in 3D with no map under the vehicle.
+
 ### Map colours in the style of Apple Maps
 - The live map and the Ride view now have blue water, green parks and woods, cream land and grey roads instead of all greys. The colours follow Apple Maps, but paler, so the early and late dots stand out more than before.
 - The dark map has the same colours in dark versions. Its parks and woods were never drawn before; now they are.
