@@ -81,7 +81,7 @@ describe("landmark models in the manifest (§3.5)", () => {
     expect(wheel!.models.every((m) => m.hideFootprints.length === 0)).toBe(true);
   });
 
-  it("places Story Bridge's model at the middle of its OSM span, along the span", () => {
+  it("places Story Bridge's model at the middle of its OSM span, along the roadway", () => {
     const story = manifest.landmarks.find((l) => l.id === STORY);
     if (story?.kind !== "line") throw new Error("Story Bridge must be a line landmark");
     const [a, b] = story.span;
@@ -90,11 +90,17 @@ describe("landmark models in the manifest (§3.5)", () => {
     expect(model?.file).toBe("story-bridge.glb");
     expect(model!.anchor.lat).toBeCloseTo((a.lat + b.lat) / 2, 6);
     expect(model!.anchor.lon).toBeCloseTo((a.lon + b.lon) / 2, 6);
-    // The model's north (-Z) runs along the span from its south end to its north end.
-    const line = new Polyline([a, b]);
-    const [dx, dy] = line.tangentAt(line.length / 2);
-    const bearing = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
-    expect(Math.abs(model!.rotation - bearing)).toBeLessThan(0.5);
+    // The model's north (-Z) follows the bridge's centre line: the middles of the deck
+    // outline's two ends (OSM way 507264554). The span's two points are opposite corners of
+    // that 27 m wide outline, so the span itself runs 3.5° askew of the bridge.
+    const bearingOf = (from: LatLon, to: LatLon) => {
+      const line = new Polyline([from, to]);
+      const [dx, dy] = line.tangentAt(line.length / 2);
+      return ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+    };
+    const centreLine = bearingOf({ lat: -27.465704, lon: 153.0357975 }, { lat: -27.4617083, lon: 153.035693 });
+    expect(Math.abs(model!.rotation - centreLine)).toBeLessThan(0.1);
+    expect((bearingOf(a, b) - model!.rotation + 360) % 360).toBeCloseTo(3.5, 1);
   });
 
   it("refuses a model without a .glb file or an anchor", () => {

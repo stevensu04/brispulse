@@ -108,7 +108,7 @@ The targets were checked in Phase 0 (results in the roadmap). Only the CityCat p
 | Buildings, roads, water, trees | OpenStreetMap, ODbL. MVP: through OpenFreeMap's hosted tiles (already used). V1: our own build | WGS84 | Every 6 months (owner decision) | Low-poly city |
 | Terrain (V1) | Queensland LiDAR 1 m DEM through ELVIS. Free if more than 3 years old, mostly CC BY [V: ELVIS and Queensland pages] | GDA2020 / MGA zone 56 (EPSG:7856), or GDA94 / MGA zone 56 (EPSG:28356) for older captures [A: read from each tile's metadata] | Once | Kangaroo Point cliffs, river banks |
 | Street and park trees (V1) | **OpenStreetMap trees: 703 tree points in the MVP zone [V]**, plus missing trees added by hand in a small GeoJSON file (South Bank, riverside parks). Brisbane City Council's "Protected Vegetation — Council Vegetation" (CC BY 4.0) is only an optional cross-check: no Council dataset of individual street-tree points was found [V: search of the Council's open data, 2026-11-29] | WGS84 | Every 6 months | Trees at real positions |
-| Landmarks | Modelled by the owner in Blender from public reference photos (owner's own work) | Local metres, anchored in WGS84 | When a landmark changes | Story Bridge, Wheel of Brisbane, The Star Brisbane and others |
+| Landmarks | Modelled in Blender from public reference photos: by the owner by hand, except Story Bridge, which Claude modelled with a Blender script at the owner's request (2026-12-22) | Local metres, anchored in WGS84 | When a landmark changes | Story Bridge, Wheel of Brisbane, The Star Brisbane and others |
 
 **Measured in the MVP zone** (latitude −27.4870 to −27.4580, longitude 153.0130 to 153.0420; about 3.2 km north-south by 2.9 km east-west) [V, OpenStreetMap through Overpass, 2026-11-29]:
 - 4,916 building outlines and 346 building parts.
@@ -173,10 +173,10 @@ The backend gains one small change: it keeps each trip's `shape_id`, which live-
 - **Triangle budgets:** hero landmarks (Story Bridge) ≤ 30,000 triangles; other landmarks ≤ 15,000; vehicles ≤ 2,000.
 - **Export:** `.glb`, then gltfpack. File budget after compression: ≤ 300 kB per landmark.
 
-**The manifest entry for each landmark holds:** name, file, anchor longitude/latitude, ground elevation, rotation (degrees from north), scale, the OpenStreetMap footprints to hide, a one-line description for the window-side guide, and, for landmarks that are lines rather than points, an optional `span`: a list of `[lon, lat]` points (for Story Bridge, its two ends on each bank) used by the guide's bridge rule (§4.7). The span coordinates come from OpenStreetMap.
+**The manifest entry for each landmark holds:** name, file, anchor longitude/latitude, ground elevation, rotation (degrees from north), scale, the OpenStreetMap footprints to hide, a one-line description for the window-side guide, and, for landmarks that are lines rather than points, an optional `span`: a list of `[lon, lat]` points (for Story Bridge, a point at each end of the main bridge) used by the guide's bridge rule (§4.7). The span coordinates come from OpenStreetMap.
 
 **Landmark order:**
-- M6: **Wheel of Brisbane** (the first Blender model, spike S6) and **Story Bridge**. Both sit on the downstream CityCat route, and both are recognisable in low-poly. The Wheel is built: 1,028 triangles, one material, 76 KB uncompressed, placed correctly at South Bank on both phones [V: S6, S3]. Still to add for M6: the boarding pavilion that covers the footprints under it (§3.4). Its 5 meshes share one material, so they are merged into one draw call at load (M6.3).
+- M6: **Wheel of Brisbane** (the first Blender model, spike S6) and **Story Bridge**. Both sit on the downstream CityCat route, and both are recognisable in low-poly. The Wheel is built: 1,028 triangles, one material, 76 KB uncompressed, placed correctly at South Bank on both phones [V: S6, S3]. Still to add for M6: the boarding pavilion that covers the footprints under it (§3.4). Its 5 meshes share one material, so they are merged into one draw call at load (M6.3). Story Bridge was a stand-in built in code until 2026-12-22; it is now a Blender model written as a script (4,320 triangles, one draw call, 277 KB).
 - M7: **The Star Brisbane** (moved from M6: a cluster of buildings with many footprints to hide, less recognisable in low-poly, and the hardest for a first-time modeller), then Victoria Bridge, Brisbane City Hall, South Bank Parklands features, Kangaroo Point cliffs (from terrain plus a model), Queen Street Mall entrance.
 
 ### 3.6 Terrain (V1)
@@ -204,7 +204,7 @@ The backend gains one small change: it keeps each trip's `shape_id`, which live-
 | Shapes and stops (M7) | Every TransLink republish | Automatic, checked every 6 h |
 | OpenStreetMap tiles (V1) | January and July | Workflow started by hand; the diff is reviewed before publishing |
 | Terrain | Once; again only if a better free capture appears | By hand |
-| Landmarks | When the real landmark changes | Owner, in Blender |
+| Landmarks | When the real landmark changes | In Blender: by the owner, or for Story Bridge by changing and running `landmarks/tools/story_bridge.py` |
 
 ## 4. Core system architecture
 
@@ -547,7 +547,7 @@ The signal-loss section has to be cut: a vehicle becomes ESTIMATED only after 90
 | OpenFreeMap (MVP tiles) | Free, commercial use allowed; no automated bulk fetching (§5.2). Attribution "OpenFreeMap © OpenMapTiles Data from OpenStreetMap", added automatically by MapLibre [V: openfreemap.org, 2026-11-29] | Map corner |
 | Queensland LiDAR (V1) | CC BY 4.0 for the captures used [A: per tile] | About page |
 | Brisbane City Council data (V1) | CC BY 4.0 | About page |
-| Landmark models | Owner's own work | Repository licence |
+| Landmark models | Made for this project: the owner's own work, except Story Bridge (made by Claude with a Blender script) | Repository licence |
 
 ## 8. Decisions on the former open questions (2026-11-29)
 No questions remain open. The owner decided:
