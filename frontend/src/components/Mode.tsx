@@ -17,7 +17,7 @@ export function ModeLabel({ mode }: { mode: string | null | undefined }) {
   );
 }
 
-/** Filter buttons for transport modes. `null` means all modes. */
+/** One row of choices for transport modes. `null` means all modes. */
 export function ModeFilter({
   value,
   onChange,
@@ -26,10 +26,9 @@ export function ModeFilter({
   onChange: (mode: string | null) => void;
 }) {
   return (
-    <div className="row" role="group" aria-label="Filter by mode">
+    <div className="segments" role="group" aria-label="Filter by mode">
       <button
         type="button"
-        className="chip chip-button"
         aria-pressed={value === null}
         onClick={() => onChange(null)}
       >
@@ -39,11 +38,9 @@ export function ModeFilter({
         <button
           key={mode}
           type="button"
-          className="chip chip-button"
           aria-pressed={value === mode}
           onClick={() => onChange(value === mode ? null : mode)}
         >
-          <ModeIcon mode={mode} />
           {modeLabel(mode)}
         </button>
       ))}

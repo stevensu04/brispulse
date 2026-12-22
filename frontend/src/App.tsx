@@ -1,6 +1,7 @@
-import { Info, LayoutDashboard, Map as MapIcon, Moon, Route, Sun, TriangleAlert } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { useStatus } from "./api/hooks";
+import { Brand } from "./components/Brand";
 import { ErrorState, Loading, StartingUp } from "./components/States";
 import { href, useRoute } from "./lib/router";
 import { useTheme } from "./lib/theme";
@@ -18,11 +19,11 @@ const RideView = lazy(() => import("./views/RideView").then((module) => ({ defau
 const DEV_REPLAY = import.meta.env.DEV && new URLSearchParams(window.location.search).has("replay");
 
 const NAV = [
-  { key: "", label: "Overview", icon: LayoutDashboard },
-  { key: "map", label: "Map", icon: MapIcon },
-  { key: "routes", label: "Routes", icon: Route },
-  { key: "alerts", label: "Alerts", icon: TriangleAlert },
-  { key: "about", label: "About", icon: Info },
+  { key: "", label: "Overview" },
+  { key: "map", label: "Map" },
+  { key: "routes", label: "Routes" },
+  { key: "alerts", label: "Alerts" },
+  { key: "about", label: "About" },
 ] as const;
 
 export function App() {
@@ -76,14 +77,10 @@ export function App() {
         Skip to content
       </a>
       <header className="topbar">
-        <a className="brand" href={href()}>
-          <span className="brand-dot" aria-hidden="true" />
-          BrisPulse
-        </a>
-        <nav className="nav" aria-label="Main">
-          {NAV.map(({ key, label, icon: Icon }) => (
+        <Brand href={href()} />
+        <nav className="nav segments" aria-label="Main">
+          {NAV.map(({ key, label }) => (
             <a key={key} href={href(...(key ? [key] : []))} aria-current={section === key ? "page" : undefined}>
-              <Icon size={18} aria-hidden="true" />
               {label}
             </a>
           ))}

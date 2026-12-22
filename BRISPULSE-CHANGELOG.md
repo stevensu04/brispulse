@@ -4,6 +4,12 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-22
 
+### New logo and navigation
+- The logo is now the owner's dolphin, in the header of the main app and the Replay page, on the browser tab and on a phone's home screen. On dark surfaces its body is filled with white. The artwork is `brand/dolphin.webp`; `brand/make_icons.py` makes the sizes the pages use.
+- The navigation is text only. The current page is a filled block: navy in the light theme, off-white in the dark one.
+- The mode, route and alert filters use the same filled block in one joined row, without icons, instead of separate pills. On a phone the mode filter now fits on one line.
+- Buttons, links and focus rings are navy or off-white instead of teal. Blue stays out of the controls because on the map it means early. The Ride view's teal route line and the LIVE / ESTIMATED / STALE colours are unchanged.
+
 ### Ride mode: Story Bridge modelled in Blender
 - The bridge in the Ride view now has the real bridge's shape: peaks over the two main piers, a sagging curve to a shallow middle, ends that run down to the deck, K-shaped bracing, arched concrete piers and the start of the southern approach. 4,320 triangles, 277 KB, still one draw call.
 - Claude modelled it with a Blender script (`landmarks/tools/story_bridge.py`) at the owner's request. The owner modelled the Wheel of Brisbane and its pavilion by hand.
