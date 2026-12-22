@@ -243,20 +243,36 @@ describe("vehicle models", () => {
   });
 
   it("winds every face outwards (flat shading lights the outside)", () => {
-    // The bus is a stack of convex blocks around the vertical axis, so every side face
-    // must point away from that axis, every top face up and every bottom face down.
-    const geometry = buildBus();
-    const pos = geometry.getAttribute("position");
-    const normal = geometry.getAttribute("normal");
-    for (let i = 0; i < pos.count; i += 3) {
-      const centroid = new Vector3();
-      for (let k = 0; k < 3; k++) centroid.add(new Vector3(pos.getX(i + k), pos.getY(i + k), pos.getZ(i + k)));
-      centroid.divideScalar(3);
-      const n = new Vector3(normal.getX(i), normal.getY(i), normal.getZ(i));
-      if (Math.abs(n.y) > 0.99) continue; // a top or bottom face
-      expect(n.x * centroid.x + n.z * centroid.z).toBeGreaterThan(0);
+    // Each model is a set of closed blocks. In a closed block every edge is walked once in
+    // each direction, unless a face is turned round; the volume says which way is out.
+    for (const geometry of [buildCityCat(), buildBus()]) {
+      const pos = geometry.getAttribute("position");
+      const corner = (i: number) => new Vector3(pos.getX(i), pos.getY(i), pos.getZ(i));
+      const key = (v: Vector3) => v.toArray().map((n) => n.toFixed(4)).join(",");
+      const edges = new Map<string, number>();
+      let volume = 0;
+      for (let i = 0; i < pos.count; i += 3) {
+        const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)];
+        for (const [from, to] of [[a, b], [b, c], [c, a]] as const) {
+          const [f, t] = [key(from), key(to)];
+          const [name, step] = f < t ? [`${f}|${t}`, 1] : [`${t}|${f}`, -1];
+          edges.set(name, (edges.get(name) ?? 0) + step);
+        }
+        volume += a.dot(b.cross(c)) / 6;
+      }
+      expect([...edges.values()].filter((n) => n !== 0)).toEqual([]);
+      expect(volume).toBeGreaterThan(0);
     }
-    const tops = Array.from({ length: pos.count / 3 }, (_, t) => normal.getY(t * 3)).filter((y) => y > 0.99);
-    expect(tops.length).toBeGreaterThan(0);
+  });
+
+  it("builds a bus 12.5 m long whose roof shows the front: dark glass to the north (-Z)", () => {
+    const geometry = buildBus();
+    const box = geometry.boundingBox!;
+    expect(box.max.z - box.min.z).toBeCloseTo(12.6, 0);
+    const pos = geometry.getAttribute("position");
+    const color = geometry.getAttribute("color");
+    const darkRoof = Array.from({ length: pos.count }, (_, i) => i).filter((i) => pos.getY(i) > 2.9 && color.getX(i) < 0.1);
+    expect(darkRoof.length).toBeGreaterThan(0);
+    for (const i of darkRoof) expect(pos.getZ(i)).toBeLessThan(-4);
   });
 });

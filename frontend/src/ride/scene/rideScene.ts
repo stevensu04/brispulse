@@ -155,6 +155,7 @@ const TRANSLINK_ATTRIBUTION =
  * steps, so the change reads in a compressed phone video.
  */
 export const VEHICLE_OPACITY: Record<DataState, number> = { live: 1, estimated: 0.42, stale: 0.28 };
+const SHELL = "vehicle-shell";
 /**
  * The vehicle is drawn at least this long (px, before the camera's tilt shortens it). At
  * its true size a bus is about 23 px on a moving ride, smaller than a stop's dot.
@@ -479,6 +480,12 @@ export class RideScene {
       mesh = new Mesh(mode === "ferry" ? buildCityCat() : buildBus(), new MeshLambertMaterial({ vertexColors: true }));
       mesh.name = mode === "ferry" ? "citycat" : "bus";
       mesh.visible = false;
+      // Drawn just before a translucent vehicle, into the depth buffer only: the outside
+      // then shows, not every wall, window and roof part through each other.
+      const shell = new Mesh(mesh.geometry, new MeshLambertMaterial({ colorWrite: false, transparent: true }));
+      shell.name = SHELL;
+      shell.renderOrder = -1;
+      mesh.add(shell);
       this.vehicles[mode] = mesh;
       this.three.add(mesh.name, mesh);
     }
@@ -511,8 +518,9 @@ export class RideScene {
       if (material.transparent !== transparent) material.needsUpdate = true;
       material.transparent = transparent;
       material.opacity = opacity;
-      // A translucent hull must not hide the water and buildings behind it.
       material.depthWrite = !transparent;
+      const shell = this.vehicle?.getObjectByName(SHELL);
+      if (shell) shell.visible = transparent;
     }
     this.marker?.getElement().setAttribute("data-state", this.vehicleState);
   }

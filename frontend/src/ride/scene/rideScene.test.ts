@@ -282,6 +282,22 @@ describe("RideScene", () => {
     expect(vehicleScale(25, 19, -27.47)).toBe(1);
   });
 
+  it("hides the inside of the vehicle while it is translucent", async () => {
+    renderers.fake = true;
+    const { scene: ride } = start(online);
+    ride.setVehicleMode("bus");
+    await vi.waitFor(() => expect(ride.map.getLayer("ride-three")).toBeDefined());
+    type Shell = { visible: boolean; renderOrder: number; material: { colorWrite: boolean; depthWrite: boolean } };
+    const vehicle = (ride as unknown as { vehicle: { renderOrder: number; children: Shell[] } }).vehicle;
+    const shell = vehicle.children[0]!;
+    expect(shell.visible).toBe(false);
+    ride.setVehicleState("estimated");
+    expect(shell).toMatchObject({ visible: true, material: { colorWrite: false, depthWrite: true } });
+    expect(shell.renderOrder).toBeLessThan(vehicle.renderOrder);
+    ride.setVehicleState("live");
+    expect(shell.visible).toBe(false);
+  });
+
   it("names the next stop on the map, without its platform", () => {
     const { scene: ride } = start(offline);
     const names = () => [...ride.map.getContainer().querySelectorAll(".ride-stop-name")].map((el) => el.textContent);

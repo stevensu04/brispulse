@@ -4,6 +4,10 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-22
 
+### Ride view: a bus that looks like a bus
+- The bus now has windows, wheels, a rear window with tail lights, and an air conditioner on the roof. Dark glass at the front of the roof shows which way it is going. Before, it was a plain block with two equal ends.
+- While a position is ESTIMATED or STALE, the see-through vehicle shows only its outside, not every part inside it.
+
 ### Ride view: shorter stop names
 - Stop names fit on a phone: "ferry terminal" is left out, and a platform or stop number moves to the line above the name ("Next stop · 200 m · platform 1"). The list for choosing your stop keeps the full names.
 
