@@ -66,7 +66,7 @@ const SUN_POLAR = 40;
 
 /** If OpenFreeMap has not delivered its style by then, the ride goes on in 2D. */
 const STYLE_TIMEOUT_MS = 15_000;
-/** This many tile failures before any tile arrived: the tiles are down. */
+/** This many lost tiles before any tile arrived: the tiles are down. */
 const TILE_FAILURES = 6;
 
 const FALLBACK_STYLE: StyleSpecification = {
@@ -283,11 +283,14 @@ export class RideScene {
       if (event.sourceId === "openmaptiles" && event.tile) this.tileArrived = true;
     });
     map.on("error", (event) => {
-      const sourceId = (event as { sourceId?: string }).sourceId;
+      const { sourceId, tile } = event as { sourceId?: string; tile?: unknown };
       console.error("map:", event.error?.message ?? event);
       if (this.usingFallbackStyle) return;
       if (sourceId === "openmaptiles") {
-        if (!this.tileArrived && ++this.tileFailures >= TILE_FAILURES) this.useFallbackStyle();
+        if (this.tileArrived) return;
+        // No tile on the event: the index that says where the tiles are failed. MapLibre
+        // asks for it once, so no tile will come.
+        if (!tile || ++this.tileFailures >= TILE_FAILURES) this.useFallbackStyle();
       } else if (!sourceId && !map.isStyleLoaded()) {
         this.useFallbackStyle();
       }
@@ -564,7 +567,10 @@ export class RideScene {
     this.usingFallbackStyle = true;
     this.dropTo2d("tiles");
     this.styleReady = false;
-    this.map.setStyle(FALLBACK_STYLE);
+    // Without its own `transformStyle`, setStyle takes the constructor's, and MapLibre then
+    // waits for the previous style to load before it swaps: here that never happens. The
+    // fallback needs no transform, and replaces the old style whole (no diff).
+    this.map.setStyle(FALLBACK_STYLE, { diff: false, transformStyle: undefined });
   }
 
   /** The 2D vehicle: a marker pointing along the route. */

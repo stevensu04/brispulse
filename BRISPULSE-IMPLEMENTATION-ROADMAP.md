@@ -457,7 +457,14 @@ The owner asked for colours like Apple Maps or Google Maps, saw three light pale
 - **Checked in Chrome** at 375 and 1280 px in both themes, zoomed in and out, switching themes both ways, and on the Replay page at South Bank, at Story Bridge and in Ride 2's signal gap (ESTIMATED, translucent ferry). Images: `docs/screenshots/map-colours/`.
 - **Tests:** 231 frontend tests (225 before): the recolouring, the added park layer, and dot contrast on every ground in both themes.
 - **For a later building palette:** the river is now light blue, so pale blue towers would blend into it.
-- **Found, not fixed:** when OpenFreeMap is unreachable, the Ride view says only the route is drawn, but the route line does not appear. The version before this change does the same.
+- **Found here, fixed the same day:** when OpenFreeMap was unreachable, the Ride view said only the route is drawn, but the route line did not appear. The version before this change did the same. See the next section.
+
+## Ride view without OpenFreeMap (2026-12-22)
+- **Cause:** the map is created with a `transformStyle`, and MapLibre reuses it for every later `setStyle`. With one set, MapLibre 6.18 waits for the previous style to load before it swaps. When OpenFreeMap's style never loads, neither did the fallback, so the route was never added.
+- **Fix:** `rideScene.ts` sets the fallback style without a transform and without a diff.
+- **Also fixed:** if the style loaded but the tile index (`/planet`) failed, that was one error, below the limit of six lost tiles, so the ride stayed in 3D with no map. A failed index now changes to 2D at once.
+- **Checked in Chrome** at 390 × 844 on citycat-1: everything blocked, a style that never answers, tiles failing, the index failing, and everything but the style failing. All five show the route line and the marker. With nothing blocked the ride is still in 3D.
+- **Tests:** four new ones in `rideScene.test.ts` run the real MapLibre with WebGL, the workers and the network faked. Three of them fail on the old code; the fourth covers lost tiles, which already worked.
 
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
