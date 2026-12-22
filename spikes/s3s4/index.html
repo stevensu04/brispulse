@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BrisPulse S3/S4 device test</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.18.0/dist/maplibre-gl.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root { color-scheme: light; --ink: #1d2327; --muted: #5d676e; --panel: rgba(255,255,255,0.94); --line: #d5dadd; --accent: #0b6bcb; --bad: #b3261e; --good: #1e7d32; }
+  html, body { margin: 0; height: 100%; background: #e9ecee; color: var(--ink); font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow: hidden; }
+  #map { position: absolute; inset: 0; }
+  #hud { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); z-index: 2;
+         background: rgba(20,24,27,0.78); color: #f1f3f4; font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+         padding: 6px 8px; border-radius: 6px; white-space: pre; pointer-events: none; max-width: calc(100vw - 32px); }
+  #hud .bad { color: #ff8a80; } #hud .good { color: #a5d6a7; }
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--panel); border-top: 1px solid var(--line);
+           padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); max-height: 62vh; overflow-y: auto; box-sizing: border-box; }
+  #panel.collapsed .body { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .head strong { font-size: 13px; }
+  button { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--ink); touch-action: manipulation; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: 0.45; }
+  input[type=text] { font: inherit; font-size: 16px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; min-width: 0; flex: 1 1 160px; }
+  label.toggle { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  label.toggle input { width: 22px; height: 22px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .status { font-size: 12px; }
+  .status.bad { color: var(--bad); } .status.good { color: var(--good); }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 10px 0 2px; }
+  .log { font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f4f6f7; border: 1px solid var(--line); border-radius: 6px;
+         padding: 6px; max-height: 18vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word; margin: 4px 0; }
+  #results { width: 100%; box-sizing: border-box; height: 120px; font: 11px/1.35 ui-monospace, Menlo, monospace; display: none; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="hud">Loading…</div>
+<div id="panel">
+  <div class="head">
+    <strong>BrisPulse spike S3 (3D performance) · S4 (Wake Lock)</strong>
+    <button id="collapse" aria-expanded="true">Hide</button>
+  </div>
+  <div class="body">
+    <div class="row">
+      <input id="device" type="text" placeholder="Device label, e.g. iPhone 13 Pro" autocomplete="off">
+    </div>
+
+    <h3>S3 · stress run</h3>
+    <div class="row">
+      <button id="run10" class="primary">Start 10-min run</button>
+      <button id="run30">Start 30-min run</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <div class="row">
+      <button id="viewWheel">View Wheel</button>
+      <button id="viewTop">Wheel from above</button>
+      <button id="viewTest">View test landmark</button>
+    </div>
+    <div id="runStatus" class="status muted">Not started. Starting a run also turns the Wake Lock on.</div>
+    <div id="runLog" class="log" hidden></div>
+
+    <h3>S4 · Wake Lock</h3>
+    <div class="row">
+      <label class="toggle"><input id="wlToggle" type="checkbox"> Keep screen on</label>
+      <span id="wlSupport" class="status"></span>
+    </div>
+    <div id="wlStatus" class="status muted"></div>
+    <div id="wlLog" class="log"></div>
+
+    <h3>Results</h3>
+    <div class="row">
+      <button id="copy" class="primary">Copy results</button>
+      <span id="copyStatus" class="status muted"></span>
+    </div>
+    <textarea id="results" readonly></textarea>
+    <p class="muted">Map © OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors. River path from OpenStreetMap (ODbL).</p>
+  </div>
+</div>
+<script type="module" src="./app.js?v=2"></script>
+</body>
+</html>

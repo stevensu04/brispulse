@@ -1,0 +1,37 @@
+# Phase 0 spikes S3/S4: publishes the static device-test page in spikes/s3s4/ to GitHub Pages
+# (https://stevensu04.github.io/brispulse/). Wake Lock needs a secure context, hence HTTPS Pages.
+# Temporary: M6's pages.yml (BRISPULSE-RIDE-MODE-DESIGN.md §4.8) becomes the only Pages writer and
+# replaces this deployment; any later deploy from another branch replaces it too.
+name: Pages (spike S3/S4)
+
+on:
+  push:
+    branches: ["claude/spike-s3s4-*"]
+    paths:
+      - "spikes/s3s4/**"
+      - ".github/workflows/pages-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: spikes/s3s4
+      - id: deployment
+        uses: actions/deploy-pages@v5
