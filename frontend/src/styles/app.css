@@ -779,7 +779,7 @@ button.list-item {
   border-bottom: 0;
 }
 .ride-layout .map-canvas {
-  background: #eceeef;
+  background: #fbfaf4; /* the map's land colour (basemap.ts), until the tiles arrive */
 }
 .ride-back {
   min-height: 44px;

@@ -440,6 +440,25 @@ The owner supplied the dolphin logo and a picture of the header; the rest was ag
 - **Tests:** 225 frontend tests (217 before). New: `tokens.test.ts` computes 4.5:1 contrast for the brand, links and selected blocks in both themes, and that the two dark-theme blocks agree.
 - **Known limit:** the artwork is a 2,000 px picture, not a vector. At 16 px the pulse line on the forehead blurs.
 
+## Map colours (2026-12-22)
+The owner asked for colours like Apple Maps or Google Maps, saw three light palettes on the real map, and chose the paler Apple one.
+
+| | Before, light / dark | After, light / dark |
+| --- | --- | --- |
+| Land | `#F2F3F0` / `#0C0C0C` | `#FBFAF4` / `#1C1F22` |
+| Water | `#C2C8CA` / `#1B1B1D` | `#B5E3F5` / `#15344A` |
+| Parks | `#E6E9E5` / not drawn | `#D8EFC4` / `#2A4A36` |
+| Woods | `#DCE0DC` / not drawn | `#CBE8B4` / `#264231` |
+| Motorways | white / black | `#BCC3CC` / `#525B66` |
+
+- **How:** `src/lib/basemap.ts` recolours OpenFreeMap's two styles as they load, through MapLibre's `transformStyle`. The live map and the Ride view share it, and the Ride view always uses the light palette. Tiles, attribution and cost (none) are unchanged.
+- **Why paler than Apple:** the vehicles are the subject. The late dot has at least 2.9:1 against every light ground, up from 2.3:1 on the grey water; every dot also has a ring.
+- **Dark map:** OpenFreeMap's dark style has no layer for parks and reserves, so one is added, and it fills woods with a pattern missing from its own sprite, so they are now a plain colour.
+- **Checked in Chrome** at 375 and 1280 px in both themes, zoomed in and out, switching themes both ways, and on the Replay page at South Bank, at Story Bridge and in Ride 2's signal gap (ESTIMATED, translucent ferry). Images: `docs/screenshots/map-colours/`.
+- **Tests:** 231 frontend tests (225 before): the recolouring, the added park layer, and dot contrast on every ground in both themes.
+- **For a later building palette:** the river is now light blue, so pale blue towers would blend into it.
+- **Found, not fixed:** when OpenFreeMap is unreachable, the Ride view says only the route is drawn, but the route line does not appear. The version before this change does the same.
+
 ## Open owner actions
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
 - **Story Bridge (Blender model):** after the merge, look at it once on the iPhone 13 Pro (`replay.html?trip=citycat-1&from=33.6&hud=1`): the frame rate should stay near 60 fps with 2 draws and 4,484 triangles. The editable file is `blender-refs/story-bridge.blend`, outside this repository.

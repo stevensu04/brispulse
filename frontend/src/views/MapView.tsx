@@ -12,6 +12,7 @@ import { DelayText } from "../components/Delay";
 import { FreshnessBadge, worstState } from "../components/Freshness";
 import { ModeFilter, ModeLabel } from "../components/Mode";
 import { ErrorState, StartingUp, Unavailable } from "../components/States";
+import { BASEMAP_URL, recolourBasemap } from "../lib/basemap";
 import { type BandLimits, delayBand, formatClock, formatCount, sentenceCase } from "../lib/format";
 import { href } from "../lib/router";
 import type { Theme } from "../lib/theme";
@@ -20,12 +21,6 @@ import { TripPanel } from "./TripPanel";
 
 setWorkerUrl(workerUrl);
 
-// OpenFreeMap: free OpenStreetMap-based tiles, no key or registration. Attribution is
-// added by the map itself.
-const STYLES: Record<Theme, string> = {
-  light: "https://tiles.openfreemap.org/styles/positron",
-  dark: "https://tiles.openfreemap.org/styles/dark",
-};
 const BRISBANE: [number, number] = [153.026, -27.469];
 const SOURCE = "vehicles";
 // Half the side of the square searched around a tap, in CSS pixels (a 44 px target).
@@ -178,7 +173,8 @@ export function MapView({ theme }: { theme: Theme }) {
     if (!container.current) return;
     const map = new MapLibreMap({
       container: container.current,
-      style: STYLES[theme],
+      style: BASEMAP_URL[theme],
+      transformStyle: (_previous, next) => recolourBasemap(next, theme),
       center: BRISBANE,
       zoom: 10,
       minZoom: 7,
@@ -234,7 +230,9 @@ export function MapView({ theme }: { theme: Theme }) {
   useEffect(() => {
     if (theme === firstTheme.current) return;
     firstTheme.current = theme;
-    mapRef.current?.setStyle(STYLES[theme]);
+    mapRef.current?.setStyle(BASEMAP_URL[theme], {
+      transformStyle: (_previous, next) => recolourBasemap(next, theme),
+    });
   }, [theme]);
 
   useEffect(() => {

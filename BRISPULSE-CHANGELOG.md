@@ -4,6 +4,11 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-22
 
+### Map colours in the style of Apple Maps
+- The live map and the Ride view now have blue water, green parks and woods, cream land and grey roads instead of all greys. The colours follow Apple Maps, but paler, so the early and late dots stand out more than before.
+- The dark map has the same colours in dark versions. Its parks and woods were never drawn before; now they are.
+- Buildings, vehicles, the route line and the early / late colours are unchanged.
+
 ### New logo and navigation
 - The logo is now the owner's dolphin, in the header of the main app and the Replay page, on the browser tab and on a phone's home screen. On dark surfaces its body is filled with white. The artwork is `brand/dolphin.webp`; `brand/make_icons.py` makes the sizes the pages use.
 - The navigation is text only. The current page is a filled block: navy in the light theme, off-white in the dark one.
