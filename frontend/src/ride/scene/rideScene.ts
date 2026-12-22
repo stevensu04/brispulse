@@ -37,7 +37,7 @@ import {
   WebGLRenderTarget,
 } from "three";
 import type { DataState } from "../estimator";
-import type { StopMark } from "../overlay";
+import { type StopMark, stopNameParts } from "../overlay";
 import { BASEMAP, BASEMAP_URL, recolourBasemap } from "../../lib/basemap";
 import type { Theme } from "../../lib/theme";
 import type { LatLon } from "../geo";
@@ -452,8 +452,8 @@ export class RideScene {
     // The sheet under the map says the same.
     element.setAttribute("aria-hidden", "true");
     const name = document.createElement("span");
-    // "South Bank station, platform 1": the sheet gives the platform.
-    name.textContent = next.name.split(",")[0] ?? next.name;
+    // The sheet gives the platform or stop number.
+    name.textContent = stopNameParts(next.name).name;
     element.append(name);
     this.nextStop = new Marker({ element, anchor: "bottom" }).setLngLat([next.point.lon, next.point.lat]).addTo(this.map);
   }

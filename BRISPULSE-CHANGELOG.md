@@ -4,6 +4,9 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-22
 
+### Ride view: shorter stop names
+- Stop names fit on a phone: "ferry terminal" is left out, and a platform or stop number moves to the line above the name ("Next stop · 200 m · platform 1"). The list for choosing your stop keeps the full names.
+
 ### Ride view: larger vehicles
 - The bus and the CityCat are drawn larger than life, so they are easy to find on a phone: about 3.8 times for a moving bus and 1.6 times for a CityCat, and less when the camera is closer.
 

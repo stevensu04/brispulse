@@ -126,6 +126,18 @@ export function delayText(delay: number | null): string | null {
   return delay > 0 ? `+${minutes} min late` : `${minutes} min early`;
 }
 
+/**
+ * A stop's name in two parts, so a long one fits on a phone: "Mater Hill station, platform 1"
+ * is "Mater Hill station" and "platform 1", "Milton Rd at Croydon Street, stop 9" ends in its
+ * stop number, and "Riverside ferry terminal" is "Riverside" (every ferry stop is a terminal).
+ */
+export function stopNameParts(name: string): { name: string; detail: string | null } {
+  const comma = name.lastIndexOf(", ");
+  const place = comma > 0 ? name.slice(0, comma) : name;
+  const short = place.replace(/ ferry terminal$/i, "");
+  return { name: short, detail: comma > 0 ? name.slice(comma + 2) : null };
+}
+
 /** "450 m", "1.2 km": the distance to the next stop. */
 export function distanceText(metres: number): string {
   if (metres < 50) return "under 50 m";

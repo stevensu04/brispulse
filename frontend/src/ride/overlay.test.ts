@@ -15,6 +15,7 @@ import {
   sameOverlay,
   stopKey,
   stopMarks,
+  stopNameParts,
   TRACK_VEHICLE_AT,
   TRACK_WINDOW_M,
   trackView,
@@ -109,6 +110,17 @@ describe("overlay wording", () => {
     expect(delayText(-29)).toBe("On time");
     expect(delayText(40)).toBe("+1 min late"); // late by more than 30 s is never "+0 min"
     expect(delayText(null)).toBeNull();
+  });
+
+  it("splits a stop's name from its platform or stop number, and drops \"ferry terminal\"", () => {
+    const parts = (name: string) => Object.values(stopNameParts(name));
+    expect(parts("Mater Hill station, platform 1")).toEqual(["Mater Hill station", "platform 1"]);
+    expect(parts("Milton Rd at Croydon Street, stop 9")).toEqual(["Milton Rd at Croydon Street", "stop 9"]);
+    expect(parts("King George Square, 1c")).toEqual(["King George Square", "1c"]);
+    expect(parts("QUT Gardens Point ferry terminal")).toEqual(["QUT Gardens Point", null]);
+    // Not a ferry stop, though the name has the word in it.
+    expect(parts("Sir Fred Schonell Dr at St Lucia Ferry, stop 21")).toEqual(["Sir Fred Schonell Dr at St Lucia Ferry", "stop 21"]);
+    expect(parts("Beams Rd near Tintara St")).toEqual(["Beams Rd near Tintara St", null]);
   });
 
   it("reads the distance to the next stop in metres, then in kilometres", () => {
