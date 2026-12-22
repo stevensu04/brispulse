@@ -4,6 +4,9 @@ Notable project changes, newest first. Planning and research entries are include
 
 ## 2026-12-22
 
+### Ride view: the map credits are no longer covered
+- The card at the bottom now sits above the map credits. Before, on a phone, it hid the whole line with TransLink's licence credit.
+
 ### Ride view: stops on the map, warmer buildings and a dark theme
 - Every stop of the trip is a dot on the route. The next one is larger and has its name above it, and the card at the bottom says how far it is ("Next stop · 450 m").
 - Buildings are a warm off-white near the colour of the ground, with softer shading, instead of grey. The route line is solid and thicker.
