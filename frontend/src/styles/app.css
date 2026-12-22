@@ -781,6 +781,9 @@ button.list-item {
 .ride-layout .map-canvas {
   background: var(--ride-land);
 }
+.ride-layout .maplibregl-ctrl-bottom-right > .maplibregl-ctrl {
+  margin: 0 8px 4px;
+}
 /* MapLibre's own box for the map credits is white. */
 :root[data-theme="dark"] .ride-layout .maplibregl-ctrl-attrib {
   background: var(--ride-paper);
@@ -1099,7 +1102,8 @@ button.list-item {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 26px;
+  /* Above the map's credits, whose height RideView measures. */
+  bottom: calc(var(--ride-credits, 34px) + 4px);
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -1482,6 +1486,10 @@ button.list-item {
   .ride-sheet {
     gap: 8px;
     padding: 8px 12px 10px;
+  }
+  .ride-layout .maplibregl-ctrl-attrib {
+    font-size: 10px;
+    line-height: 14px;
   }
   .ride-next {
     align-items: center;

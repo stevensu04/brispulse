@@ -156,6 +156,16 @@ const TRANSLINK_ATTRIBUTION =
  */
 export const VEHICLE_OPACITY: Record<DataState, number> = { live: 1, estimated: 0.42, stale: 0.28 };
 /**
+ * The vehicle is drawn at least this long (px, before the camera's tilt shortens it). At
+ * its true size a bus is about 23 px on a moving ride, smaller than a stop's dot.
+ */
+export const VEHICLE_MIN_PX = 90;
+/** How much larger than life a vehicle of this length is drawn; never smaller. */
+export function vehicleScale(lengthM: number, zoom: number, lat: number): number {
+  const trueLengthPx = lengthM * metreInMercator(lat) * 512 * 2 ** zoom;
+  return Math.max(1, VEHICLE_MIN_PX / trueLengthPx);
+}
+/**
  * Room kept under the title and state label for one window-side card (px), so a card
  * never covers the vehicle. On a phone a card is one line (about 44 px, plus the gap).
  */
@@ -519,7 +529,7 @@ export class RideScene {
         pitch: high ? view.pitch : 0,
         zoom: view.zoom,
         // In 3D the vehicle sits below the middle of the screen: nearer the camera, so it
-        // reads larger at its true size, with more of the route ahead in view.
+        // reads larger, with more of the route ahead in view.
         padding: this.padding(high),
       });
     }
@@ -528,6 +538,8 @@ export class RideScene {
       if (pose) {
         this.vehicle.position.set(pose.point.x, 0, pose.point.z);
         this.vehicle.rotation.set(0, rotationYForBearing(pose.heading), 0);
+        const box = this.vehicle.geometry.boundingBox;
+        if (box) this.vehicle.scale.setScalar(vehicleScale(box.max.z - box.min.z, this.map.getZoom(), this.map.getCenter().lat));
       }
     }
     if (this.marker) {

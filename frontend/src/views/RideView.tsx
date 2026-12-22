@@ -79,6 +79,7 @@ export interface RideViewProps {
 }
 
 export function RideView({ tripId, replay = devReplay(), page = "app", theme = "light" }: RideViewProps) {
+  const layout = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<RideSession | null>(null);
@@ -169,6 +170,17 @@ export function RideView({ tripId, replay = devReplay(), page = "app", theme = "
     return () => observer.disconnect();
   }, [session]);
 
+  // The map's credits (TransLink's licence line among them) take one to three lines,
+  // depending on the width: the sheet sits above them, however many there are.
+  useEffect(() => {
+    const element = layout.current;
+    const credits = element?.querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right");
+    if (!element || !credits || !session) return;
+    const observer = new ResizeObserver(() => element.style.setProperty("--ride-credits", `${credits.offsetHeight}px`));
+    observer.observe(credits);
+    return () => observer.disconnect();
+  }, [session]);
+
   const state = useSyncExternalStore(session?.subscribe ?? noSubscription, session?.getState ?? (() => NO_STATE));
 
   let note: string | null = null;
@@ -185,7 +197,7 @@ export function RideView({ tripId, replay = devReplay(), page = "app", theme = "
   const [replayWord, ...replayMore] = (state.replayLabel ?? "").split(" · ");
 
   return (
-    <div className="map-layout ride-layout" data-state={overlay?.state}>
+    <div ref={layout} className="map-layout ride-layout" data-state={overlay?.state}>
       <div ref={container} className="map-canvas" role="region" aria-label="3D view following the vehicle" />
       <div ref={controls} className="map-controls">
         {page === "app" ? (

@@ -483,10 +483,17 @@ The owner chose from pictures of the real scene (now, warm buildings, warm build
 - **Checked in Chrome** at 1280 × 800 and 390 × 844 in both themes: a bus on the M1 busway (a made-up ride on the real route shape, since no bus is recorded), both CityCat recordings, ESTIMATED in the real signal gap, nine quick theme changes, a lost and restored WebGL context, OpenFreeMap blocked, and the Replay page with the system in dark mode. Images: `docs/screenshots/ride-dark-and-stops/`.
 - **Tests:** 247 frontend tests (235 before): stop marks, distance, theme changes on the real MapLibre, and contrast of the Ride view's colours in both themes.
 - **Not checked:** a live ride, and the frame rate on the iPhone 13 Pro.
-- **Known limits:** a vehicle behind or under a building is still hidden, as before. A bus is drawn at its true size, so it is small on a computer screen.
+- **Known limits:** a vehicle behind or under a building is still hidden, as before.
+- **After the merge (2026-12-22):** the owner opened a live route 179 bus on an iPhone, in dark and then in light during the same ride: both showed 60 fps, with the stops in the right places.
+
+## Ride view: larger vehicles and the map credits (2026-12-22)
+The live test showed two things to change. The owner chose the size from pictures of three (true size, at least 64 px, at least 90 px).
+- **Size:** the vehicle is at least 90 px long before the camera's tilt shortens it (`VEHICLE_MIN_PX`), and never smaller than life. At its true size a moving bus was about 23 px, smaller than a stop's dot. It is now about 3.8 times its true size while moving and 2.7 times at a stop; a CityCat is about 1.6 times while moving.
+- **Cost:** a vehicle is longer than the real one, so its front reaches a stop's dot a little early. Its centre and the distance in the sheet are unchanged.
+- **Map credits:** on a phone the sheet covered the whole line with TransLink's licence credit. The sheet now sits above the credits, whose height is measured, since they take one to three lines. Measured at nine sizes from 320 to 1280 px wide.
+- **Checked in Chrome:** the made-up M1 bus and the CityCat recording at 12 points, on a phone and a computer screen: at platforms, terminals and under the Story Bridge the larger vehicle fits. Image: `docs/screenshots/ride-vehicle-size/`. Not checked: a live ride at the new size.
 
 ## Open owner actions
-- **Ride view, stops and dark theme:** after the merge, open a live bus ride on the iPhone 13 Pro in both themes, and check that the frame rate stays near 60 fps (`?hud=1`).
 - **Ride mode M6.2:** optionally confirm the two choices listed under M6.2 (the ±30 s ETA range, widened from the last report, and hiding the on-time dot when it cannot be known).
 - **Story Bridge (Blender model):** after the merge, look at it once on the iPhone 13 Pro (`replay.html?trip=citycat-1&from=33.6&hud=1`): the frame rate should stay near 60 fps with 2 draws and 4,484 triangles. The editable file is `blender-refs/story-bridge.blend`, outside this repository.
 - **Ride mode M6, what is left of "Done when"** (design plan §6), after both merges and a Pages deploy:
