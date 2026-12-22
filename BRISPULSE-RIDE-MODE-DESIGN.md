@@ -19,7 +19,7 @@ Labels, as in the other BrisPulse documents: **[V]** verified by measurement or 
 | Budget | At most US$3-5 a month, preferably US$0. No always-on paid server. Any paid storage must have usage alerts |
 | Data age | Data older than three years is acceptable; map data refreshed every six months |
 | Area | Start with CBD + South Bank + Kangaroo Point, expand to Greater Brisbane, maybe all of TransLink's South East Queensland network later |
-| Brisbane character | Day/night synced to Brisbane time (from M7; M6 uses fixed daytime light); decorative weather only; trees at their real positions; CityCat ferries moving on the river from live positions |
+| Brisbane character | Day/night synced to Brisbane time (from M7; until then the light follows the app's light or dark theme); decorative weather only; trees at their real positions; CityCat ferries moving on the river from live positions |
 | No signal (tunnels) | The vehicle keeps moving on an estimated position |
 | Licences | OpenStreetMap's ODbL accepted |
 | Purpose | A portfolio piece: practical first, with at least one feature existing apps do not have |
@@ -250,7 +250,7 @@ flowchart LR
 | Trip progress | Position, upcoming stops with predictions, destination | Stops remaining, arrival time and range, delay for the on-time track bar, alert events | Alerts fire once per threshold |
 | Landmark guide | Position, direction of travel, manifest | Card events: left, right, ahead, overhead | Rules in §4.7 |
 | Camera rig | Position and direction of travel | Camera centre, bearing, pitch, zoom for each frame | Critically damped spring, so there is no snapping; a shaky camera ruins a video |
-| Scene | Camera, position, manifest | Pixels | Owns the three.js layer and model loading. M6: fixed daytime light, quality tiers High and 2D only |
+| Scene | Camera, position, manifest | Pixels | Owns the three.js layer and model loading. M6: fixed daytime light, quality tiers High and 2D only. Since 2026-12-22 it follows the app's theme |
 | UI overlay | Trip progress, data state, guide events | React components | Uses the existing five states: loading, empty, stale, unavailable, error. Shows **REPLAY · recorded &lt;date&gt;** (and **4×** when sped up) whenever the replay source is in use |
 | Service worker (M7) | Requests | Cached responses | §5.3 |
 

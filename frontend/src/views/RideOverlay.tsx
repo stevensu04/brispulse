@@ -24,7 +24,7 @@ import {
 import { type ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import type { DataState } from "../ride/estimator";
 import type { GuideCard } from "../ride/landmarks";
-import { delayText, type OverlayState, stopKey, type TrackView } from "../ride/overlay";
+import { delayText, distanceText, type OverlayState, stopKey, type TrackView } from "../ride/overlay";
 import type { StopRef } from "../ride/tripProgress";
 import { formatClock, formatDuration } from "../lib/format";
 
@@ -187,7 +187,10 @@ export function RideOverlay({
       <section ref={sheet} className="ride-sheet map-panel" aria-label="Trip progress" data-open={open}>
         <div className="ride-next">
           <div>
-            <span className="ride-label">Next stop</span>
+            <span className="ride-label">
+              Next stop
+              {overlay.nextStopM !== null ? <span className="ride-next-distance"> · {distanceText(overlay.nextStopM)}</span> : null}
+            </span>
             <strong className="ride-next-name">{overlay.nextStop?.name ?? (remaining === 0 ? "Arrived" : "–")}</strong>
           </div>
           {remaining !== null ? (

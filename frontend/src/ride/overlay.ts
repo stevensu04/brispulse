@@ -3,7 +3,7 @@
 // data state. Pure, so it is tested without a map or React. The session recomputes it a
 // few times a second and the view re-renders only when it changes.
 
-import type { DataState, Estimate, Estimator } from "./estimator";
+import type { DataState, Estimate, Estimator, StopOnShape } from "./estimator";
 import type { GuideCard } from "./landmarks";
 import type { TripSnapshot } from "./snapshot";
 import { type Arrival, type StopRef, type TripProgress, TripProgressTracker } from "./tripProgress";
@@ -57,6 +57,8 @@ export interface OverlayState {
   /** Seconds since the last vehicle report, rounded to 5 s; null without a report. */
   reportAge: number | null;
   nextStop: StopRef | null;
+  /** Along the route to the next stop, rounded to 50 m; null when Stale or unknown. */
+  nextStopM: number | null;
   stopsRemaining: number | null;
   destination: StopRef | null;
   eta: EtaView | null;
@@ -124,6 +126,39 @@ export function delayText(delay: number | null): string | null {
   return delay > 0 ? `+${minutes} min late` : `${minutes} min early`;
 }
 
+/** "450 m", "1.2 km": the distance to the next stop. */
+export function distanceText(metres: number): string {
+  if (metres < 50) return "under 50 m";
+  return metres < 1000 ? `${metres} m` : `${(metres / 1000).toFixed(1)} km`;
+}
+
+function nextStopM({ state, nextStopS, track }: TripProgress): number | null {
+  // Stale: the vehicle is drawn where it was last placed, so how far it still has to go is not known.
+  if (state === "stale" || nextStopS === null || track.s === null) return null;
+  return round(Math.max(0, nextStopS - track.s), 50);
+}
+
+export interface StopMark {
+  /** Distance along the route, metres. */
+  s: number;
+  name: string | null;
+  kind: "passed" | "next" | "ahead";
+}
+
+/** The stops as the map marks them: those behind the vehicle, the next one, and those ahead. */
+export function stopMarks(
+  placed: readonly Pick<StopOnShape, "seq" | "s" | "name">[],
+  { nextStop, stopsRemaining }: Pick<OverlayState, "nextStop" | "stopsRemaining">,
+): StopMark[] {
+  const next = nextStop?.seq ?? null;
+  const arrived = nextStop === null && stopsRemaining === 0;
+  return placed.map(({ seq, s, name }) => ({
+    s,
+    name,
+    kind: arrived || (next !== null && seq < next) ? "passed" : seq === next ? "next" : "ahead",
+  }));
+}
+
 export interface OverlayInput {
   progress: TripProgress;
   reportAge: number | null;
@@ -137,6 +172,7 @@ export function overlayState({ progress, reportAge, cards, choices, banner }: Ov
     state: progress.state,
     reportAge: reportAge === null ? null : round(reportAge, 5),
     nextStop: progress.nextStop,
+    nextStopM: nextStopM(progress),
     stopsRemaining: progress.stopsRemaining,
     destination: progress.destination,
     eta: etaView(progress.arrival),

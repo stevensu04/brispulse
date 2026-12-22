@@ -42,6 +42,8 @@ export interface TrackBar {
 export interface TripProgress {
   state: DataState;
   nextStop: StopRef | null;
+  /** Where the next stop is along the route, metres; null without coordinates. */
+  nextStopS: number | null;
   /** Stops to go up to and including the destination (or the end of the trip); 0 once there. */
   stopsRemaining: number | null;
   destination: StopRef | null;
@@ -143,6 +145,7 @@ export class TripProgressTracker {
     return {
       state: estimate.state,
       nextStop: next ? refOf(next) : null,
+      nextStopS: next && next.seq !== null ? (placedS.get(next.seq) ?? null) : null,
       stopsRemaining,
       destination,
       arrival: target ? arrivalOf(target, estimate) : null,

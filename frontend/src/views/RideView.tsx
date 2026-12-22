@@ -11,6 +11,7 @@ import { ReplayTripSource } from "../ride/replaySource";
 import { devReplay, type ReplaySpec, rideFlags } from "../ride/scene/config";
 import { type FrameStats, RideSession, type RideState } from "../ride/scene/rideSession";
 import { href } from "../lib/router";
+import type { Theme } from "../lib/theme";
 import { GuideCards, RideOverlay, StateLabel } from "./RideOverlay";
 
 const TIER_NOTE: Record<string, string> = {
@@ -73,12 +74,16 @@ export interface RideViewProps {
   replay?: ReplaySpec | null;
   /** "replay": the Replay page on GitHub Pages, with no main app to go back to. */
   page?: "app" | "replay";
+  /** The app's theme; the Replay page has only the light one. */
+  theme?: Theme;
 }
 
-export function RideView({ tripId, replay = devReplay(), page = "app" }: RideViewProps) {
+export function RideView({ tripId, replay = devReplay(), page = "app", theme = "light" }: RideViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<RideSession | null>(null);
+  // For a ride that starts later; the ride under way is told by the effect below.
+  const themeNow = useRef(theme);
   const [loadError, setLoadError] = useState<string | null>(null);
   // Phone only (CSS): the title panel folds to its name and the REPLAY label, since the
   // speed switch and "Keep screen on" are set once at most during a ride.
@@ -89,6 +94,11 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
   const replayName = replay?.name ?? "";
   const startSpeed = replay?.speed ?? 1;
   const fromMinutes = replay?.fromMinutes ?? 0;
+
+  useEffect(() => {
+    themeNow.current = theme;
+    session?.setTheme(theme);
+  }, [session, theme]);
 
   useEffect(() => {
     const element = container.current;
@@ -120,6 +130,7 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
                 shape: recording.shape.map(([lat, lon]) => ({ lat, lon })),
                 mode: recordingMode(recording),
                 replayLabel: source.label,
+                theme: themeNow.current,
                 forceTier: tier,
               }),
           );
@@ -129,7 +140,7 @@ export function RideView({ tripId, replay = devReplay(), page = "app" }: RideVie
           if (!cancelled) setLoadError(`The replay “${replayName}” could not be loaded.`);
         });
     } else if (tripId) {
-      begin(() => new RideSession({ container: element, source: new LiveTripSource(tripId), forceTier: tier }));
+      begin(() => new RideSession({ container: element, source: new LiveTripSource(tripId), theme: themeNow.current, forceTier: tier }));
     }
     return () => {
       cancelled = true;

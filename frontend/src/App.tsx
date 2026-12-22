@@ -57,7 +57,7 @@ export function App() {
   } else if (section === "ride") {
     view = (
       <Suspense fallback={<Loading label="Loading the 3D view" />}>
-        <RideView key={route[1] ?? ""} tripId={route[1] ?? null} />
+        <RideView key={route[1] ?? ""} tripId={route[1] ?? null} theme={theme} />
       </Suspense>
     );
   } else if (section === "routes") {
