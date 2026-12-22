@@ -35,6 +35,7 @@ import {
   WebGLRenderTarget,
 } from "three";
 import type { DataState } from "../estimator";
+import { BASEMAP, BASEMAP_URL, recolourBasemap } from "../../lib/basemap";
 import type { LatLon } from "../geo";
 import type { Mode } from "../snapshot";
 import type { CameraGeometry, RigView } from "./cameraRig";
@@ -45,8 +46,8 @@ import { buildBus, buildCityCat } from "./vehicleModels";
 
 setWorkerUrl(workerUrl);
 
-/** Fixed daytime (M6): OpenFreeMap's light Positron style, whatever the app's theme. */
-const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+/** Fixed daytime (M6): the light map, whatever the app's theme. */
+const STYLE_URL = BASEMAP_URL.light;
 const START: [number, number] = [153.0275, -27.4725];
 
 /**
@@ -71,7 +72,7 @@ const TILE_FAILURES = 6;
 const FALLBACK_STYLE: StyleSpecification = {
   version: 8,
   sources: {},
-  layers: [{ id: "background", type: "background", paint: { "background-color": "#eceeef" } }],
+  layers: [{ id: "background", type: "background", paint: { "background-color": BASEMAP.light.land } }],
 };
 
 const ROUTE_SOURCE = "ride-route";
@@ -264,10 +265,10 @@ export class RideScene {
         // road-shield layers are dropped: Brisbane has none, and their filters print a
         // console warning for every road without a number.
         validateStyle: false,
-        transformStyle: (_previous, next) => ({
-          ...next,
-          layers: next.layers.filter((layer) => !/shield/.test(layer.id)),
-        }),
+        transformStyle: (_previous, next) => {
+          const style = recolourBasemap(next, "light");
+          return { ...style, layers: style.layers.filter((layer) => !/shield/.test(layer.id)) };
+        },
         // The camera rig drives the view; a touch must not fight it.
         interactive: false,
       });
