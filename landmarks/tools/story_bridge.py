@@ -70,6 +70,10 @@ DECK_HALF = 13.5  # out to the footways' edges
 ROAD_HALF = 9.0
 ROAD_TOP = 34.7
 SLAB_BOTTOM = 33.8
+# Everything above the road ends here, inside the slab. Between the slab and the bottom chords
+# there is a gap of over a metre, where members running on down to the chords would show as
+# rows of loose pieces to anyone looking up from the river.
+IN_SLAB = (SLAB_BOTTOM + ROAD_TOP) / 2
 
 CHORD = 2.2  # width and depth of the chords
 VERTICAL = (1.7, 1.4)  # across the bridge, along the bridge
@@ -108,6 +112,11 @@ def top_of(k: int) -> float:
 BOTTOM = SOFFIT + CHORD / 2
 
 
+def in_slab(p: Vector) -> bool:
+    south, north = y_of(-END_AT) - APPROACH, y_of(END_AT) + 4
+    return abs(p.x) < DECK_HALF and south < p.y < north and SLAB_BOTTOM < p.z < ROAD_TOP
+
+
 # ---------- mesh building ----------
 
 
@@ -122,6 +131,8 @@ class Part:
 
     def face(self, points, outward: Vector, colour: str) -> None:
         points = [Vector(p) for p in points]
+        if all(in_slab(p) for p in points):
+            return  # nobody can see it
         normal = (points[1] - points[0]).cross(points[2] - points[0])
         if normal.dot(outward) < 0:
             points.reverse()
@@ -145,18 +156,23 @@ class Part:
         if caps[1]:
             self.face(rings[-1], centres[-1] - centres[-2], colour)
 
-    def beam(self, p, q, w: float, h: float, colour: str, side=ACROSS, caps=False) -> None:
+    def beam(self, p, q, w: float, h: float, colour: str, side=ACROSS, caps=False, end_at=None) -> None:
         """A bar from p to q, w wide along `side` and h deep. Its ends are left open when
-        they are buried in other members, which saves triangles nobody can see."""
+        they are buried in other members, which saves triangles nobody can see. `end_at` cuts
+        the q end off level at that height."""
         p, q = Vector(p), Vector(q)
         d = (q - p).normalized()
         s = (side - d * side.dot(d)).normalized()
         u = s.cross(d)
         ring = [s * (i * w / 2) + u * (j * h / 2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        self.loft([[p + o for o in ring], [q + o for o in ring]], colour, (caps, caps))
+        end = [q + o for o in ring]
+        if end_at is not None:
+            end = [e - d * ((e.z - end_at) / d.z) for e in end]
+        self.loft([[p + o for o in ring], end], colour, (caps, caps))
 
-    def sweep(self, points, w: float, h: float, colour: str) -> None:
-        """A bar along a bent line in a plane of constant x, mitred at every bend."""
+    def sweep(self, points, w: float, h: float, colour: str, end_at: float) -> None:
+        """A bar along a bent line in a plane of constant x, mitred at every bend. Both ends
+        are cut off level at the height `end_at`, buried in another member, and left open."""
         points = [Vector(p) for p in points]
         directions = [(b - a).normalized() for a, b in zip(points, points[1:])]
         rings = []
@@ -168,7 +184,9 @@ class Part:
             rings.append(
                 [p + ACROSS * (i * w / 2) + normal * (j * depth) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             )
-        self.loft(rings, colour)
+        for ring, d in ((rings[0], directions[0]), (rings[-1], directions[-1])):
+            ring[:] = [e - d * ((e.z - end_at) / d.z) for e in ring]
+        self.loft(rings, colour, caps=(False, False))
 
     def block(self, x, y, z, colour: str, x_top=None, y_top=None, caps=(True, True)) -> None:
         """A box between (low, high) limits; x_top and y_top taper it."""
@@ -211,16 +229,16 @@ def trusses() -> list[Part]:
         def at(k, z):
             return (x, y_of(k), z)
 
-        def web(p, q):
-            diagonals.beam(p, q, *DIAGONAL, STEEL_LIGHT)
+        def web(p, q, end_at=None):
+            diagonals.beam(p, q, *DIAGONAL, STEEL_LIGHT, end_at=end_at)
 
-        top.sweep([at(k, top_of(k)) for k in range(-END_AT, END_AT + 1)], CHORD, CHORD * 0.9, STEEL)
+        top.sweep([at(k, top_of(k)) for k in range(-END_AT, END_AT + 1)], CHORD, CHORD * 0.9, STEEL, IN_SLAB)
         bottom.beam(at(-END_AT - 0.1, BOTTOM), at(END_AT + 0.1, BOTTOM), CHORD + 0.3, CHORD, STEEL, caps=True)
 
         for k in range(-END_AT + 1, END_AT):
             tower = abs(k) == PIER_AT
             size = (2.0, 2.6) if tower else VERTICAL
-            verticals.beam(at(k, BOTTOM), at(k, top_of(k)), *size, STEEL if tower else STEEL_LIGHT)
+            verticals.beam(at(k, IN_SLAB), at(k, top_of(k)), *size, STEEL if tower else STEEL_LIGHT)
 
         for side in (-1, 1):
             # The gusset where the chord turns over the main pier.
@@ -235,13 +253,14 @@ def trusses() -> list[Part]:
                 return at(side * k, BOTTOM + 0.45 * (top_of(k) - BOTTOM))
 
             # K panels either side of the main pier. The arms start half-way up the vertical
-            # further from the pier and end at the top and bottom of the nearer one.
+            # further from the pier and end at the top and bottom of the nearer one (every foot
+            # points at the bottom chord, but stops inside the slab).
             for far, near in [(k, k + 1) for k in range(6, 12)] + [(k, k - 1) for k in range(13, 18)]:
                 web(node(far), at(side * near, top_of(near)))
-                web(node(far), at(side * near, BOTTOM))
+                web(node(far), at(side * near, BOTTOM), IN_SLAB)
             # Single diagonals: (panel point of the top end, panel point of the foot).
             for head, foot in ((1, 0), (2, 1), (3, 2), (3, 4), (4, 5), (5, 6), (18, 17)):
-                web(at(side * head, top_of(head)), at(side * foot, BOTTOM))
+                web(at(side * head, top_of(head)), at(side * foot, BOTTOM), IN_SLAB)
             # The struts that steady the tall posts over the pier.
             for k in (11, 13):
                 diagonals.beam(node(k), at(side * PIER_AT, node(k)[2]), 1.0, 0.8, STEEL_LIGHT)
@@ -276,8 +295,7 @@ def bracing() -> Part:
 
 
 def deck() -> list[Part]:
-    south = y_of(-END_AT) - APPROACH
-    north = y_of(END_AT) + 4
+    south, north = y_of(-END_AT) - APPROACH, y_of(END_AT) + 4  # as in in_slab()
     slab = Part("Deck")
     edge = [(-DECK_HALF, SLAB_BOTTOM), (DECK_HALF, SLAB_BOTTOM), (DECK_HALF, ROAD_TOP), (-DECK_HALF, ROAD_TOP)]
     ends = [[(x, y, z) for x, z in edge] for y in (south, north)]
@@ -322,7 +340,8 @@ def approach() -> Part:
     end = y_of(-END_AT) - APPROACH + 0.8
     for x in (-7.5, 7.5):
         for z in (30.9, 33.6):
-            part.beam((x, start, z), (x, end, z), 1.3, 0.9, STEEL, caps=True)
+            # A little longer than the diagonals, whose open ends would stick out otherwise.
+            part.beam((x, start + 0.2, z), (x, end - 0.2, z), 1.3, 0.9, STEEL, caps=True)
         count = 4 * APPROACH_SPANS
         step = (start - end) / count
         for i in range(count):
@@ -330,7 +349,7 @@ def approach() -> Part:
             part.beam((x, start - i * step, low), (x, start - (i + 1) * step, high), 0.9, 0.7, STEEL_LIGHT)
     for i in range(APPROACH_SPANS + 1):
         y = min(start, y_of(-END_AT) - i * span + (0.8 if i == APPROACH_SPANS else 0))
-        part.beam((-7.5, y, 32.2), (7.5, y, 32.2), 1.0, 1.6, STEEL_LIGHT, side=ALONG)
+        part.beam((-7.5, y, 32.2), (7.5, y, 32.2), 1.0, 1.6, STEEL_LIGHT, side=ALONG, caps=True)
     return part
 
 
@@ -491,6 +510,11 @@ def main() -> None:
                 channel = min(channel, *(p.z for p in points))
     if channel < 30:
         raise SystemExit(f"the river channel is not clear: something is {channel:.2f} m above the water")
+    for obj in objects:
+        if obj.name in ("Top chords", "Verticals", "Diagonals", "Bracing"):
+            low = min(v.co.z for v in obj.data.vertices)
+            if low < SLAB_BOTTOM:
+                raise SystemExit(f"{obj.name} show under the deck: down to {low:.2f} m")
     if min(v.z for v in corners) != 0:
         raise SystemExit("the piers must stand at the water level")
 

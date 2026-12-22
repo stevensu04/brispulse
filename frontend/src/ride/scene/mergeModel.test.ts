@@ -190,6 +190,32 @@ describe("the Story Bridge model (landmarks/tools/story_bridge.py)", () => {
     expect(Math.min(...over.flat().map((c) => c.y))).toBeGreaterThanOrEqual(30); // a CityCat is under 6 m tall
   });
 
+  it("shows only chords, floor beams, the approach and piers under the deck", async () => {
+    // Seen from the river, a truss member running down past the deck towards the bottom chord
+    // looks like a loose piece hanging under it: each one must end inside the slab.
+    const { gltf } = await load();
+    gltf.scene.updateMatrixWorld(true);
+    const boxes = new Map<string, Box3>();
+    gltf.scene.traverse((o) => {
+      if (o instanceof Mesh) boxes.set(o.name.replaceAll("_", " "), new Box3().setFromObject(o, true));
+    });
+    const slab = boxes.get("Deck")!;
+    const under = [...boxes].filter(([, b]) => b.min.y < slab.min.y - 0.001).map(([name]) => name);
+    expect(under.sort()).toEqual([
+      "Anchor pier",
+      "Approach piers",
+      "Approach trusses",
+      "Bottom chords",
+      "Floor beams",
+      "Main pier north",
+      "Main pier south",
+      "North abutment",
+    ]);
+    for (const name of ["Top chords", "Verticals", "Diagonals"]) {
+      expect(boxes.get(name)!.min.y).toBeLessThan(slab.max.y); // and none stops short of the slab
+    }
+  });
+
   it("stands on both main piers, 281.7 m apart", async () => {
     const feet = (await triangles()).flat().filter((c) => c.y < 0.01 && Math.abs(c.z) < TRUSS_END - 10);
     for (const side of [-1, 1]) {

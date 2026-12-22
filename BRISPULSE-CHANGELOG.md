@@ -5,7 +5,7 @@ Notable project changes, newest first. Planning and research entries are include
 ## 2026-12-22
 
 ### Ride mode: Story Bridge modelled in Blender
-- The bridge in the Ride view now has the real bridge's shape: peaks over the two main piers, a sagging curve to a shallow middle, ends that run down to the deck, K-shaped bracing, arched concrete piers and the start of the southern approach. 4,322 triangles, 277 KB, still one draw call.
+- The bridge in the Ride view now has the real bridge's shape: peaks over the two main piers, a sagging curve to a shallow middle, ends that run down to the deck, K-shaped bracing, arched concrete piers and the start of the southern approach. 4,320 triangles, 277 KB, still one draw call.
 - Claude modelled it with a Blender script (`landmarks/tools/story_bridge.py`) at the owner's request. The owner modelled the Wheel of Brisbane and its pavilion by hand.
 - Fixed: the bridge stood 3.5° askew. It now lies along the Bradfield Highway. Its position over the river was checked against OpenStreetMap and was right.
 - The stand-in and its Node script are gone.
